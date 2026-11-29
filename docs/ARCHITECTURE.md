@@ -63,18 +63,18 @@ Konfigurasi penting di `astro.config.mjs`:
 
 Astro menggunakan file-based routing. Route artikel bersifat catch-all agar content ID bersarang juga dapat dirender.
 
-| Sumber | URL publik |
-|---|---|
-| `src/pages/index.astro` | `/` |
-| `src/pages/en/index.astro` | `/en/` |
-| `src/pages/blog/[...page].astro` | `/blog/`, `/blog/2/`, ... |
+| Sumber                              | URL publik                      |
+| ----------------------------------- | ------------------------------- |
+| `src/pages/index.astro`             | `/`                             |
+| `src/pages/en/index.astro`          | `/en/`                          |
+| `src/pages/blog/[...page].astro`    | `/blog/`, `/blog/2/`, ...       |
 | `src/pages/en/blog/[...page].astro` | `/en/blog/`, `/en/blog/2/`, ... |
-| `src/pages/blog/[...slug].astro` | `/blog/<content-id>/` |
-| `src/pages/en/blog/[...slug].astro` | `/en/blog/<content-id>/` |
-| `src/pages/python-playground.astro` | `/python-playground/` |
-| `src/pages/rss.xml.js` | `/rss.xml` |
-| `src/pages/sitemap.xml.ts` | `/sitemap.xml` |
-| `src/pages/404.astro` | `/404.html` |
+| `src/pages/blog/[...slug].astro`    | `/blog/<content-id>/`           |
+| `src/pages/en/blog/[...slug].astro` | `/en/blog/<content-id>/`        |
+| `src/pages/python-playground.astro` | `/python-playground/`           |
+| `src/pages/rss.xml.js`              | `/rss.xml`                      |
+| `src/pages/sitemap.xml.ts`          | `/sitemap.xml`                  |
+| `src/pages/404.astro`               | `/404.html`                     |
 
 `trailingSlash: "always"` membuat route halaman menggunakan slash di akhir. File XML dan file aset tetap memiliki ekstensi.
 
@@ -91,19 +91,19 @@ Astro menggunakan file-based routing. Route artikel bersifat catch-all agar cont
 
 Ada dua collection bernama `id` dan `en`, dengan schema sama.
 
-| Field | Type | Syarat |
-|---|---|---|
-| `title` | string | Wajib |
-| `description` | string | Wajib, minimal 10 karakter |
-| `pubDate` | Date | Wajib |
-| `updatedDate` | Date | Opsional; tidak boleh lebih awal dari `pubDate` |
-| `coverImage` | Astro image metadata atau URL string | Opsional; gambar lokal memakai path relatif menuju `src/assets/`, URL remote harus valid |
-| `coverImageAlt` | string | Opsional; teks alternatif cover untuk pembaca dan social preview |
-| `tags` | string[] | Opsional |
-| `isDraft` | boolean | Default `false` |
-| `enSlug` | string ID | Opsional; hanya untuk koleksi `id` |
-| `idSlug` | string ID | Opsional; hanya untuk koleksi `en` |
-| `faq` | `{ q: string, a: string }[]` | Opsional |
+| Field           | Type                                 | Syarat                                                                                   |
+| --------------- | ------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `title`         | string                               | Wajib                                                                                    |
+| `description`   | string                               | Wajib, minimal 10 karakter                                                               |
+| `pubDate`       | Date                                 | Wajib                                                                                    |
+| `updatedDate`   | Date                                 | Opsional; tidak boleh lebih awal dari `pubDate`                                          |
+| `coverImage`    | Astro image metadata atau URL string | Opsional; gambar lokal memakai path relatif menuju `src/assets/`, URL remote harus valid |
+| `coverImageAlt` | string                               | Opsional; teks alternatif cover untuk pembaca dan social preview                         |
+| `tags`          | string[]                             | Opsional                                                                                 |
+| `isDraft`       | boolean                              | Default `false`                                                                          |
+| `enSlug`        | string ID                            | Opsional; hanya untuk koleksi `id`                                                       |
+| `idSlug`        | string ID                            | Opsional; hanya untuk koleksi `en`                                                       |
+| `faq`           | `{ q: string, a: string }[]`         | Opsional                                                                                 |
 
 Content ID harus berupa lowercase kebab-case; dapat berupa segmen path yang dipisahkan `/`. Nama file relatif terhadap folder bahasa menjadi ID. Contoh `src/content/id/bab/python-dasar.md` akan memiliki ID `bab/python-dasar`.
 
