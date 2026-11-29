@@ -72,9 +72,23 @@ Secara teori formal, **Operator Aritmatika** adalah simbol-simbol khusus yang di
 | **Pengurangan**        |      `-`      | `5 - 3`     | `2`          | Mengurangkan nilai kedua dari nilai pertama.                          |
 | **Perkalian**          |      `*`      | `5 * 3`     | `15`         | Mengalikan nilai (Python tidak menggunakan tanda 'x').                |
 | **Pembagian Desimal**  |      `/`      | `10 / 2`    | `5.0`        | Membagi angka. Hasilnya selalu berupa desimal (_Float_).              |
-| **Pembagian Bulat**    |     `//`      | `10 // 3`   | `3`          | Membagi angka, tetapi membuang pecahan desimalnya (tanpa pembulatan). |
+| **Pembagian Bulat**    |     `//`      | `10 // 3`   | `3`          | Membagi lalu mengambil hasil lantai (*floor*), bukan sekadar menghapus digit desimal. |
 | **Sisa Bagi (Modulo)** |      `%`      | `10 % 3`    | `1`          | Mencari sisa dari hasil pembagian (10 dibagi 3 bersisa 1).            |
 | **Pangkat**            |     `**`      | `2 ** 3`    | `8`          | Memangkatkan nilai (Contoh: 2 pangkat 3).                             |
+
+### Cara Kerja Pembagian Bulat (`//`)
+
+Operator `//` disebut **floor division** (pembagian dengan pembulatan ke bawah). Python menghitung hasil pembagian, lalu mengambil nilai bulat terbesar yang tidak melebihi hasil tersebut. Untuk bilangan positif, hasilnya memang tampak seperti membuang pecahan desimal. Namun, untuk bilangan negatif, hasilnya berbeda dari pemotongan desimal menuju nol:
+
+```python
+print(7 // 2)    # 3
+print(-7 // 2)   # -4, bukan -3
+print(7.0 // 2)  # 3.0
+```
+
+Perhatikan bahwa hasil `//` mengikuti tipe angka yang digunakan: pembagian bulat dari dua `int` menghasilkan `int`, sedangkan jika operand-nya `float`, hasilnya `float`. Jadi, `//` bukan operator pembulatan ke nilai terdekat. Untuk pembulatan ke nilai terdekat, gunakan aturan pembulatan yang memang dibutuhkan, misalnya fungsi `round()`.
+
+Referensi resmi: [Python Language Reference – Binary arithmetic operations](https://docs.python.org/3/reference/expressions.html#binary-arithmetic-operations).
 
 ### Aturan Prioritas Eksekusi Matematika (PEMDAS)
 
@@ -82,8 +96,10 @@ Jika Anda menggabungkan beberapa operator dalam satu baris rumus, operator mana 
 
 1. **P**arentheses (Tanda Kurung `()`)
 2. **E**xponents (Pangkat `**`)
-3. **M**ultiplication & **D**ivision (Kali `*` & Bagi `/`)
+3. **M**ultiplication, **D**ivision, **F**loor Division & **M**odulo (Kali `*`, Bagi `/`, `//`, dan `%`)
 4. **A**ddition & **S**ubtraction (Tambah `+` & Kurang `-`)
+
+Operator pada tingkat prioritas yang sama dievaluasi dari kiri ke kanan. Contohnya, `*`, `/`, `//`, dan `%` memiliki tingkat prioritas yang sama; begitu juga `+` dan `-`. Tanda kurung dapat digunakan untuk memperjelas atau mengubah urutan perhitungan.
 
 Contoh: `hasil = 5 + 2 * 3`. Python akan mengalikan 2 * 3 lebih dulu, baru menambahkannya dengan 5. Hasil akhirnya adalah `11`, bukan 21!
 
@@ -94,7 +110,7 @@ Sebagai _developer_, operator tambah, kurang, kali, dan bagi mungkin sudah sanga
 Mari saya bedah dari pengalaman saya mengembangkan aplikasi _native_ Android:
 
 **1. Studi Kasus Pembagian Bulat (`//`) untuk Skor Ujian**
-Dalam aplikasi edukasi yang saya kembangkan seperti **[Bimbel & Simulasi CAT CPNS](https://play.google.com/store/apps/details?id=tescpnsasn.simulasicatcpns.bimbelcpnsjadiasn)**, saya sering berurusan dengan perhitungan skor akhir pengguna. Jika skor total (misal 250) dibagi dengan jumlah soal (misal 3), hasil normalnya adalah `83.33333333`. Angka desimal panjang ini sangat jelek jika ditampilkan di layar pengguna. Alih-alih menulis baris kode pembulatan yang panjang, saya cukup menggunakan pembagian bulat (`//`), sehingga Python langsung membuang desimalnya dan menampilkan angka bulat bersih `83`.
+Dalam aplikasi edukasi yang saya kembangkan seperti **[Bimbel & Simulasi CAT CPNS](https://play.google.com/store/apps/details?id=tescpnsasn.simulasicatcpns.bimbelcpnsjadiasn)**, saya sering berurusan dengan perhitungan skor akhir pengguna. Jika skor total (misal 250) dibagi dengan jumlah soal (misal 3), hasil pembagian biasa adalah sekitar `83.33333333`. Bila aturan penilaian memang mengharuskan pecahan dibuang ke bawah, `250 // 3` menghasilkan `83`. Namun, jangan memakai `//` hanya agar tampilan menjadi bilangan bulat: operator ini melakukan *floor*, bukan pembulatan ke angka terdekat. Jika aturan penilaian mengharuskan pembulatan normal, gunakan rumus dan aturan pembulatan yang ditetapkan sistem (misalnya `round(250 / 3)`).
 
 **2. Studi Kasus Modulo (`%`) untuk Timer Aplikasi**
 Saat saya merakit sistem hitung mundur (_timer_) manual untuk aplikasi **[Tes Potensi Akademik (TPA) Pro](https://play.google.com/store/apps/details?id=psikotes.tespotensiakademikbappenas.ujiantpa)**, mesin komputer hanya menerima hitungan dalam bentuk "detik" mentah. Jika waktu tersisa adalah **130 detik**, bagaimana cara menampilkannya menjadi teks **"2 Menit 10 Detik"**?

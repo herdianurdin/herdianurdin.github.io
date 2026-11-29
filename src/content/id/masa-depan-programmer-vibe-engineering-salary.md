@@ -1,7 +1,8 @@
 ---
-title: "Masa Depan Programmer: Gaji Developer, Vibe Engineering, dan Realita 'Cleanup Specialist'"
-description: "Apakah AI akan merebut pekerjaan Anda? Mari bedah perbedaan vibe coding vs vibe engineering, realita gaji developer, dan cara mengenali kode AI yang buruk."
+title: "Masa Depan Programmer: Vibe Coding, Kualitas Kode, dan Realita Gaji Developer"
+description: "Memahami vibe coding dan engineering di era AI, mengevaluasi kualitas kode hasil AI, mengenali istilah cleanup specialist, serta melihat gambaran gaji software engineer di Indonesia."
 pubDate: 2026-10-18T08:00:00+07:00
+updatedDate: 2026-11-28
 coverImage: "../../assets/images/masa-depan-programmer-vibe-engineering-salary.webp"
 tags:
   [
@@ -20,18 +21,18 @@ Sebagai seorang guru sekaligus _Solo Android Developer_, dalam berbagai obrolan 
 
 Tarik napas dalam-dalam. Profesi kita tidak mati, ia hanya sedang menuntut kita untuk berevolusi.
 
-Di artikel ini, kita akan membedah realita industri yang sebenarnya. Kita akan membahas perbedaan mendasar antara _vibe coding_ dan _vibe engineering job_, menjawab rasa penasaran tentang _vibe coding developer salary_ di tahun 2026, serta meluruskan mitos seputar posisi _cleanup specialist_.
+Di artikel ini, saya akan membedakan pengalaman pribadi, istilah yang beredar di komunitas, dan data publik. Kita akan membahas cara memakai AI tanpa mengabaikan disiplin rekayasa perangkat lunak, melihat gambaran gaji _software engineer_ di Indonesia, serta meluruskan istilah _cleanup specialist_ yang sering disalahartikan sebagai jabatan baru.
 
 ## Vibe Coding vs Vibe Engineering: Di Mana Posisi Anda?
 
-Banyak **vibe coding developers** pemula yang merasa hebat setelah berhasil membuat aplikasi sederhana hanya bermodalkan perintah (_prompt_) di **[Google AI Studio](https://aistudio.google.com/)**. Namun, di industri profesional, kita mengenal garis pemisah yang sangat tegas antara sekadar merakit kode dan merancang sistem perangkat lunak yang utuh.
+Banyak pemula merasa proses membuat aplikasi menjadi jauh lebih mudah setelah mencoba memberi instruksi (_prompt_) kepada AI, misalnya melalui **[Google AI Studio](https://aistudio.google.com/)**. Istilah _vibe coding_ dan _vibe engineering_ sering dipakai untuk membicarakan pendekatan tersebut. Namun, keduanya bukan kategori sertifikasi atau jenjang profesi dengan definisi baku yang berlaku sama di semua perusahaan.
 
-Secara sederhana:
+Dalam artikel ini, saya menggunakan istilah tersebut sebagai cara sederhana untuk membedakan dua pendekatan:
 
-- **Vibe Coding** adalah proses menyuruh AI membuat program agar cepat jadi. Fokus utamanya adalah aplikasi bisa dijalankan di layar, sering kali tanpa memedulikan betapa kotor dan tidak efisiennya kode di balik layar tersebut.
-- **Vibe Engineering** adalah tingkat lanjutannya. Anda tidak hanya menyuruh AI membuat fitur, tetapi Anda merancang arsitekturnya, memastikan sistem berfungsi optimal, mengelola keamanan, dan merencanakan skalabilitasnya.
+- **Vibe Coding** adalah pendekatan ketika seseorang menjelaskan tujuan atau hasil yang diinginkan kepada AI dengan bahasa sehari-hari, lalu mencoba dan mengulang hasilnya dengan cepat. Pendekatan ini berguna untuk eksplorasi atau prototipe, tetapi berisiko ketika hasil langsung dipakai tanpa pemeriksaan.
+- **Vibe Engineering** adalah istilah kerja yang saya gunakan untuk pengembangan berbantuan AI yang tetap mengikuti disiplin rekayasa perangkat lunak: memahami kebutuhan, merancang struktur, memeriksa kode, menguji perilaku, serta memperhatikan keamanan dan pemeliharaan.
 
-Pola pikir inilah yang membedakan seorang amatir dengan profesional. Sama halnya ketika saya memutuskan untuk **[bertahan menggunakan Native Kotlin (XML)](/blog/opini-native-kotlin-xml-vs-cross-platform/)** demi membangun ekosistem aplikasi _offline-first_. Seorang insinyur (_engineer_) sejati akan selalu memprioritaskan kestabilan dan kemudahan pemeliharaan jangka panjang, bukan sekadar tampilan antarmuka yang cepat selesai hari ini.
+Keduanya bukan dua kubu yang selalu terpisah. Seorang developer dapat memakai _vibe coding_ untuk membuat prototipe, lalu menerapkan proses engineering yang lebih ketat sebelum aplikasi digunakan secara nyata. Sama halnya ketika saya memutuskan untuk **[bertahan menggunakan Native Kotlin (XML)](/blog/opini-native-kotlin-xml-vs-cross-platform/)** demi membangun ekosistem aplikasi _offline-first_. Pilihan teknologi seharusnya mengikuti kebutuhan produk, bukan sekadar tren.
 
 ## Tragedi "Bersih-Bersih" Kode AI: 3 Hari Bikin, Seminggu Perbaikan
 
@@ -39,46 +40,65 @@ Pola pikir inilah yang membedakan seorang amatir dengan profesional. Sama halnya
 
 Lalu, seberapa burukkah hasil ketikan AI ini sampai kita butuh seorang insinyur untuk membersihkannya? Mari saya ceritakan pengalaman nyata saya.
 
-Saat membangun aplikasi kompleks menggunakan AI (seperti sistem Absensi Online atau aplikasi keuangan pribadi berbasis React/Next.js), AI memang bisa menelurkan baris kode dengan sangat cepat. Jika token kuota mencukupi, aplikasi tersebut bisa "terlihat jadi" hanya dalam waktu **1 hingga 3 hari**.
+Dalam pengalaman saya membangun sistem Absensi Online dan aplikasi keuangan pribadi berbasis React/Next.js dengan bantuan AI, prototipe awal bisa terlihat jadi dalam **1 hingga 3 hari**, selama kuota dan alat yang digunakan mendukung.
 
-Namun, mimpi buruknya baru dimulai saat aplikasi itu dijalankan.
+Namun, prototipe yang berhasil ditampilkan belum tentu siap dipakai. Saat diuji, saya masih perlu memeriksa alur data, validasi masukan, penanganan kesalahan, dan integrasi antarkomponen.
 
-Karena aplikasi tersebut harus menarik data dari berbagai server, sering kali terjadi **[Race Condition](https://www.geeksforgeeks.org/operating-systems/race-condition-in-operating-systems/)** pada bagian kode yang berjalan secara asinkron (_asynchronous_). AI sering gagal memahami urutan eksekusi pengambilan data yang benar. Akibatnya, aplikasi sering _crash_ secara acak saat diuji.
+Salah satu masalah yang perlu diperiksa adalah **[Race Condition](https://www.geeksforgeeks.org/operating-systems/race-condition-in-operating-systems/)**. Masalah ini dapat muncul ketika beberapa operasi berjalan saling tumpang tindih dan hasil akhirnya bergantung pada urutan eksekusi. Kode asinkron tidak otomatis menimbulkan _race condition_, tetapi pengelolaan proses yang tidak tepat dapat memunculkannya. Dalam proyek saya, beberapa alur perlu diperbaiki agar pembaruan data tidak saling menimpa.
 
-Selain masalah logika, AI juga sangat malas melakukan pemecahan komponen visual. Daripada memecah elemen desain menjadi bagian-bagian kecil yang bisa digunakan kembali (sebagaimana **[prinsip dasar UI/UX dan Wireframing yang baik](/blog/apa-itu-ui-ux-designer-wireframe-mockup/)**), AI sering menjejalkan ratusan baris kode ke dalam satu dokumen secara berulang-ulang.
+Saya juga pernah menemukan komponen visual yang terlalu besar dan sulit dipelihara. Dalam kasus seperti itu, saya perlu memecah bagian-bagian antarmuka menjadi komponen yang lebih terarah dan dapat digunakan kembali, seperti prinsip yang dibahas dalam **[dasar UI/UX dan Wireframing](/blog/apa-itu-ui-ux-designer-wireframe-mockup/)**.
 
-Berapa lama waktu yang saya butuhkan untuk memeriksa ulang struktur, menambal _race condition_, dan melakukan _Blackbox Testing_? **Satu minggu penuh.** Jauh lebih lama dan lebih melelahkan daripada proses pengetikan awalnya!
+Untuk proyek tersebut, pemeriksaan struktur, perbaikan alur, dan pengujian memakan waktu sekitar **satu minggu**. Ini adalah pengalaman pada proyek saya, bukan patokan bahwa setiap kode AI selalu membutuhkan waktu perbaikan selama itu.
 
 ## Realita Profesi: Apa Itu Vibe Coding Cleanup Specialist?
 
-Karena banyaknya kode berantakan hasil ketikan AI yang masuk ke ruang produksi perusahaan, mulai muncul istilah profesi baru yang ramai diperbincangkan di forum-forum: _"Tukang Bersih-Bersih Kode AI"_.
+Istilah _"cleanup specialist"_ atau "tukang bersih-bersih kode AI" kadang dipakai secara informal untuk menggambarkan pekerjaan memeriksa dan memperbaiki kode hasil generasi AI. Namun, istilah tersebut tidak sebaiknya diperlakukan sebagai jabatan baku atau jalur karier resmi yang sudah memiliki standar tanggung jawab seragam.
 
-Banyak junior yang akhirnya penasaran, sebenarnya **apa itu vibe coding cleanup specialist** dan apakah ini benar-benar sebuah posisi pekerjaan baru yang bisa dilamar?
+Pekerjaan yang dimaksud sebenarnya sudah menjadi bagian dari praktik rekayasa perangkat lunak, seperti _code review_, _refactoring_, mengurangi _technical debt_, memperbaiki bug, dan menjaga kualitas sistem. Tugas-tugas itu dapat dibagi antara Software Engineer, Senior Developer, Tech Lead, atau spesialis lain sesuai struktur tim.
 
-Istilah profesi tersebut memang ada dan mulai sering digaungkan. Namun, jika kita melihat realitanya di industri perangkat lunak, ini bukanlah sebuah divisi atau posisi magis yang baru diciptakan.
+Peran **Quality Assurance (QA)** juga berkaitan dengan kualitas, tetapi tidak sama dengan "membersihkan kode". QA berfokus pada merancang dan menjalankan proses pengujian untuk menemukan masalah serta memeriksa apakah produk memenuhi kebutuhan. Review dan refactoring kode biasanya merupakan tanggung jawab developer, meskipun keduanya dapat bekerja sama dalam menjaga kualitas produk.
 
-Pada praktiknya, _Cleanup Specialist_ hanyalah sebutan gaul untuk peran yang sebenarnya sudah lama ada: **Senior Developer** atau **Quality Assurance (QA)**. Di era AI ini, beban kerja seorang Senior Developer bergeser drastis. Mereka kini harus bekerja ganda: merancang arsitektur sistem, sekaligus menjadi QA yang bertugas mengaudit, membersihkan, dan menambal kode berantakan hasil pekerjaan AI atau hasil _generate_ dari _developer_ junior.
+Jadi, jangan membayangkan perusahaan pasti membuka lowongan bernama _Cleanup Specialist_. Yang lebih realistis adalah perusahaan membutuhkan developer yang mampu membaca, menguji, meninjau, dan memelihara kode—baik ditulis manusia maupun dibantu AI.
 
 ## Realita Gaji: Apakah Developer Akan Dibayar Lebih Murah?
 
 ![Ilustrasi siluet insinyur perangkat lunak memegang cetak biru arsitektur sistem yang rapi dengan grafik pendapatan yang naik](../../assets/images/ilustrasi-gaji-besar-software-engineer.webp)
 
-Inilah kekhawatiran terbesar para pemula. Jika kecerdasan buatan bisa menulis kode, apakah perusahaan akan menekan standar gaji _developer_?
+Inilah kekhawatiran terbesar para pemula. Jika AI dapat membantu menulis kode, apakah gaji _developer_ akan naik atau justru turun?
 
-Logika industrinya justru berbalik. Ke depannya, Anda **pasti akan dibayar lebih mahal**, dengan satu syarat mutlak: Anda harus naik level dari sekadar "penulis sintaks" menjadi seorang "Arsitek Sistem".
+Tidak ada dasar yang cukup untuk menjanjikan bahwa setiap developer akan **pasti dibayar lebih mahal** karena menggunakan AI atau beralih menjadi "Arsitek Sistem". Gaji tetap dipengaruhi oleh pengalaman, lokasi, jenis perusahaan, tingkat tanggung jawab, bidang keahlian, dan kondisi pasar kerja.
 
-Perusahaan teknologi menyadari bahwa membiarkan AI menulis kode tanpa pengawasan manusia akan berujung pada kerugian massal—mulai dari aplikasi _down_, kebocoran data pelanggan, hingga pembengkakan biaya _server_ karena kode yang dieksekusi sangat lambat. Mereka bersedia membayar mahal untuk seorang spesialis yang memiliki nalar tajam untuk menyelesaikan _bug_ rumit yang diciptakan oleh mesin.
+Sebagai gambaran, saat halaman gaji Indeed Indonesia saya periksa pada **28 November 2026**, rata-rata gaji pokok _Software Engineer_ tercatat **Rp11.118.637 per bulan**, berdasarkan **93 data gaji** yang diperbarui pada 2 November 2026. Data tersebut dihimpun dari posting lowongan dalam 36 bulan terakhir. Ini hanya gambaran dari data Indeed, bukan statistik resmi seluruh pekerja Indonesia, bukan angka khusus untuk fresh graduate, dan bukan bukti bahwa AI menyebabkan kenaikan gaji.
 
-Nilai jual Anda bukan lagi pada seberapa cepat jari Anda mengetik, melainkan pada seberapa dalam Anda memahami fundamental pemrograman.
+AI dapat mengubah cara kerja dan kebutuhan keterampilan, tetapi dampaknya terhadap kompensasi tidak otomatis sama untuk semua orang. Kemampuan memahami kebutuhan pengguna, merancang solusi, memeriksa kebenaran hasil AI, menjaga keamanan, menguji sistem, dan memelihara aplikasi dapat memperkuat nilai seorang developer. Namun, apakah hal itu menghasilkan gaji lebih tinggi tetap bergantung pada kontribusi nyata dan kondisi pasar.
+
+Nilai jual Anda bukan sekadar seberapa cepat jari mengetik, melainkan kemampuan menyelesaikan masalah dan bertanggung jawab atas kualitas solusi yang dibangun.
 
 ## Cara Guru Mengenali Kode "Sampah" Buatan AI
 
-Sebagai guru, saya sering melihat murid atau mahasiswa terjebak menyalin-tempel kode AI tanpa paham sama sekali cara kerjanya. Bagaimana cara membedakan mana kode AI yang bagus dan mana yang berbahaya?
+Sebagai guru, saya sering melihat murid atau mahasiswa menyalin-tempel kode AI tanpa memahami cara kerjanya. Namun, panjang atau pendeknya kode saja tidak cukup untuk menentukan apakah kode itu berkualitas.
 
-Sangat sederhana. Mengutip filosofi **[Clean Code](https://en.wikipedia.org/wiki/Robert_C._Martin#Clean_Code)**, kode yang bagus itu ringkas, terstruktur, dan mudah dibaca oleh manusia lain. Sebaliknya, kode buatan AI yang buruk biasanya sangat panjang, bertele-tele, sering memanggil _library_ yang tidak relevan, dan logikanya berputar-putar.
+Dalam proses _code review_, hal yang perlu diperiksa antara lain:
 
-Satu-satunya cara agar Anda tidak tertipu oleh kode halusinasi AI adalah dengan menguasai fondasinya secara manual terlebih dahulu. Jika Anda tidak paham konsep perulangan (_looping_), tipe data, atau gerbang logika, Anda tidak akan tahu bagian mana yang harus diperbaiki saat terjadi _error_.
+- **Desain dan fungsi:** apakah struktur kode sesuai dengan kebutuhan dan perilakunya benar?
+- **Kompleksitas dan keterbacaan:** apakah alurnya dapat dipahami dan tidak menambah kerumitan yang tidak perlu?
+- **Pengujian:** apakah ada pengujian yang memeriksa jalur normal, kondisi tepi (_edge cases_), dan kegagalan?
+- **Keamanan dan dependensi:** apakah masukan divalidasi, data sensitif dilindungi, serta library dan API yang digunakan sesuai dokumentasi versi yang dipakai?
+- **Pemeliharaan:** apakah nama, struktur, dan dokumentasinya membantu developer lain memperbaiki kode di masa depan?
+
+Daftar ini sejalan dengan **[pedoman code review Google](https://google.github.io/eng-practices/review/reviewer/looking-for.html)** yang juga menekankan desain, fungsi, kompleksitas, pengujian, penamaan, dan dokumentasi.
+
+Kebutuhan verifikasi ini bukan berarti semua hasil AI buruk. _Stack Overflow Developer Survey 2026_, yang melibatkan 30.903 responden dari 169 negara, mencatat bahwa **48% responden hanya mempercayai hasil AI ketika mereka dapat memeriksanya dengan mudah**. Sementara itu, laporan _State of Software 2026_ dari Software Improvement Group menemukan bahwa dalam benchmark sistem yang mereka analisis, kode hasil AI cenderung lebih sulit dipelihara dibanding kode buatan manusia, terutama pada sistem besar. Temuan dari benchmark tersebut bukan berarti setiap potongan kode AI pasti buruk, tetapi menjadi alasan untuk tidak melewatkan proses pemeriksaan.
+
+Satu-satunya cara agar Anda tidak bergantung buta pada kode AI adalah memahami fondasi pemrograman dan membiasakan diri memverifikasi hasilnya. Jika Anda tidak memahami perulangan (_looping_), tipe data, struktur data, atau logika kondisi, akan sulit mengetahui apakah solusi AI benar atau hanya terlihat meyakinkan.
 
 _(Untuk memperkuat fondasi logika ini dari titik nol, Anda bisa mengikuti **[Seri Fundamental Python Gratis](/blog/seri-fundamental-python-pemula/)** di blog ini, atau langsung membaca **[Buku Algoritma Pemrograman karya saya di Google Play Books](https://play.google.com/store/books/details?id=1YcZEgAAQBAJ)**)._
 
-Masa depan _programmer_ masih sangat cerah. Berhentilah menjadi _coder_ yang hanya bisa menghafal baris sintaks, dan mulailah berevolusi menjadi seorang insinyur yang berfokus pada penyelesaian masalah. Kecerdasan buatan adalah alat berat Anda, bukan mesin yang akan menggantikan peran Anda!
+AI tidak menghapus kebutuhan untuk memahami pemrograman. Namun, cara kerja developer sedang berubah: kemampuan membuat kode perlu diimbangi dengan kemampuan membaca, menguji, dan mempertanggungjawabkan hasilnya. Jadikan AI alat bantu, bukan alasan untuk melewati proses belajar dan pemeriksaan.
+
+## Referensi
+
+- [Indeed — Gaji Software Engineer di Indonesia](https://id.indeed.com/career/software-engineer/salaries). Data yang ditampilkan diperbarui pada 2 November 2026.
+- [Stack Overflow — Developer Survey 2026](https://survey.stackoverflow.co/2026). Survei terhadap 30.903 responden dari 169 negara.
+- [Google Engineering Practices — What to Look for in a Code Review](https://google.github.io/eng-practices/review/reviewer/looking-for.html).
+- [Software Improvement Group — State of Software 2026](https://www.softwareimprovementgroup.com/publications/state-of-software-2026/).

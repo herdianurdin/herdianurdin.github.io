@@ -1,7 +1,8 @@
 ---
 title: "Fundamental Python Bab 8: Persimpangan Jalan (Gerbang Logika & Kondisi)"
-description: "Program yang cerdas harus bisa mengambil keputusan sendiri. Pelajari operator relasi, tabel logika, dan aturan ketat spasi (indentasi) di Python."
+description: "Program yang cerdas harus bisa mengambil keputusan sendiri. Pelajari operator relasi, operator logika, if-elif-else, dan indentasi Python."
 pubDate: 2026-10-10T10:35:00+07:00
+updatedDate: 2026-11-29
 coverImage: "../../assets/images/bab-8-pengkondisian-if-else-python.webp"
 tags:
   [
@@ -28,36 +29,36 @@ Aplikasi tidak boleh berjalan buta menabrak tembok; ia harus bisa "berpikir".
 
 Untuk memvisualisasikan bagaimana mekanisme "mengevaluasi syarat" ini bekerja, ingatlah momen epik dalam film _Avengers: Infinity War_. Saat itu, Doctor Strange menggunakan _Time Stone_ untuk menelusuri 14.000.605 kemungkinan masa depan dari pertarungan mereka melawan Thanos.
 
-Apa yang dilakukan Doctor Strange pada dasarnya adalah mengeksekusi pengkondisian (evaluasi logika) secara ekstrem. Ia mengecek masa depan pertama: _Apakah kita menang? Salah (False)._ Ia mengecek yang kedua: _Apakah kita menang? Salah (False)._ Ia terus melakukan pengecekan berlapis (multi-kondisi) hingga akhirnya ia menemukan **satu** saja realitas yang bernilai _Benar (True)_.
+Sebagai analogi sederhana, proses itu mirip dengan pengkondisian: ia seolah mengecek satu kemungkinan, lalu kemungkinan berikutnya. Dalam cerita tersebut, ia menelusuri banyak hasil yang gagal hingga menemukan **satu** realitas yang membuat mereka menang. Ini hanya analogi untuk membantu membayangkan proses seleksi kondisi, bukan gambaran teknis tentang cara kerja kode Python.
 
 Dalam pemrograman Python, kita akan membangun "mata batin" Doctor Strange tersebut agar aplikasi kita bisa menyeleksi kondisi mana yang _True_ dan mana yang _False_. Namun, sebelum membangunnya, ada satu hukum mutlak yang harus Anda patuhi.
 
 ## Tragedi Spasi: Latihan Kesabaran di Teks Editor
 
-Dalam bahasa pemrograman terdahulu (seperti PHP, C++, atau Java), blok percabangan logika biasanya dibungkus menggunakan tanda kurung kurawal `{ }`. Selama kurungnya pas, mau kodenya diketik berantakan pun program akan tetap berjalan.
+Dalam bahasa pemrograman seperti PHP, C++, atau Java, blok kode biasanya ditandai dengan tanda kurung kurawal `{ }`. Python tidak menggunakan kurung kurawal sebagai penanda blok kode. Python menggunakan titik dua (`:`) di akhir baris seperti `if`, lalu **Indentasi (Indentation)** untuk menunjukkan baris mana saja yang termasuk ke dalam blok tersebut ([dokumentasi resmi Python](https://docs.python.org/3/reference/lexical_analysis.html#indentation)). (Kurung kurawal tetap digunakan Python untuk membuat struktur data seperti `dict` dan `set`.)
 
-Python membuang tradisi kurung kurawal itu dan menggantinya dengan **Indentasi (Indentation)**, yaitu keharusan memberikan spasi atau _Tab_ yang menjorok ke dalam pada blok kode tertentu.
+Saya punya pengalaman berharga tentang hal ini. Dulu, saya sengaja belajar _coding_ murni menggunakan editor teks _Xed_ di Linux. Saya menolak menggunakan fitur _autocomplete_ (penyelesai otomatis). Masa transisi itu sangat memusingkan. Di Python, **indentasi yang tidak konsisten dengan struktur blok dapat membuat program gagal dijalankan**, biasanya dengan pesan `IndentationError`. Penggunaan Tab dan spasi yang bercampur secara tidak konsisten juga dapat memicu `TabError`.
 
-Saya punya pengalaman berharga tentang hal ini. Dulu, saya sengaja belajar _coding_ murni menggunakan teks editor bawaan sistem operasi Linux bernama _Xed_. Saya menolak menggunakan fitur _autocomplete_ (penyelesai otomatis). Masa transisi itu sangat memusingkan. Di Python, **kurang atau lebih satu spasi saja pada blok logika akan membuat seluruh program Anda _error_ total** (_IndentationError_).
+Bukan berarti setiap perbedaan satu spasi otomatis membuat program error. Python membaca tingkat indentasi untuk menentukan struktur blok. Namun, agar kode mudah dibaca dan konsisten, **[PEP 8](https://peps.python.org/pep-0008/#indentation) merekomendasikan empat spasi untuk setiap tingkat indentasi** dan menganjurkan agar spasi tidak dicampur dengan Tab.
 
-Mengapa saya menyiksa diri? Karena pemrograman bukan sekadar menghafal sintaks, melainkan melatih **kesabaran, ketelitian, dan kemampuan _problem solving_**. Jika Anda terbiasa teliti mendeteksi satu spasi yang hilang, Anda akan tangguh menghadapi masalah (_bug_) sebesar apa pun di masa depan.
+Mengapa saya menyiksa diri? Karena pemrograman bukan sekadar menghafal sintaks, melainkan melatih **kesabaran, ketelitian, dan kemampuan _problem solving_**. Jika Anda terbiasa teliti memeriksa indentasi dan menemukan baris yang salah posisi, Anda akan lebih siap menghadapi masalah (_bug_) yang lebih rumit di masa depan.
 
 ## 1. Operator Relasi (Membangun Timbangan)
 
 Agar komputer bisa memutuskan apakah sebuah kondisi itu _True_ atau _False_, ia butuh "timbangan" untuk membandingkan dua buah nilai. Timbangan ini disebut **Operator Relasi**.
 
 - `==` **(Sama dengan):** Digunakan untuk mengecek apakah nilai kiri dan kanan persis sama. (Hati-hati: Satu tanda `=` untuk memasukkan data ke variabel, sedangkan dua tanda `==` untuk membandingkan).
-- \`!=\` **(Tidak sama dengan):** Kebalikan dari `==`. Akan bernilai _True_ jika kedua nilainya berbeda.
+- `!=` **(Tidak sama dengan):** Kebalikan dari `==`. Akan bernilai _True_ jika kedua nilainya berbeda.
 - `<` **(Lebih kecil dari)**
 - `>` **(Lebih besar dari)**
-- \`<=\` **(Lebih kecil ATAU sama dengan)**
-- \`>=\` **(Lebih besar ATAU sama dengan)**
+- `<=` **(Lebih kecil ATAU sama dengan)**
+- `>=` **(Lebih besar ATAU sama dengan)**
 
-**Contoh Konkret Perbedaan `>` dan \`>=\` yang sering mengecoh:**
+**Contoh Konkret Perbedaan `>` dan `>=` yang sering mengecoh:**
 Bayangkan batas umur masuk bioskop adalah 17 tahun.
 
 - Jika Anda menulis kode `umur > 17` (Lebih besar dari 17), maka anak yang umurnya **pas 17 tahun** tidak akan bisa masuk, karena hasilnya _False_. Mesin menuntut umur minimal 18.
-- Jika Anda menulis **\`umur >= 17\`** (Lebih besar ATAU sama dengan 17), maka anak yang umurnya **pas 17 tahun** diizinkan masuk, karena 17 sama dengan 17 (_True_).
+- Jika Anda menulis **`umur >= 17`** (Lebih besar ATAU sama dengan 17), maka anak yang umurnya **pas 17 tahun** diizinkan masuk, karena 17 sama dengan 17 (_True_).
 
 ## 2. Operator Logika (Menggabungkan Banyak Syarat)
 
@@ -66,7 +67,7 @@ Sering kali, satu syarat saja tidak cukup. Bagaimana jika syarat masuk bioskop a
 **A. Logika `and` (Si Perfeksionis)**
 Logika `and` mengharuskan **SEMUA** syarat bernilai benar. Jika ada satu saja yang salah, maka seluruh keputusan dianggap salah.
 
-| Syarat 1 (Bawa Tiket) | Syarat 2 (Umur \>= 17) | Hasil Akhir (`and`)    |
+| Syarat 1 (Bawa Tiket) | Syarat 2 (Umur >= 17) | Hasil Akhir (`and`)    |
 | :-------------------- | :--------------------- | :--------------------- |
 | _True_ (Bawa)         | _True_ (Umur 18)       | **True (Boleh Masuk)** |
 | _True_ (Bawa)         | _False_ (Umur 15)      | **False (Dilarang)**   |
@@ -84,7 +85,7 @@ Logika `or` sangat toleran. Asalkan ada **SALAH SATU** saja syarat yang terpenuh
 | _False_ (MTK Jelek)        | _False_ (Fisika Jelek)        | **False (Tidak Lulus)** |
 
 **C. Logika `not` (Si Pemberontak)**
-Tugasnya hanya satu: membalikkan realitas. Jika sebuah kondisi awalnya _True_, `not` akan merubahnya menjadi _False_, begitu pula sebaliknya.
+Tugasnya hanya satu: membalikkan hasil logika. Jika suatu kondisi bernilai _True_, `not` akan mengubahnya menjadi _False_; begitu pula sebaliknya.
 
 ---
 
@@ -92,7 +93,7 @@ Tugasnya hanya satu: membalikkan realitas. Jika sebuah kondisi awalnya _True_, `
 
 ![Ilustrasi Blok If Else Python](../../assets/images/ilustrasi-blok-if-else.webp)
 
-Sekarang, mari kita terjemahkan logika di atas ke dalam struktur keputusan bahasa Python. Perhatikan baik-baik bagian yang menjorok ke dalam (Indentasi)!
+Sekarang, mari kita terjemahkan logika di atas ke dalam struktur keputusan bahasa Python. Perhatikan baik-baik bagian yang menjorok ke dalam (indentasi)! Dalam contoh berikut, ekspresi perbandingan menghasilkan `True` atau `False`. Secara umum, Python juga dapat menguji nilai lain: misalnya `0`, `""`, dan `None` dianggap salah (_falsy_), sedangkan angka bukan nol dan teks yang tidak kosong dianggap benar (_truthy_). Penjelasan ini dikenal sebagai [pengujian nilai kebenaran (*truth value testing*)](https://docs.python.org/3/library/stdtypes.html#truth-value-testing).
 
 ### A. Satu Kondisi (`if`)
 
@@ -101,7 +102,7 @@ Ini adalah keputusan tunggal. Jika syarat terpenuhi (_True_), komputer akan meng
 ```python
 uang = 20000
 
-# Mengevaluasi: Apakah 20000 lebih besar sama dengan 25000? (False)
+# Mengevaluasi: Apakah 20000 lebih besar dari atau sama dengan 25000? (False)
 if uang >= 25000:
     # Kode di bawah ini DIABAIKAN dan tidak akan pernah dieksekusi mesin
     print("Saya beli kopi susu mahal!")
@@ -126,18 +127,18 @@ else:
 
 ### C. Multi-Kondisi (`if - elif - else`)
 
-Inilah teknik penelusuran jutaan masa depan ala Doctor Strange. Mesin akan mengecek berurutan dari atas ke bawah. Begitu mesin menemukan **satu** kondisi yang _True_, ia akan menjalankan blok tersebut dan **mengabaikan semua sisa pengecekan di bawahnya**.
+Inilah teknik penelusuran berurutan ala Doctor Strange. Python akan mengevaluasi kondisi dari atas ke bawah. Begitu menemukan **kondisi pertama** yang bernilai _True_, Python menjalankan blok tersebut dan tidak mengevaluasi kondisi `elif` atau `else` berikutnya dalam rangkaian itu.
 
 ```python
 nilai = 85
 
-if nilai >= 90:      # Evaluasi 1: False (85 tidak lebih besar dari 90)
+if nilai >= 90:      # Evaluasi 1: False (85 tidak lebih besar dari atau sama dengan 90)
     print("Grade A")
-elif nilai >= 80:    # Evaluasi 2: True! (85 lebih besar dari 80)
+elif nilai >= 80:    # Evaluasi 2: True! (85 lebih besar dari atau sama dengan 80)
     print("Grade B") # Mesin mencetak ini, lalu langsung KELUAR dari blok logika
-elif nilai >= 75:    # Pengecekan ini diabaikan / tidak akan dibaca mesin lagi
+elif nilai >= 75:    # Tidak dievaluasi karena kondisi sebelumnya sudah True
     print("Grade C")
-else:                # Ini juga diabaikan
+else:                # Blok ini juga tidak dijalankan
     print("Remedial")
 ```
 

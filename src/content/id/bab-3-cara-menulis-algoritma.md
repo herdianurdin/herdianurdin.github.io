@@ -2,6 +2,7 @@
 title: "Fundamental Python Bab 3: Cara Menulis Algoritma (Cetak Biru Aplikasi)"
 description: "Belajar menulis algoritma melalui kalimat deskriptif, flowchart, dan pseudocode. Jangan membuat kode berantakan hanya karena malas merancang cetak biru."
 pubDate: 2026-10-10T10:10:00+07:00
+updatedDate: 2026-11-29
 coverImage: "../../assets/images/bab-3-cara-menulis-algoritma.webp"
 tags:
   ["tutorial-python", "dasar-pemrograman", "pseudocode", "flowchart", "pemula"]
@@ -14,29 +15,31 @@ Jika kemarin Anda mencoba memecah instruksi "menyuruh robot DUM-E membuka pintu"
 
 Sama seperti membangun rumah yang membutuhkan gambar rancangan dari arsitek, membangun sebuah aplikasi juga membutuhkan cetak biru (_blueprint_) sebelum diubah menjadi baris kode.
 
-Jika Anda pernah menonton serial _Prison Break_, Anda pasti tahu bahwa karakter utamanya, Michael Scofield, tidak asal masuk ke dalam penjara Fox River dan berharap bisa melarikan diri begitu saja. Ia mengumpulkan informasi, memetakan setiap koridor, menghitung jadwal penjaga, dan merancang seluruh langkah pelariannya dengan sangat presisi hingga ia menato cetak biru tersebut di sekujur tubuhnya. Ia menyusun algoritma pelarian.
+Jika Anda pernah menonton serial _Prison Break_, Anda mungkin ingat Michael Scofield yang merancang rencana pelarian dengan memetakan koridor, jadwal penjaga, dan berbagai hambatan. Ia tidak hanya mengandalkan keberanian; ia menyusun langkah dan memperhitungkan kemungkinan yang dapat terjadi. Itulah analogi sederhana untuk pentingnya merancang algoritma sebelum bertindak.
 
 ## Tragedi Kode Berantakan dan Sistem yang Jebol
 
 Dulu, di masa awal saya belajar pemrograman, saya pernah menjadi _developer_ yang arogan. Saya merasa sudah cukup pintar untuk langsung mengeksekusi kode tanpa coret-coret di kertas.
 
-Saat itu, saya sedang membuat fitur autentikasi (_Login_). Tanpa merancang algoritma, saya langsung mengetik kode untuk mengecek _email_ dan _password_. Hasilnya? Kode saya penuh dengan pengulangan `if` (kondisi) yang sangat berantakan dan bertumpuk-tumpuk. Pengecekan _email_ harus ini dan itu, lalu di dalamnya ada lagi pengecekan _password_ yang berbelit-belit.
+Saat itu, saya sedang membuat fitur autentikasi (_login_). Tanpa merancang alurnya lebih dulu, saya langsung mengetik kode untuk mengecek _email_ dan _password_. Hasilnya, kode saya penuh dengan pengulangan `if` (kondisi) yang bertumpuk-tumpuk. Pengecekan _email_ bercampur dengan pengecekan _password_ sehingga alurnya sulit dibaca dan dirawat.
 
 Aplikasi itu memang berjalan, tapi kodenya sangat panjang dan kotor (_spaghetti code_). Saya sampai pusing sendiri membacanya. Pada akhirnya, saya harus membongkar ulang dan merapikannya dari nol. Membuang waktu berhari-hari untuk sebuah kesalahan yang bisa dihindari jika saya membuat cetak birunya dalam 10 menit.
 
-Dampak dari merancang algoritma secara asal-asalan bisa jauh lebih fatal dari sekadar kode yang kotor. Semasa kuliah dulu, saya pernah iseng melakukan _audit_ keamanan pada _website_ kampus saya sendiri. Tanpa sengaja, saya menemukan celah masif pada sistem autentikasi pendaftaran mahasiswanya.
+Dampak dari rancangan alur yang keliru bisa jauh lebih fatal daripada kode yang kotor. Semasa kuliah, saya pernah menemukan celah pada alur pendaftaran sebuah situs kampus ketika memeriksa cara kerjanya. Temuan itu memperlihatkan bahwa pemeriksaan penting dilakukan di sisi _client_ (browser), tetapi tidak ditegakkan kembali di sisi _server_. Akibatnya, pengguna berpotensi melewati alur yang seharusnya wajib dilalui dengan memanipulasi permintaan dari browser.
 
-Sistem tersebut bisa di-_bypass_ (dilewati) tanpa perlu registrasi sama sekali! Kesalahan konyol ini terjadi karena _developer_-nya menulis algoritma yang ngasal. Mereka mengeksekusi verifikasi keamanan menggunakan _raw JavaScript_ di sisi _client_ (pengguna) dan tidak melakukan perlindungan apa pun di sisi _server_. Siapa pun yang sedikit mengerti kode bisa memanipulasinya dengan mudah.
+Pelajaran teknisnya: kode JavaScript di browser tidak boleh dijadikan satu-satunya penjaga akses. Identitas pengguna harus diverifikasi oleh server atau layanan identitas tepercaya. Setelah itu, sisi server harus memeriksa otorisasi (apakah pengguna tersebut berhak mengakses sumber daya atau menjalankan tindakan tertentu). Validasi di sisi _client_ tetap berguna untuk memberi umpan balik cepat, tetapi bukan batas keamanan. Prinsip ini juga dijelaskan dalam panduan [OWASP Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) dan [Input Validation Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html).
 
-Itulah mengapa cetak biru sangat penting. Ia bukan sekadar panduan mengetik; ia adalah pertahanan pertama logika aplikasi Anda.
+Pengalaman ini bukan ajakan untuk menguji situs pihak lain tanpa izin. Pengujian keamanan harus dilakukan pada sistem milik sendiri atau dalam ruang lingkup yang secara jelas diizinkan.
 
-## 3 Cara Menulis Algoritma (Aturan Baku yang Sebenarnya Bebas)
+Itulah mengapa cetak biru sangat penting: ia membantu kita memikirkan alur normal, kondisi gagal, dan batas kepercayaan sebelum kode dibuat. Namun, rancangan yang baik tetap harus dilengkapi implementasi dan pengujian keamanan.
+
+## 3 Cara Umum Merepresentasikan Algoritma
 
 ![Ilustrasi Arsitek Perangkat Lunak](../../assets/images/ilustrasi-arsitek-perangkat-lunak.webp)
 
 Secara teknis, penulisan algoritma itu bersifat bebas. Tidak ada _compiler_ yang akan memberikan layar _error_ merah jika Anda salah eja. Syarat utamanya hanya tiga: **mudah dibaca, mudah dimengerti, dan mudah dipahami**.
 
-Namun, agar para _programmer_ di seluruh dunia memiliki standar komunikasi yang sama, kita menyepakati tiga cara umum untuk menuliskan algoritma:
+Dalam pembelajaran pemrograman, ada beberapa cara umum untuk merepresentasikan algoritma. Tiga bentuk yang sering digunakan adalah kalimat deskriptif, _flowchart_, dan _pseudocode_. Ketiganya membantu menjelaskan alur yang sama dengan cara berbeda; tidak ada satu format _pseudocode_ universal yang wajib dipakai semua orang.
 
 ### 1. Kalimat Deskriptif (Teks Prosedur)
 
@@ -55,29 +58,30 @@ Algoritma Menghitung Luas Persegi Panjang
 { Menghitung luas persegi panjang, mulai dari menerima input panjang dan lebar, menghitung luasnya, dan mencetak/menampilkan hasilnya }
 
 Deklarasi:
-panjang = integer (tipe data bilangan bulat)
-lebar = integer (tipe data bilangan bulat)
-luas = integer (tipe data bilangan bulat)
+panjang = real (bilangan yang dapat memiliki angka desimal)
+lebar = real (bilangan yang dapat memiliki angka desimal)
+luas = real (bilangan yang dapat memiliki angka desimal)
 
 Deskripsi:
-1. Input nilai panjang dan lebar.
-2. Hitung luas = panjang * lebar.
-3. Tampilkan hasil perhitungannya.
+1. Minta pengguna memasukkan nilai panjang.
+2. Minta pengguna memasukkan nilai lebar.
+3. Hitung luas = panjang * lebar.
+4. Tampilkan nilai luas.
 ```
 
 ### 2. Flowchart (Diagram Visual)
 
 ![Ilustrasi Flowchart Pemrograman](../../assets/images/flowchart.webp)
 
-Manusia memproses gambar lebih cepat daripada teks. _Flowchart_ mengubah kalimat deskriptif di atas menjadi notasi grafis atau diagram.
+_Flowchart_ mengubah langkah-langkah dalam algoritma menjadi diagram. Diagram membantu pembaca melihat urutan proses, arah alur, dan percabangan secara visual. Simbol dokumentasi flowchart memiliki konvensi yang dijelaskan, antara lain, dalam [ISO 5807](https://committee.iso.org/standard/11955.html).
 
 Untuk dasar ini, Anda hanya perlu fokus pada 5 simbol utama:
 
 1. **Terminal (Oval):** Menandakan _Start_ (Mulai) dan _End_ (Selesai).
-2. **Flow Lines (Panah):** Menunjukkan arah aliran eksekusi dari atas ke bawah.
+2. **Flow Lines (Garis alir):** Menghubungkan simbol dan menunjukkan arah aliran. Arah umum sering dibuat dari atas ke bawah atau kiri ke kanan, tetapi garis juga dapat berbalik untuk menggambarkan pengulangan.
 3. **Data (Jajar Genjang):** Digunakan untuk proses _Input_ (meminta data) dan _Output_ (menampilkan data).
 4. **Process (Persegi Panjang):** Digunakan untuk operasi matematika atau pengisian nilai.
-5. **Decision (Belah Ketupat):** Titik persimpangan kondisi (_If/Else_), biasanya memiliki panah "Ya" dan "Tidak".
+5. **Decision (Belah Ketupat):** Menunjukkan pemeriksaan kondisi dan percabangan alur. Untuk contoh sederhana, keluarannya sering diberi label "Ya" dan "Tidak".
 
 **Contoh Kalimat Flowchart:**
 ![Flowchart Luas Persegi Panjang](../../assets/images/contoh-flowchart-luas-persgi-panjang.webp)
@@ -86,26 +90,28 @@ Untuk dasar ini, Anda hanya perlu fokus pada 5 simbol utama:
 
 ![Ilustrasi Pseudocode](../../assets/images/ilustrasi-pseudocode.webp)
 
-_Pseudocode_ secara harfiah berarti "kode semu". Ini adalah bahasa tingkat menengah yang menggabungkan logika pemrograman dengan bahasa manusia.
+_Pseudocode_ secara harfiah berarti "kode semu". Ini adalah cara menuliskan langkah algoritma menggunakan struktur yang menyerupai instruksi program, tetapi tidak terikat pada sintaks bahasa pemrograman tertentu.
 
-Penulisannya mirip seperti kode tingkat tinggi (seperti Python), namun Anda dibebaskan dari aturan sintaks yang ketat. Yang terpenting, alur logikanya tergambar dengan jelas.
+Penulisannya dapat dibuat mirip Python atau menggunakan kata-kata seperti `INPUT`, `IF`, `ELSE`, dan `OUTPUT`. Yang terpenting, orang lain dapat memahami alur logikanya. Karena tidak ada satu sintaks universal, gunakan konvensi secara konsisten dan jelaskan bila diperlukan.
 
 **Contoh Pseudocode (Luas Persegi Panjang):**
 
 ```text
-panjang: integer
-lebar: integer
-luas: integer
+DEKLARASI
+panjang, lebar, luas: real
 
-input(panjang)
-input(lebar)
+DESKRIPSI
+TULIS "Masukkan panjang:"
+BACA panjang
+TULIS "Masukkan lebar:"
+BACA lebar
 
-luas = panjang * lebar
+luas <- panjang * lebar
 
-cetak(luas)
+TULIS "Luas persegi panjang:", luas
 ```
 
-Bisa Anda lihat? _Pseudocode_ ini sangat ringkas, rapi, dan sudah 90% siap diterjemahkan langsung ke dalam bahasa Python di _text editor_ Anda.
+Perhatikan bahwa alurnya sudah menjelaskan data yang diminta, proses perhitungan, dan hasil yang ditampilkan. Saat diterjemahkan ke Python, kita masih perlu menyesuaikan sintaks, konversi tipe data, serta cara membaca dan menampilkan input.
 
 ---
 
@@ -117,9 +123,9 @@ Kita sudah melihat bagaimana algoritma **Luas Persegi Panjang** ditulis. Sekaran
 
 **Tugas Anda:**
 Tuliskan algoritma dalam bentuk **Pseudocode** untuk menghitung **Luas Segitiga**.
-_(Petunjuk Rumus: Luas Segitiga = 0.5 * alas * tinggi)._
+_(Petunjuk rumus: Luas Segitiga = 0.5 × alas × tinggi.)_
 
-Tentukan apa saja variabel yang harus dideklarasikan, apa yang harus di-_input_, bagaimana proses hitungnya, dan pastikan Anda mencetak hasilnya. Simpan _pseudocode_ Anda di Notepad atau tuliskan langsung di kolom komentar di bawah!
+Tentukan variabel yang diperlukan, minta pengguna memasukkan nilai alas dan tinggi, hitung luasnya, lalu tampilkan hasil. Gunakan tipe bilangan yang dapat menampung angka desimal. Sebagai latihan, tuliskan juga asumsi yang Anda gunakan, misalnya bahwa alas dan tinggi harus bernilai lebih dari nol. Simpan _pseudocode_ Anda di Notepad atau tuliskan langsung di kolom komentar di bawah!
 
 Di materi selanjutnya, kita akan membawa _pseudocode_ ini ke dalam _Playground_ dan menghidupkannya!
 

@@ -2,6 +2,7 @@
 title: "Dari Pembajak Menjadi Pengembang: Memahami Harga Sebuah Karya dan Kode Etik Software"
 description: "Sebuah refleksi perjalanan meninggalkan doktrin sesat pembajakan perangkat lunak, migrasi ke Open Source, hingga memahami dilema monetisasi sebagai indie developer."
 pubDate: 2026-10-06T10:00:00Z
+updatedDate: 2026-11-29
 coverImage: "../../assets/images/etika-software-dan-pembajakan.webp"
 tags: ["jurnal", "opini", "open-source", "indie-developer", "mindset"]
 isDraft: false
@@ -26,27 +27,37 @@ Saat mencoba membuat aplikasi Android pertama saya—sebuah [MP3 Player sederhan
 
 Kesadaran teknis itu kemudian disempurnakan oleh sebuah tamparan moral dari salah satu dosen saya. Beliau menceritakan pengalaman masa lalunya saat masih aktif bekerja sebagai desainer grafis menggunakan Photoshop dan CorelDraw bajakan.
 
-Usahanya sangat lancar dan menghasilkan pundi-pundi rupiah yang menghidupi keluarganya. Namun, ada harga tak kasat mata yang harus dibayar: perasaannya selalu hampa, keluarganya tidak tenang, dan anak-anaknya sering sakit-sakitan. Setelah melakukan introspeksi, beliau menyadari bahwa alat yang digunakan untuk mencari nafkah—_software_ bajakan—adalah hasil curian. Harta yang dihasilkan darinya menjadi tidak berkah (haram).
+Usahanya sangat lancar dan menghasilkan pundi-pundi rupiah yang menghidupi keluarganya. Namun, beliau merasa ada harga tak kasat mata yang harus dibayar: batinnya tidak tenang dan keluarganya kerap menghadapi masalah kesehatan. Dalam refleksi pribadinya, beliau mengaitkan rasa tidak tenang itu dengan penggunaan _software_ tanpa lisensi yang sah. Beliau kemudian menilai penghasilan tersebut tidak berkah dan tidak sesuai dengan prinsip halal yang ia pegang. Kisah ini adalah pengalaman serta keyakinan pribadi beliau, bukan bukti bahwa penggunaan _software_ bajakan menyebabkan anggota keluarga sakit.
 
-Sejak hari itu, dosen saya beralih menggunakan perangkat lunak _open-source_ gratis seperti **Krita**, **GIMP**, dan **Inkscape** untuk desainnya, lalu perlahan membeli lisensi resmi saat keuangannya membaik.
+Sejak hari itu, dosen saya beralih menggunakan perangkat lunak _open-source_ yang tersedia tanpa biaya seperti **Krita**, **GIMP**, dan **Inkscape** untuk desainnya, lalu perlahan membeli lisensi resmi saat keuangannya membaik.
 
-> **Prinsip Baru:** Jika Anda tidak mampu membeli perangkat lunak berbayar, gunakan alternatif _Open Source_. Membajak karya orang lain untuk mencari keuntungan pribadi adalah pencurian, terlepas dari apa pun pembenarannya.
+> **Prinsip Baru:** Jika Anda tidak mampu membeli perangkat lunak berbayar, carilah alternatif legal yang sesuai—misalnya perangkat lunak _open-source_ yang tersedia gratis, versi gratis resmi, atau lisensi pendidikan jika memenuhi syarat. Menggunakan atau menggandakan perangkat lunak tanpa hak atau lisensi yang sesuai dapat melanggar hak cipta. Secara moral, saya memandangnya sebagai mengambil manfaat dari karya orang lain tanpa izin.
 
-## Realitas Saat Ini: Harga Software Menyetarai Hardware
+### Catatan tentang Open Source dan Hak Cipta
+
+_Open source_ bukan sinonim dari “selalu gratis” atau “bebas dipakai tanpa aturan”. Lisensi _open-source_ mengatur hak penggunaan, pemeriksaan _source code_, modifikasi, dan distribusi; perangkat lunak _open-source_ juga boleh dijual selama ketentuan lisensinya dipenuhi. Karena itu, tetap periksa lisensi setiap proyek sebelum menggunakan, memodifikasi, atau mendistribusikan kodenya.
+
+Dalam konteks Indonesia, **UU Nomor 28 Tahun 2014 tentang Hak Cipta** berstatus berlaku pada basis data JDIH BPK. Pasal 45 mengatur pengecualian terbatas bagi pengguna sah untuk membuat satu salinan atau adaptasi program komputer dalam konteks penelitian dan pengembangan program tersebut serta sebagai arsip/cadangan atas program yang diperoleh secara sah, dengan memenuhi ketentuan pasal tersebut. Pasal 46 mengecualikan program komputer dari ketentuan umum penggandaan untuk kepentingan pribadi, kecuali sebagaimana diatur dalam Pasal 45. Jadi, anggapan bahwa menyalin program komputer untuk penggunaan pribadi selalu bebas dari ketentuan hak cipta tidak tepat. Ini ringkasan umum, bukan nasihat hukum.
+
+Rujukan: [UU Nomor 28 Tahun 2014 tentang Hak Cipta — JDIH BPK](https://peraturan.bpk.go.id/Details/38690/uu-no-28-tahun-2014) dan [The Open Source Definition — Open Source Initiative](https://opensource.org/osd).
+
+## Realitas Saat Ini: Harga Software Menyamai Hardware
 
 Berbekal kesadaran tersebut, saya berkomitmen untuk "berhijrah". Saat mulai memiliki penghasilan dari mengajar di sekolah menengah kejuruan dan pengembangan aplikasi, saya menyisihkan uang secara disiplin untuk membeli lisensi _software_.
 
-Hari ini, seluruh ekosistem di laptop dan ponsel saya 100% orisinal. Mulai dari menunjang produktivitas dengan **Microsoft Office 2024 Student & Home** dan **PDF Element**, melakukan _editing_ video dengan **Filmora 14**, hingga koleksi _game_ yang saya beli secara legal di **Steam**. Belum lagi deretan aplikasi dan _game_ premium yang saya beli khusus untuk ponsel.
+Hari ini, seluruh ekosistem di laptop dan ponsel saya 100% orisinal. Mulai dari menunjang produktivitas dengan **Microsoft Office Home 2024** dan **PDFelement**, melakukan _editing_ video dengan **Filmora 14**, hingga koleksi _game_ yang saya beli secara legal melalui **Steam**. Belum lagi deretan aplikasi dan _game_ premium yang saya beli khusus untuk ponsel.
 
 Jika saya hitung kembali dan bandingkan dengan aset perangkat keras (_hardware_), ada sebuah realitas finansial yang cukup menarik:
 
-| Komponen                    | Spesifikasi / Keterangan                                | Estimasi Nilai (Rp)              |
-| :-------------------------- | :------------------------------------------------------ | :------------------------------- |
-| **Hardware (Laptop)**       | Dell Latitude 5300 (Core i5 Gen 8, RAM 16GB, SSD 256GB) | 2.999.000                        |
-| **OS Windows 11**           | Lisensi Orisinal (OEM) bawaan perangkat                 | Termasuk dalam laptop            |
-| **Lisensi Software & Game** | Office 2024, Filmora 14, PDF Element, Steam, App Ponsel | **Hampir menyentuh Rp3.000.000** |
+| Komponen                    | Spesifikasi / Keterangan                                                     | Estimasi Nilai / Pengeluaran Pribadi (Rp) |
+| :-------------------------- | :--------------------------------------------------------------------------- | :--------------------------------------- |
+| **Hardware (Laptop)**       | Dell Latitude 5300 (Core i5 Gen 8, RAM 16GB, SSD 256GB); estimasi saat itu   | 2.999.000                               |
+| **OS Windows 11**           | Lisensi orisinal (OEM) bawaan perangkat                                      | Termasuk dalam laptop                   |
+| **Lisensi Software & Game** | Office Home 2024, Filmora 14, PDFelement, game di Steam, aplikasi ponsel      | **Hampir Rp3.000.000 (akumulasi pembelian saya)** |
 
-Meskipun total nilai _software_ yang saya beli hampir menyentuh harga fisik laptopnya sendiri, ekspektasi bahwa "software orisinal pasti jauh lebih cepat dari bajakan" ternyata tidak sepenuhnya benar. Secara performa komputasi, perbedaannya nyaris tidak ada. Namun, ada satu hal yang tidak bisa diretas: **ketenangan pikiran dan kebanggaan.**
+Meskipun total pengeluaran _software_ saya hampir menyentuh estimasi nilai laptop, saya tidak merasakan perbedaan performa komputasi yang berarti setelah beralih ke perangkat lunak orisinal. Namun, itu adalah pengalaman pada perangkat dan aplikasi yang saya gunakan, bukan bukti bahwa semua versi orisinal dan bajakan selalu memiliki performa yang sama. Ada hal lain yang jauh lebih penting bagi saya: **ketenangan pikiran dan kebanggaan.**
+
+Catatan lisensi: Microsoft menyebut **Office Home 2024** ditujukan untuk penggunaan non-komersial. Nama produk dan ketentuan penggunaan dapat berbeda antar-edisi, jadi pastikan edisi yang dibeli sesuai dengan kebutuhan penggunaannya. [Rincian Office Home 2024 dari Microsoft](https://www.microsoft.com/id-id/microsoft-365/p/office-home-2024/cfq7ttc0pqvj).
 
 ## Sisi Lain dari Sang Pengembang (Indie Dev)
 
@@ -54,11 +65,11 @@ Sebagai _developer_ yang aplikasinya digunakan oleh banyak orang di Play Store, 
 
 Jika tujuan murni saya hanya untuk amal, saya tidak akan memasang iklan. Namun realitanya, kondisi finansial dan gaji sebagai guru honorer memiliki batasan. _Revenue_ dari iklan (AdMob) adalah penyambung napas bagi operasional saya.
 
-Saya sangat menyadari keluhan pengguna terkait aplikasi yang terkadang melambat. Dari penelusuran _log stack trace_ di konsol, saya tahu persis bahwa sebagian besar masalah **ANR (Application Not Responding)** justru disebabkan oleh antrean muat iklan (_ad load_) yang memblokir _UI Thread_.
+Saya sangat menyadari keluhan pengguna terkait aplikasi yang terkadang melambat. Dari penelusuran _stack trace_ di konsol, pada beberapa kasus ANR di aplikasi saya, saya menemukan jalur eksekusi yang berkaitan dengan proses pemuatan atau penanganan iklan serta pekerjaan yang menghambat _UI Thread_. Ini adalah temuan pada aplikasi saya sendiri, bukan berarti SDK AdMob selalu memblokir _UI Thread_ atau menjadi penyebab umum semua ANR. Android menjelaskan bahwa ANR dapat terjadi ketika _main thread_ terlalu lama tertahan, misalnya oleh operasi I/O yang memblokir; diagnosis tetap harus dilakukan berdasarkan _stack trace_ dan kondisi thread pada setiap kasus.
 
 Lalu, mengapa saya tidak membuat aplikasi versi berbayar (_Premium/Pay-Once_) tanpa iklan?
 
 1. **Aksesibilitas:** Saya ingin aplikasi saya (seperti simulasi ujian dan edukasi) tetap bisa diakses secara gratis oleh siapa saja, terutama mereka yang senasib dengan saya di masa lalu.
-2. **Birokrasi:** Mengelola aplikasi berbayar membutuhkan legalitas dokumen yang rumit, serta menghindari sorotan administratif yang saat ini belum siap saya hadapi sendirian.
+2. **Kesiapan pengelolaan:** Saya belum memilih model berbayar karena belum siap mengelola pengaturan pembayaran, pencatatan transaksi, dan urusan administratif yang menyertainya. Ini adalah keterbatasan kesiapan saya pribadi, bukan berarti setiap pengembang pasti membutuhkan proses atau dokumen yang sama.
 
-Menghargai jerih payah _developer_ adalah langkah awal menjadi bagian dari ekosistem teknologi yang sehat. Pengembang juga manusia yang butuh makan. Jika Anda belum mampu membeli karya mereka, gunakanlah _software_ alternatif. Jangan merampas hak mereka dengan melakukan pembajakan, karena bisa jadi, di dalam harta yang Anda dapatkan, terdapat hak mereka yang seharusnya Anda sisihkan.
+Menghargai jerih payah _developer_ adalah langkah awal menjadi bagian dari ekosistem teknologi yang sehat. Pengembang juga manusia yang butuh makan. Jika Anda belum mampu membeli karya mereka, gunakanlah alternatif legal yang sesuai. Jangan menggunakan atau menggandakan perangkat lunak tanpa hak, karena pengembang juga berhak memperoleh apresiasi atas karya yang mereka hasilkan.

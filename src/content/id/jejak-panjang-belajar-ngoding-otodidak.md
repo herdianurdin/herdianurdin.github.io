@@ -2,7 +2,7 @@
 title: "Pengalaman Belajar Coding Otodidak: Dari Warisan Delphi hingga Realita Era AI"
 description: "Kisah nyata belajar coding otodidak dari nol, lulusan terbaik bootcamp, merilis 15 aplikasi di Play Store, hingga tantangan menjadi programmer di era AI."
 pubDate: 2026-11-23T08:00:00+07:00
-updatedDate: 2026-11-25
+updatedDate: 2026-11-28
 coverImage: "../../assets/images/perjalanan-belajar-ngoding-otodidak.webp"
 tags:
   [
@@ -35,7 +35,7 @@ Meski terkesan cuma main-main, fase ini ternyata mewariskan satu _skill_ paling 
 
 Tahun 2019 menjadi momen pertama saya benar-benar belajar _coding_ secara serius, bertepatan dengan semester awal perkuliahan. Jujur saja, sejak awal tidak ada niat besar untuk kuliah; saya cuma ingin segera bekerja. Impian kuliah sempat saya kubur dalam-dalam setelah gagal menembus perguruan tinggi negeri favorit maupun sekolah kedinasan. Namun, seiring bertambahnya usia, mau tidak mau saya harus beradaptasi dengan keadaan.
 
-Di bangku kuliah, saya mulai sadar satu hal: pendidikan formal lebih banyak melatih pola pikir dasar dan materinya sering kali tertinggal dari laju industri. Supaya tidak ketinggalan zaman, saya mulai mempelajari **[algoritma dan pemrograman dasar](/blog/bab-1-mengenal-algoritma-dan-pola-pikir/)** secara mandiri.
+Di bangku kuliah, saya mulai sadar satu hal: pendidikan formal memberi saya fondasi pola pikir, tetapi saya juga merasa perlu melengkapi materi dari kampus dengan belajar mandiri agar tetap mengikuti perubahan industri. Karena itu, saya mulai mempelajari **[algoritma dan pemrograman dasar](/blog/bab-1-mengenal-algoritma-dan-pola-pikir/)** secara mandiri.
 
 Kesalahan konyol saya pada masa itu adalah tidak tahu arah spesialisasi yang harus diambil. Saya sempat bingung memilih bahasa pemrograman dan berkali-kali gonta-ganti haluan, sebelum akhirnya sadar bahwa **bahasa hanyalah alat, sedangkan inti dari pemrograman adalah logika**.
 
@@ -65,9 +65,15 @@ Hingga akhirnya lulus kuliah pada tahun **2023**, total ada **15 aplikasi** yang
 
 ![Ilustrasi persimpangan jalan antara pengembangan aplikasi mobile dan dunia pendidikan](../../assets/images/persimpangan-karier-developer-guru.webp)
 
-Ketika tiba waktunya menatap dunia kerja setelah lulus pada 2023, kondisi industri teknologi justru sedang tidak baik-baik saja. Lulusan baru membludak, sementara kemunculan kecerdasan buatan (AI) mengubah peta kebutuhan tenaga kerja secara drastis.
+Ketika tiba waktunya menatap dunia kerja setelah lulus pada 2023, kondisi industri teknologi terasa semakin kompetitif. Saya tidak ingin menyederhanakan situasi ini menjadi anggapan bahwa AI sendirian menghilangkan pekerjaan. Namun, beberapa indikator pasar kerja Amerika Serikat memperlihatkan bahwa jalur awal karier di bidang _software development_ sedang menghadapi tekanan.
 
-Kenyataan ini bukan sekadar perasaan pribadi, melainkan terkonfirmasi oleh data industri. Riset dari **Stanford Digital Economy Lab** mencatat bahwa lapangan kerja bagi _software developer_ muda usia 22–25 tahun menyusut hampir **20%** sejak kemunculan AI generatif, sementara laporan **Indeed Hiring Lab (2026)** menunjukkan posisi _entry-level_ hanya menyumbang **4,5%** dari total lowongan pengembangan perangkat lunak. Pekerjaan baru memang muncul, tetapi rasionya jauh dari seimbang dengan pekerjaan rutin yang terotomatisasi.
+[Stanford HAI AI Index Report 2026 (hlm. 221)](https://hai.stanford.edu/assets/files/ai_index_report_2026_chapter_4_economy.pdf), yang merangkum data _headcount_ di Amerika Serikat, menyebutkan bahwa hingga September 2025 jumlah _software developer_ berusia 22–25 tahun turun hampir **20% dari puncaknya pada 2022**. Ini adalah perubahan jumlah pekerja, bukan jumlah lowongan kerja. Laporan tersebut menunjukkan pola penurunan pada kelompok usia muda, tetapi tidak membuktikan bahwa AI menjadi satu-satunya penyebabnya.
+
+Studi terpisah dari [Stanford Digital Economy Lab](https://digitaleconomy.stanford.edu/publication/canaries-in-the-coal-mine-six-facts-about-the-recent-employment-effects-of-artificial-intelligence/) menganalisis data penggajian ADP hingga Juni 2026. Peneliti menemukan bahwa jumlah pekerja usia 22–25 tahun di pekerjaan yang terpapar AI berada **19% di bawah tingkat pembanding** jika perkembangannya mengikuti rekan sebaya di pekerjaan yang lebih sedikit terpapar AI. Peneliti menegaskan bahwa temuan ini merupakan indikator deskriptif, bukan estimasi sebab-akibat. Penurunan tersebut juga terutama terlihat melalui melambatnya perekrutan pekerja muda.
+
+Sinyal lain datang dari [Indeed Hiring Lab](https://hiringlab.indeed.com/2026/07/23/the-labor-market-is-tilting-toward-seniority/): pada kuartal I 2026, hanya **4,5%** lowongan _software development_ di platform Indeed yang diklasifikasikan sebagai _entry-level_. Angka ini adalah porsi lowongan dalam dataset Indeed, bukan tingkat pengangguran lulusan atau gambaran seluruh pasar kerja.
+
+Semua data tersebut berasal dari pasar kerja Amerika Serikat dan tidak bisa langsung dianggap mewakili Indonesia. AI merupakan salah satu faktor yang perlu diperhatikan, tetapi kondisi ekonomi, strategi perekrutan, dan perubahan organisasi juga ikut berperan. Setidaknya, indikator-indikator ini memberi gambaran mengapa memasuki industri sebagai _junior developer_ terasa lebih menantang.
 
 Di saat yang sama, realita ekonomi menampar saya dengan keras. Untuk menembus pasar kerja IT waktu itu, butuh napas panjang dan pengorbanan waktu sekitar enam bulan sampai satu tahun tanpa kepastian pemasukan. Sementara kondisi keuangan saya sedang berada di ujung tanduk: dari total tabungan dua juta rupiah, uang tunai di tangan saya cuma tersisa **tiga ratus ribu rupiah**. Sebanyak 1,2 juta rupiah dipinjam oleh saudara, dan 500 ribu rupiah dipinjam oleh teman. Uang yang dijanjikan balik bulan depan itu nyatanya baru dilunasi hampir setengah tahun kemudian.
 
@@ -83,7 +89,7 @@ Memasuki penghujung tahun 2026 ini, ritme pekerjaan di sekolah sebenarnya mulai 
 
 ![Ilustrasi programmer memeriksa dan memperbaiki bug pada potongan kode hasil kecerdasan buatan](../../assets/images/realita-coding-ai-vs-logika-manusia.webp)
 
-Sebagai praktisi yang juga menjajal berbagai alat AI dalam pengembangan aplikasi, saya melihat banyak pemula terjebak ilusi bahwa AI bisa menggantikan proses belajar fundamental. Faktanya, studi kualitas kode dari **GitClear** menemukan bahwa penggunaan asisten AI tanpa pemahaman arsitektur yang kuat justru memicu lonjakan duplikasi kode hingga **81%** dan menurunkan aktivitas perapian kode (_refactoring_) secara drastis.
+Sebagai praktisi yang juga menjajal berbagai alat AI dalam pengembangan aplikasi, saya melihat banyak pemula terjebak ilusi bahwa AI bisa menggantikan proses belajar fundamental. Namun, data kualitas kode perlu dibaca dengan hati-hati. Dalam [riset GitClear 2026](https://www.gitclear.com/the_ai_code_quality_maintainability_gap), analisis terhadap 623 juta perubahan kode selama 2023–2026 menemukan bahwa tingkat duplikasi blok kode—lima baris bermakna atau lebih yang berulang—meningkat **81%**, dari 40,3 menjadi 73,0 per satu juta baris perubahan. GitClear juga mencatat bahwa porsi baris kode yang dipindahkan sebagai salah satu indikator _refactoring_ turun dari 13% pada 2023 menjadi 3,8% pada 2026 hingga periode laporan. Temuan ini merupakan sinyal tentang pola _maintainability_ pada repositori yang dianalisis; bukan bukti bahwa AI sendirian menyebabkan setiap duplikasi atau bahwa semua kode berbantuan AI berkualitas buruk. Bagi saya, temuan tersebut menjadi pengingat bahwa kode yang dihasilkan tetap harus ditinjau, diuji, dan disesuaikan dengan arsitektur proyek.
 
 Saya mengalaminya sendiri berkali-kali di lapangan:
 

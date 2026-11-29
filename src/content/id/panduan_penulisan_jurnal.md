@@ -2,6 +2,7 @@
 title: "Panduan Penulisan Konten Jurnal (Markdown Guide)"
 description: "Dokumentasi lengkap cara menulis artikel, memformat teks, menyisipkan gambar, hingga menyematkan video YouTube di dalam jurnal Herdi.Dev dengan gaya Neo-Brutalism."
 pubDate: 2026-09-30T21:00:00Z
+updatedDate: 2026-11-29
 coverImage: "https://placehold.co/1200x630/000000/c6ff00.png?text=Markdown+Style+Guide"
 tags: ["panduan", "markdown", "dokumentasi"]
 isDraft: true
@@ -58,7 +59,7 @@ Daftar sangat penting untuk memecah informasi kompleks menjadi poin-poin yang mu
 
 ## Blok Kode (Code Blocks)
 
-Karena kita menggunakan integrasi Shiki bawaan Astro dengan tema `dracula`, Anda cukup menggunakan _backtick_ tiga kali diikuti nama bahasanya. Skrip CSS global kita akan secara otomatis membungkusnya dengan batas putih tebal dan bayangan neon.
+Karena kita menggunakan integrasi Shiki bawaan Astro dengan tema `dracula`, Anda cukup menggunakan _backtick_ tiga kali diikuti nama bahasanya. Shiki akan memberi sorotan sintaks, sedangkan CSS global di `src/styles/global.css` mengatur tampilan blok kode—termasuk batas putih tebal dan bayangan neon. Anda tidak perlu menambahkan elemen `<pre>` secara manual.
 
 ```javascript
 // Contoh fungsi JavaScript sederhana
@@ -72,12 +73,16 @@ sapaPengembang("Herdi");
 ```
 
 ```css
-/* Contoh konfigurasi CSS Tailwind */
+/* Contoh token warna yang benar-benar dipakai proyek ini */
+@import "tailwindcss";
+
 @theme {
-  --color-neon: #c6ff00;
-  --color-cyan: #00e5ff;
+  --color-brand-lime: #c6ff00;
+  --color-brand-cyan: #00e5ff;
 }
 ```
+
+Nama token tersebut menghasilkan utility seperti `bg-brand-lime` dan `text-brand-cyan`. Saat menambah warna baru, gunakan pola nama `--color-*` agar Tailwind CSS v4 dapat membentuk utility yang sesuai.
 
 ---
 
@@ -85,29 +90,36 @@ sapaPengembang("Herdi");
 
 Plugin `scripts/rehype-content-wrappers.mjs` membungkus tabel Markdown/MDX dengan `.table-scroll` pada tahap kompilasi konten. CSS di `global.css` menangani overflow horizontal, sementara elemen tabel native (`table`, `thead`, `tbody`, `th`, dan `td`) tetap dipertahankan. Tidak ada manipulasi DOM setelah halaman dimuat.
 
-| Nama Properti | Tipe Data | Keterangan                                     | Status Wajib |
-| :------------ | :-------: | :--------------------------------------------- | :----------: |
-| `title`       |  String   | Judul utama artikel jurnal.                    |      Ya      |
-| `pubDate`     |   Date    | Tanggal publikasi (Gunakan format ISO 8601).   |      Ya      |
-| `coverImage`  | Asset | Path gambar sampul relatif terhadap file artikel.                          |    Tidak     |
-| `coverImageAlt` | String | Alt text sampul yang menjelaskan isi visual.  |    Tidak     |
-| `isDraft`     |  Boolean  | Jika `true`, artikel disembunyikan dari rilis. |      Ya      |
+| Nama Properti | Tipe Data | Keterangan | Status Wajib |
+| :--- | :---: | :--- | :---: |
+| `title` | String | Judul utama artikel jurnal. | Ya |
+| `description` | String | Ringkasan artikel; minimal 10 karakter. | Ya |
+| `pubDate` | Date | Tanggal publikasi. Gunakan format tanggal yang dapat dibaca sebagai `Date`. | Ya |
+| `updatedDate` | Date | Tanggal pembaruan substantif; tidak boleh lebih awal daripada `pubDate`. | Tidak |
+| `coverImage` | ImageMetadata / URL | Gambar lokal relatif terhadap file artikel, atau URL gambar yang valid. | Tidak |
+| `coverImageAlt` | String | Teks alternatif yang menjelaskan informasi visual sampul. | Tidak |
+| `tags` | String[] | Daftar tag artikel. | Tidak |
+| `isDraft` | Boolean | Jika `true`, artikel dikecualikan dari halaman artikel dan arsip publik. Jika tidak diisi, nilainya `false`. | Tidak (default `false`) |
+| `enSlug` / `idSlug` | String | ID terjemahan dalam format lowercase kebab-case. | Tidak |
+| `faq` | Array objek | Daftar pertanyaan dan jawaban (`q` dan `a`). | Tidak |
 
 ---
 
 ## Menyisipkan Gambar
 
-Simpan gambar artikel di `src/assets/images/`, lalu gunakan path relatif dari file artikel. Astro akan menghasilkan beberapa ukuran WebP responsif saat build. Untuk gambar isi Markdown, gunakan sintaks `![]()` dengan path relatif. Jangan memakai `/images/...` untuk aset baru yang ingin dioptimalkan. Folder `public/` hanya untuk aset yang memang membutuhkan URL publik tetap seperti favicon, icon aplikasi, atau file unduhan. Tulis alt text yang menjelaskan informasi visual yang benar-benar terlihat; jangan hanya menyalin judul artikel jika gambar berisi diagram, screenshot, atau bukti teknis yang lebih spesifik.
+Simpan gambar lokal artikel di `src/assets/images/`, lalu gunakan path relatif dari file artikel. Untuk gambar isi Markdown, gunakan sintaks `![]()` dengan path relatif. Konfigurasi `image.layout: "constrained"` dan `responsiveStyles: true` di `astro.config.mjs` membuat gambar Markdown yang diproses Astro memiliki ukuran responsif berdasarkan konfigurasi proyek saat build. **Jangan menganggap semua gambar pasti dikonversi hanya menjadi WebP**; format dan ukuran hasil mengikuti jalur pemrosesan gambar. Pada sampul lokal, `BlogLayout.astro` secara eksplisit meminta format WebP dan beberapa lebar gambar. Sampul berupa URL eksternal ditampilkan sebagai `<img>` biasa dan tidak melalui optimasi komponen Astro tersebut.
+
+Jangan memakai `/images/...` untuk aset baru di `public/` jika gambar itu perlu dioptimalkan: file di `public/` disajikan apa adanya dan tidak memperoleh optimasi atau `srcset` responsif Astro. Gunakan folder `public/` untuk aset yang memang membutuhkan URL publik tetap seperti favicon, ikon aplikasi, atau file unduhan. Tulis alt text yang menjelaskan informasi visual yang benar-benar terlihat; jangan hanya menyalin judul artikel jika gambar berisi diagram, screenshot, atau bukti teknis yang lebih spesifik.
 
 ![Ilustrasi dasar komputer untuk pemula](../../assets/images/materi-dasar-komputer-pemula-smk.webp)
 
 ---
 
-## Menyematkan Video YouTube (Lazy Load)
+## Menyematkan Video YouTube Berdasarkan Interaksi
 
-Ini adalah fitur spesial di blog ini. Jangan gunakan tag `<iframe>` bawaan YouTube karena akan memperlambat waktu muat ( _loading_ ) halaman secara drastis.
+Ini adalah fitur khusus di blog ini. Jika Anda ingin menunda pemuatan _player_ YouTube sampai pembaca meminta video diputar, jangan langsung menyisipkan tag `<iframe>` ke dalam artikel. Gunakan placeholder yang disediakan proyek.
 
-Sebagai gantinya, sisipkan elemen HTML `div` dengan kelas `youtube-defer` dan berikan ID video pada atribut `data-video`. Skrip khusus kita di `BlogLayout.astro` akan merendernya menjadi kotak bergaya Neo-Brutalism interaktif yang baru memuat video saat diklik.
+Sisipkan elemen HTML `div` dengan kelas `youtube-defer` dan berikan ID video YouTube 11 karakter pada atribut `data-video`. Skrip di `BlogLayout.astro` akan menggantinya dengan thumbnail dan kontrol bergaya Neo-Brutalism. Thumbnail dari `img.youtube.com` tetap diminta ketika halaman dimuat, sedangkan `<iframe>` pemutar baru dibuat setelah pembaca mengeklik placeholder atau mengaktifkannya dengan tombol Enter/Spasi.
 
 _(Contoh: Jika URL videonya adalah `https://www.youtube.com/watch?v=dQw4w9WgXcQ`, maka ID-nya adalah `dQw4w9WgXcQ`)_.
 
@@ -126,7 +138,7 @@ description: "Ringkasan singkat yang menjelaskan manfaat dan isi artikel."
 pubDate: 2026-11-28
 updatedDate: 2026-11-29 # opsional; isi hanya jika ada pembaruan substantif
 coverImage: "../../assets/images/materi-dasar-komputer-pemula-smk.webp"
-coverImageAlt: "Tangkapan layar editor yang menampilkan contoh kode Python."
+coverImageAlt: "Ganti dengan deskripsi singkat tentang informasi visual yang benar-benar terlihat pada sampul."
 tags: ["python", "pemrograman"]
 isDraft: true
 ---
@@ -135,8 +147,11 @@ isDraft: true
 Pedoman:
 
 - `description` harus menjadi ringkasan yang akurat, bukan daftar kata kunci.
-- `coverImageAlt` disarankan ketika sampul mengandung informasi yang relevan. Jelaskan gambar secara spesifik.
-- Gunakan `updatedDate` hanya jika isi diperbarui secara substantif. Jangan mengubah tanggal hanya untuk memberi kesan artikel baru.
+- `coverImageAlt` disarankan ketika sampul mengandung informasi yang relevan. Jelaskan gambar secara spesifik dan ganti teks contoh di atas sesuai visual sebenarnya.
+- `isDraft` boleh dihilangkan karena skema memberi nilai default `false`. Isi `true` selama artikel belum siap diterbitkan; halaman artikel dan arsip publik mengecualikan draft.
+- Gunakan `updatedDate` hanya jika isi diperbarui secara substantif. Jangan mengubah tanggal hanya untuk memberi kesan artikel baru, dan pastikan tanggalnya tidak lebih awal daripada `pubDate`.
+- `enSlug` dan `idSlug` dipakai untuk menghubungkan artikel terjemahan. Isi hanya jika pasangan bahasa tersebut memang tersedia.
+- `faq` bersifat opsional dan berisi objek dengan properti `q` (pertanyaan) serta `a` (jawaban).
 - Jika tutorial diuji, sebutkan versi bahasa, framework, sistem operasi, atau lingkungan yang benar-benar digunakan di dalam artikel.
 - Bedakan pengalaman pribadi, hasil pengujian, pendapat, dan fakta yang berasal dari sumber.
 - Untuk klaim teknis yang penting, berikan tautan ke dokumentasi resmi atau sumber primer dengan teks tautan yang menjelaskan sumbernya.

@@ -2,6 +2,7 @@
 title: "Fundamental Python Bab 9: Menolak Jadi Pekerja Paksa (Perulangan / Looping)"
 description: "Kemalasan adalah kebajikan tertinggi seorang programmer. Pelajari cara menyuruh komputer melakukan pekerjaan repetitif dengan for, while, dan break."
 pubDate: 2026-10-10T10:40:00+07:00
+updatedDate: 2026-11-29
 coverImage: "../../assets/images/bab-9-perulangan-looping-python.webp"
 tags: ["tutorial-python", "dasar-pemrograman", "looping", "for-while", "pemula"]
 isDraft: false
@@ -23,7 +24,7 @@ Karena merasa "malas" dan kelelahan membuang waktu untuk rutinitas tersebut, say
 
 Skrip tersebut mengambil alih pekerjaan repetitif itu tanpa pernah mengeluh, tanpa meminta istirahat, dan tanpa melakukan kesalahan (_human error_). Rahasia di balik keajaiban otomatisasi ini adalah konsep yang kita sebut dengan **Perulangan (Looping)**.
 
-Secara teori formal, **Iterasi (Perulangan)** adalah sebuah struktur kontrol aliran (_control flow_) yang memungkinkan satu blok kode dieksekusi berkali-kali secara berulang, baik berdasarkan jumlah iterasi yang sudah pasti, maupun berdasarkan evaluasi suatu kondisi logika.
+Secara teori formal, **Iterasi (Perulangan)** adalah sebuah struktur kontrol aliran (_control flow_) yang memungkinkan satu blok kode dieksekusi berulang kali. Pengulangan dapat dilakukan dengan menelusuri item dalam suatu urutan data, atau selama sebuah kondisi logika masih bernilai benar.
 
 ## Doctor Strange dan Jebakan Waktu
 
@@ -35,15 +36,15 @@ Apa yang ia lakukan? Strange menggunakan sihir untuk menjebak Dormammu di dalam 
 
 Siklus itu berulang ratusan kali dan tidak akan pernah berhenti, KECUALI satu syarat atau kondisi terpenuhi: Dormammu menyerah. Dalam pemrograman, kita menggunakan logika yang sama persis untuk mengeksekusi perulangan.
 
-Di Python, kita memiliki dua senjata utama untuk melakukan hal ini: **For Loop** dan **While Loop**.
+Di Python, dua bentuk perulangan yang akan kita pelajari adalah **`for` loop** dan **`while` loop**. Keduanya sama-sama mengulang kode, tetapi cara menentukan kapan harus melanjutkan dan berhenti berbeda.
 
 ---
 
-## 1. Perulangan Pasti (`for` Loop)
+## 1. Perulangan `for` (Menelusuri Urutan Data)
 
-Perulangan `for` digunakan ketika Anda **sudah mengetahui secara pasti** berapa kali pekerjaan tersebut harus diulang. Ibarat Anda disuruh berlari memutari lapangan sebanyak 5 kali.
+Perulangan `for` digunakan untuk **mengambil dan memproses item satu per satu dari suatu urutan atau objek yang bisa ditelusuri (_iterable_)**. Contohnya, kita bisa menelusuri setiap nama dalam daftar, setiap karakter dalam teks, atau deret angka dari `range()`. Jadi, `for` tidak terbatas pada kasus ketika jumlah putarannya sudah diketahui sejak awal.
 
-Di Python, `for` biasanya dipasangkan dengan fungsi `range()`, yang bertugas menciptakan deret angka sebagai batas perulangan. Buka **[Python Playground](/python-playground/)** dan jalankan kode ini:
+Untuk latihan awal, kita akan memasangkan `for` dengan fungsi `range()`. Fungsi ini menghasilkan deret bilangan dengan batas akhir yang tidak ikut dimasukkan. Buka **[Python Playground](/python-playground/)** dan jalankan kode ini:
 
 ```python
 # Komputer akan mengulang kode di bawahnya sebanyak 5 kali
@@ -51,13 +52,13 @@ for angka in range(5):
     print("Saya tidak akan mengulangi kesalahan yang sama, janji ke-", angka)
 ```
 
-Jika Anda menjalankannya, Anda mungkin akan terkejut. Komputer akan mencetak kalimat tersebut berurutan, tetapi angkanya dimulai dari `0` hingga `4` (bukan 1 sampai 5). Mengapa demikian?
+Jika Anda menjalankannya, komputer akan mencetak kalimat tersebut lima kali dengan nilai `angka` dari `0` hingga `4` (bukan 1 sampai 5). Mengapa? Karena `range(5)` secara default dimulai dari `0` dan berhenti sebelum mencapai angka `5`. Jadi, nilai yang dihasilkan adalah `0, 1, 2, 3, 4`—tepat lima angka.
 
-Di dunia ilmu komputer, ada satu hukum baku yang disebut **Zero-based indexing**. Mesin komputer selalu mulai menghitung dari angka **Nol (0)**. Jadi, ketika Anda meminta mesin menghitung 5 langkah, ia akan menghitung: `0, 1, 2, 3, 4`. Totalnya tetap tepat 5 langkah, hanya saja titik awalnya adalah nol.
+Perilaku ini berkaitan dengan konvensi **zero-based indexing**, yaitu penomoran indeks yang dimulai dari nol dan digunakan Python untuk mengakses item dalam urutan data. Namun, bukan berarti semua komputer atau semua proses penghitungan selalu harus dimulai dari nol. Jika Anda ingin deret `1` sampai `5`, tulislah `range(1, 6)`. Anda bisa membaca penjelasan resmi tentang [`for` dan `range()` di dokumentasi Python](https://docs.python.org/3/tutorial/controlflow.html#the-range-function).
 
 ## 2. Perulangan Kondisional (`while` Loop)
 
-Berbeda dengan `for`, perulangan `while` digunakan ketika Anda **tidak tahu pasti berapa kali ia harus berulang**. Perulangan ini hanya bergantung pada sebuah kondisi logika. _Selama kondisinya bernilai True, perulangan akan terus berjalan._ Inilah mantra _time-loop_ milik Doctor Strange.
+Berbeda dengan contoh `for` di atas, perulangan `while` akan terus menjalankan blok kode **selama kondisi yang diperiksa bernilai `True`**. Jumlah putarannya sering kali belum diketahui sejak awal karena bergantung pada perubahan kondisi tersebut. Inilah mantra _time-loop_ milik Doctor Strange. Kondisi diperiksa sebelum setiap putaran; ketika hasilnya `False`, perulangan berhenti.
 
 ```python
 baterai = 3
@@ -77,10 +78,10 @@ print("Baterai habis, mesin mati.")
 
 ![Ilustrasi Kendali Putran](../../assets/images/ilustrasi-kendali-putaran.webp)
 
-Terkadang, Anda ingin menginterupsi sebuah putaran waktu di tengah jalan, seperti Doctor Strange yang membatalkan mantranya saat Dormammu akhirnya menyerah. Untuk memanipulasi putaran mesin, kita menggunakan dua perintah khusus:
+Terkadang, Anda ingin menghentikan perulangan sebelum selesai atau melewati sisa pekerjaan pada satu putaran. Untuk mengendalikan perulangan, kita menggunakan dua perintah khusus:
 
-- **`break` (Hancurkan):** Perintah ini secara paksa akan menghancurkan dan menghentikan seluruh perulangan seketika, tidak peduli apakah kondisinya masih _True_ atau batasannya belum selesai.
-- **`continue` (Lompati):** Perintah ini hanya melewatkan (men-_skip_) siklus putaran yang _saat ini_ sedang berjalan, dan langsung menyuruh mesin melompat ke siklus putaran berikutnya.
+- **`break` (Hentikan):** Langsung mengakhiri perulangan terdalam yang sedang memuat perintah tersebut. Jika perulangan bersarang di dalam perulangan lain, `break` tidak otomatis menghentikan perulangan luarnya.
+- **`continue` (Lanjutkan ke putaran berikutnya):** Melewati sisa kode pada putaran yang sedang berjalan, lalu melanjutkan ke iterasi berikutnya. Pada `for`, Python mengambil item berikutnya; pada `while`, kondisi diperiksa kembali.
 
 Perhatikan bedanya dalam kode ini:
 
@@ -89,27 +90,29 @@ for angka in range(1, 6): # Deret angka 1 sampai 5
     if angka == 3:
         continue # Saat angka mencapai 3, abaikan perintah print di bawah, langsung lompat ke 4
     if angka == 5:
-        break    # Saat angka mencapai 5, HANCURKAN perulangan sepenuhnya!
+        break    # Saat angka mencapai 5, hentikan perulangan sebelum print dijalankan
 
     print("Mengeksekusi angka:", angka)
 
-# Hasil di layar hanya akan mencetak angka 1 dan 2.
-# Angka 3 di-skip (continue), dan di angka 5 program hancur (break).
+# Hasil di layar: 1, 2, dan 4.
+# Angka 3 dilewati oleh continue, sedangkan saat mencapai 5
+# break menghentikan perulangan sebelum angka 5 dicetak.
+# Rujukan: https://docs.python.org/3/tutorial/controlflow.html#break-and-continue-statements
 ```
 
 ---
 
-## Tantangan Bab 9: Meretas Sistem Keamanan (Brute-Force)
+## Tantangan Bab 9: Membuat Simulasi Login Sederhana
 
 Mari kita padukan ilmu Bab 8 (If-Else) dengan Bab 9 (While Loop & Break).
 
-Bayangkan Anda sedang membuat sebuah sistem _Login_ keamanan. Anda ingin mesin terus-menerus menanyakan _password_ secara berulang-ulang tanpa henti, dan siklus tersebut **hanya** bisa dihancurkan (`break`) jika pengguna memasukkan _password_ yang benar.
+Bayangkan Anda sedang membuat simulasi pemeriksaan _password_ sederhana di Python Playground. Program akan meminta pengguna memasukkan _password_ berulang kali, lalu berhenti (`break`) ketika input cocok dengan teks rahasia yang sudah ditentukan. Dalam latihan ini, setiap tebakan dimasukkan manual oleh pengguna. Jadi, ini **bukan serangan _brute-force_** yang mencoba kombinasi kata sandi secara otomatis.
 
 **Tugas Anda:**
 Saya telah membuat kerangka kodenya di bawah ini, tetapi saya sengaja mengosongkan beberapa perintah kuncinya (ditandai dengan `___`). Lengkapilah kode tersebut di **[Python Playground](/python-playground/)**!
 
 ```python
-# 'while True' akan menciptakan perulangan waktu abadi (Infinite Loop)
+# 'while True' membuat perulangan yang terus berjalan sampai dihentikan, misalnya dengan break
 ___ True:
     tebakan = ___("Masukkan kata sandi rahasia: ")
 
@@ -122,7 +125,9 @@ ___ True:
 print("Sistem telah terbuka, perulangan berhenti.")
 ```
 
-Ganti bagian yang kosong (`___`) dengan logika sintaks yang tepat (`while`, `input`, `if`, `else`, atau `break`). Jika Anda berhasil merakit sistemnya, _copy_ kode utuh Anda dan _paste_ di kolom komentar!
+Ganti bagian yang kosong (`___`) dengan logika sintaks yang tepat (`while`, `input`, `if`, `else`, atau `break`). Jika Anda berhasil merakit simulasi tersebut, _copy_ kode utuh Anda dan _paste_ di kolom komentar!
+
+**Catatan keamanan:** Kode ini hanya latihan alur program di Playground, bukan contoh sistem autentikasi untuk aplikasi sungguhan. Kata sandi ditulis langsung di kode dan jumlah percobaan tidak dibatasi. Sistem nyata membutuhkan pengelolaan kredensial dan perlindungan tambahan; jangan gunakan contoh latihan ini untuk menguji akun atau layanan milik pihak lain.
 
 _(Artikel ini adalah Bagian ke-9 dari Seri Fundamental Python)._
 
