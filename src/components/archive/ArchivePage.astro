@@ -52,7 +52,7 @@ const t = siteTranslation[language];
           <ArchiveSearch language={language} />
           <div data-archive-results class="mb-16 grid gap-6 md:grid-cols-2 md:gap-8">
             {page.data.map((post) => (
-              <ArticleCard post={post} language={language} />
+              <ArticleCard post={post} language={language} headingLevel={2} />
             ))}
           </div>
 

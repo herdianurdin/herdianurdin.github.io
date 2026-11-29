@@ -8,23 +8,23 @@ const contentIdSchema = z.string().regex(
 );
 
 const createPostSchema = ({ image }: SchemaContext) => z.object({
-  title: z.string(),
-  description: z.string().min(10),
+  title: z.string().trim().min(1, "Title cannot be empty."),
+  description: z.string().trim().min(10, "Description must contain at least 10 non-whitespace characters."),
   pubDate: z.date(),
   updatedDate: z.date().optional(),
   // Local cover paths resolve relative to each Markdown file and are processed by Astro.
   // Absolute URLs remain supported for remote/demo content.
   coverImage: z.union([image(), z.url()]).optional(),
   coverImageAlt: z.string().trim().min(3).optional(),
-  tags: z.array(z.string()).optional(),
+  tags: z.array(z.string().trim().min(1, "Tags cannot be empty.")).optional(),
   isDraft: z.boolean().default(false),
   enSlug: contentIdSchema.optional(),
   idSlug: contentIdSchema.optional(),
   faq: z
     .array(
       z.object({
-        q: z.string(),
-        a: z.string(),
+        q: z.string().trim().min(1, "FAQ questions cannot be empty."),
+        a: z.string().trim().min(1, "FAQ answers cannot be empty."),
       }),
     )
     .optional(),

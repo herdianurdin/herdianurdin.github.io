@@ -19,17 +19,17 @@ Job deploy memiliki guard `if: github.ref == 'refs/heads/main'`. Manual run dari
 
 ### Build
 
-1. `actions/checkout@v7`
-2. `actions/setup-node@v7` dengan Node `24` dan npm cache.
+1. `actions/checkout` v7.0.1 — `3d3c42e5aac5ba805825da76410c181273ba90b1`.
+2. `actions/setup-node` v7.1.0 — `949feb2413d6458794dcd2491c4babbbce0c15c1`, dengan Node `24` dan npm cache.
 3. `npm ci`
 4. `npm run build`
-5. `actions/upload-pages-artifact@v5` dengan `path: ./dist`
+5. `actions/upload-pages-artifact` v5.0.0 — `fc324d3547104276b827a68afc52ff2a11cc49c9`, dengan `path: ./dist`.
 
 ### Deploy
 
 - Menunggu job build melalui `needs: build`.
 - Memakai environment `github-pages`.
-- Menjalankan `actions/deploy-pages@v5`.
+- Menjalankan `actions/deploy-pages` v5.0.1 — `368f82528645a54fb793d4d04e342629a3f51346`.
 - Hanya berlaku saat ref adalah `refs/heads/main`.
 
 ## 4. Permission
@@ -38,6 +38,7 @@ Workflow memakai default `permissions: {}`.
 
 - Build job: `contents: read`.
 - Deploy job: `pages: write`, `id-token: write`.
+- Step checkout memakai `persist-credentials: false` karena proses build tidak membutuhkan GitHub token setelah source diambil.
 
 Jangan menaikkan izin global tanpa kebutuhan. Izin deploy hanya diperlukan pada job yang mengunggah deployment Pages menggunakan OIDC.
 
@@ -89,4 +90,12 @@ Jangan menghapus artifact atau memodifikasi branch secara force-push sebagai rol
 
 ## 9. Pembaruan GitHub Actions
 
-Workflow saat ini memakai checkout v7, setup-node v7, upload-pages-artifact v5, deploy-pages v5. Saat memperbarui action, periksa dokumentasi resmi, kompatibilitas Node runtime, permission, dan release notes. Untuk supply-chain hardening yang lebih tinggi, pertimbangkan pinning setiap action ke full commit SHA yang diverifikasi dan dependabot/Renovate untuk pembaruan terkontrol.
+Workflow mengunci empat GitHub Actions ke full commit SHA yang diverifikasi, dengan komentar versi rilis di setiap baris `uses`. SHA membuat referensi action immutable; tag seperti `@v7` atau `@v5` dapat dipindahkan.
+
+Dependabot memeriksa pembaruan npm dan GitHub Actions setiap minggu melalui `.github/dependabot.yml`. Tinjau perubahan SHA, catatan rilis, perubahan permission, dan kompatibilitas Node sebelum menerima pembaruan. Jangan mengganti SHA dengan tag mayor hanya agar workflow terlihat lebih ringkas.
+
+## 10. Batasan security headers GitHub Pages
+
+GitHub Pages tidak menyediakan konfigurasi untuk menambahkan custom HTTP response headers seperti `Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options`, atau `Cross-Origin-Opener-Policy`. File `_headers` dan `.htaccess` bukan mekanisme konfigurasi GitHub Pages.
+
+Jangan menambahkan file konfigurasi header yang tidak didukung atau meta tag yang memberi kesan bahwa seluruh header keamanan sudah aktif. CSP melalui elemen `<meta http-equiv="Content-Security-Policy">` hanya merupakan pengganti sebagian: kebijakan `frame-ancestors` tidak berlaku melalui meta, dan mode report-only tidak dapat dikirim melalui meta. Jika kebijakan header HTTP menjadi persyaratan, gunakan CDN/proxy atau hosting yang mendukung pengaturan response header, lalu verifikasi header pada respons produksi.

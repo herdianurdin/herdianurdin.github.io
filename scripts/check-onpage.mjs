@@ -72,8 +72,9 @@ function inspectPage(html, pageUrl) {
   checkedHeadings += headings.length;
 
   const h1Count = headings.filter((heading) => heading.level === 1).length;
-  if (h1Count === 0) warn(`${pageUrl}: no H1 found`);
-  if (h1Count > 1) warn(`${pageUrl}: ${h1Count} H1 headings found`);
+  if (h1Count !== 1) {
+    fail(`${pageUrl}: expected exactly one H1 heading, found ${h1Count}`);
+  }
 
   for (let i = 0; i < headings.length; i += 1) {
     const heading = headings[i];

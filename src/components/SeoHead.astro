@@ -159,6 +159,26 @@ const articleSchema = isArticle
     }
   : null;
 
+const breadcrumbSchema = isArticle
+  ? {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: t.journalNav,
+          item: new URL(language === "id" ? "/blog/" : "/en/blog/", Astro.site).toString(),
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: title,
+        },
+      ],
+    }
+  : null;
+
 const isLegalPage = /^\/(en\/)?(privacy-policy|disclaimer|terms-of-service|about|editorial-policy)$/.test(currentPath);
 const shouldShowAds = siteConfig.googleAdsenseId && !isLegalPage;
 ---
@@ -208,6 +228,9 @@ const shouldShowAds = siteConfig.googleAdsenseId && !isLegalPage;
 )}
 {isArticle && (
   <script type="application/ld+json" set:html={serializeJsonLd(articleSchema)} />
+)}
+{breadcrumbSchema && (
+  <script type="application/ld+json" set:html={serializeJsonLd(breadcrumbSchema)} />
 )}
 
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

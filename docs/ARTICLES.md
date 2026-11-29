@@ -330,3 +330,5 @@ npm run build
 `npm run build` juga menjalankan `astro check`, `astro build`, lalu seluruh post-build checks untuk SEO, route links, structured data, metadata, image assets, dan on-page. Lihat [DEVELOPMENT.md](DEVELOPMENT.md) untuk daftar lengkap. `npm run check:production-seo` adalah smoke test terpisah untuk situs live, bukan bagian dari build default.
 
 Untuk panduan setup dan arti tiap validator, lihat [DEVELOPMENT.md](DEVELOPMENT.md).
+
+Untuk standar pemeriksaan fakta, bukti pengalaman, dan kualitas referensi sebelum publikasi, lihat [EDITORIAL-QUALITY.md](EDITORIAL-QUALITY.md).

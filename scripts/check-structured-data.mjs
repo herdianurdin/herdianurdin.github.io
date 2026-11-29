@@ -146,6 +146,37 @@ async function main() {
         if (article.mainEntityOfPage?.["@id"] !== location) {
           fail(`${location}: BlogPosting mainEntityOfPage does not match the sitemap URL`);
         }
+
+        const breadcrumbLists = schemas.filter((schema) => hasType(schema, "BreadcrumbList"));
+        if (breadcrumbLists.length !== 1) {
+          fail(`${location}: expected exactly one BreadcrumbList, found ${breadcrumbLists.length}`);
+        } else {
+          const items = breadcrumbLists[0].itemListElement;
+          const expectedArchiveUrl = new URL(
+            pathname.startsWith("/en/") ? "/en/blog/" : "/blog/",
+            siteUrl,
+          ).href;
+          const expectedArchiveName = pathname.startsWith("/en/") ? "Journal" : "Jurnal";
+
+          if (!Array.isArray(items) || items.length !== 2) {
+            fail(`${location}: BreadcrumbList must contain the two visible breadcrumb items`);
+          } else {
+            if (
+              items[0]?.position !== 1 ||
+              items[0]?.name !== expectedArchiveName ||
+              items[0]?.item !== expectedArchiveUrl
+            ) {
+              fail(`${location}: first BreadcrumbList item must match the localized journal link`);
+            }
+            if (
+              items[1]?.position !== 2 ||
+              items[1]?.name !== article.headline ||
+              items[1]?.item !== undefined
+            ) {
+              fail(`${location}: final BreadcrumbList item must match the article headline and omit item URL`);
+            }
+          }
+        }
       }
     }
 

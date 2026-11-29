@@ -92,6 +92,20 @@ const articleCard = read("src/components/ui/ArticleCard.astro");
 if (!/aria-hidden="true"\s+tabindex="-1"[\s\S]*?alt=""/.test(articleCard)) {
   failures.push("Article card: hidden decorative cover image should use an empty alt attribute");
 }
+if (
+  !/headingLevel\?: 2 \| 3/.test(articleCard) ||
+  !/headingLevel = 3/.test(articleCard) ||
+  !/headingLevel === 2[\s\S]*?<h2[\s\S]*?<h3/.test(articleCard)
+) {
+  failures.push("Article card: optional heading level must preserve H3 as the default and support H2");
+}
+if (!/<ArticleCard post=\{post\} language=\{language\} headingLevel=\{2\} \/>/.test(archive)) {
+  failures.push("Archive: article cards must use H2 headings below the archive H1");
+}
+const onpageChecker = read("scripts/check-onpage.mjs");
+if (!/if \(h1Count !== 1\)/.test(onpageChecker)) {
+  failures.push("On-page validation: every sitemap page must contain exactly one H1 heading");
+}
 
 for (const href of ["href={journalUrl}", "href={playgroundsUrl}", "href={aboutUrl}"]) {
   if (!header.includes(href)) failures.push(`Header: primary navigation link is missing (${href})`);
@@ -128,8 +142,17 @@ if (!/min-h-10/.test(languageSwitcher)) {
 if (!/gap-1 font-mono text-xs sm:gap-2 sm:text-sm/.test(languageSwitcher) || !/px-2 py-2[^\"]*sm:px-3/.test(languageSwitcher)) {
   failures.push("Language switcher: compact mobile sizing should avoid crowding the primary header");
 }
+if (!/const articleTargetHref = translationHref \?\? \(currentLang === "id" \? "\/en\/blog\/" : "\/blog\/"\)/.test(languageSwitcher) || !/href=\{articleTargetHref\}/.test(languageSwitcher)) {
+  failures.push("Language switcher: unpaired articles must provide a fallback to the matching language archive");
+}
+if (header.includes("variant !== 'article' || translationHref")) {
+  failures.push("Mobile navigation: article language switcher must remain available when no translation exists");
+}
 
 const blogLayout = read("src/layouts/BlogLayout.astro");
+if (!/tag\.replaceAll\("-", " "\)/.test(articleCard) || !/tag\.replaceAll\("-", " "\)/.test(blogLayout)) {
+  failures.push("Article tags: display labels should not expose raw hyphenated content slugs");
+}
 if (!/const profileUrl = language === "id" \? "\/about\/" : "\/en\/about\/"/.test(blogLayout)) {
   failures.push("Article byline: author link must resolve to the localized profile page");
 }
@@ -165,6 +188,9 @@ const toc = read("src/components/article/TableOfContents.astro");
 const detailsTag = toc.match(/<details\b([^>]*)>/)?.[0] ?? "";
 if (!detailsTag || /\bopen(?:=|\s|>)/.test(detailsTag)) {
   failures.push("Table of contents: it should be collapsed by default to prioritize the article content");
+}
+if (!/<span aria-hidden="true">\{heading\.depth === 3 \? "└ " : "■ "\}<\/span>/.test(toc)) {
+  failures.push("Table of contents: visual list prefixes should be hidden from accessible link names");
 }
 if (/site-reading/.test(toc) || !/<div class="site-reading">[\s\S]*?<TableOfContents headings=/.test(blogLayout)) {
   failures.push("Table of contents: it should inherit the single shared article reading wrapper");

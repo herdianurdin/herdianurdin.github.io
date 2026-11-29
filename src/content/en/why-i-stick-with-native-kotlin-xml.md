@@ -16,9 +16,7 @@ isDraft: false
 idSlug: "opini-native-kotlin-xml-vs-cross-platform"
 ---
 
-# Why I Choose Native Kotlin + XML for Android Development
-
-Scroll through developer communities and you will probably encounter strong opinions about the tools we should use: *Flutter is the future*, *React Native makes cross-platform development easier*, or *everyone should move from XML to Jetpack Compose*.
+Scroll through developer communities and you will probably encounter strong opinions about the tools we should use: _Flutter is the future_, _React Native makes cross-platform development easier_, or _everyone should move from XML to Jetpack Compose_.
 
 Those tools are worth learning. But choosing a development stack should not be a popularity contest. It should be a decision based on the project, the developer's experience, the maintenance burden, and—something that is easy to overlook—the hardware available for the job.
 
@@ -37,7 +35,7 @@ Before comparing performance, it is important to separate two things that are of
 
 Kotlin with XML and Kotlin with Compose are both native Android approaches. Choosing XML does not mean abandoning Kotlin, and choosing Compose does not mean leaving native Android development.
 
-That distinction matters because the real decision is not simply *native versus modern*. It is which UI approach and toolchain make sense for a particular project and development environment.
+That distinction matters because the real decision is not simply _native versus modern_. It is which UI approach and toolchain make sense for a particular project and development environment.
 
 ## The Cross-Platform Trade-Off: Dependencies, Tooling, and App Size
 
@@ -137,14 +135,14 @@ I prefer Room because it is part of the Android ecosystem and fits my native And
 
 My preference for Kotlin and XML does not mean every developer should make the same choice. I would use the following questions before choosing a stack:
 
-| Question | What to consider |
-|---|---|
-| Is the app Android-only? | Native Android may be a straightforward fit. A cross-platform framework may be more attractive when Android and iOS are both important targets. |
-| Does the team already know the View system? | XML can reduce the learning and migration cost for an established View-based project. |
-| Is the team comfortable with declarative UI? | Compose may provide a productive modern workflow, especially for new screens or projects. |
-| What does the hardware handle comfortably? | Test the actual IDE, Gradle build, previews, and emulator workload on the available machine. |
-| How important is package size? | Measure optimized release artifacts and assets instead of assuming a framework always produces a particular size. |
-| What will the app need offline? | Design local storage, synchronization, and conflict handling around the actual data requirements. |
+| Question                                     | What to consider                                                                                                                                |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Is the app Android-only?                     | Native Android may be a straightforward fit. A cross-platform framework may be more attractive when Android and iOS are both important targets. |
+| Does the team already know the View system?  | XML can reduce the learning and migration cost for an established View-based project.                                                           |
+| Is the team comfortable with declarative UI? | Compose may provide a productive modern workflow, especially for new screens or projects.                                                       |
+| What does the hardware handle comfortably?   | Test the actual IDE, Gradle build, previews, and emulator workload on the available machine.                                                    |
+| How important is package size?               | Measure optimized release artifacts and assets instead of assuming a framework always produces a particular size.                               |
+| What will the app need offline?              | Design local storage, synchronization, and conflict handling around the actual data requirements.                                               |
 
 For developers using limited hardware, one additional practical option is to test on a physical Android phone instead of running an emulator locally. Android Studio supports deploying and testing on a physical device, which may reduce the resources consumed by the development setup.
 

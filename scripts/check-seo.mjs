@@ -127,6 +127,11 @@ async function loadPage(urlValue) {
 async function main() {
   const robotsPath = path.join(distDir, "robots.txt");
   const robots = await readText(robotsPath, "dist/robots.txt");
+  const searchBotAllowed = /^\s*User-agent:\s*OAI-SearchBot\s*\r?\n\s*Allow:\s*\/\s*$/im.test(robots);
+  if (!searchBotAllowed) {
+    fail("robots.txt must explicitly allow OAI-SearchBot for ChatGPT search discovery");
+  }
+
   const sitemapLine = robots
     .split(/\r?\n/)
     .find((line) => /^\s*sitemap\s*:/i.test(line));

@@ -60,14 +60,12 @@ const activeLink = 'border-white bg-white text-black shadow-neo-lime-2';
             {t.aboutMe}
           </a>
         </nav>
-        {(variant !== 'article' || translationHref) && (
           <div class="border-t-2 border-border-muted px-4 py-3">
             <p class="mb-2 font-mono text-[0.65rem] font-black uppercase tracking-widest text-copy-muted">
               {t.languageLabel}
             </p>
             <LanguageSwitcher currentLang={currentLang} variant={variant} translationHref={translationHref} />
           </div>
-        )}
       </div>
     </details>
   </div>

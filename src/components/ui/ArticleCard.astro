@@ -6,9 +6,10 @@ import { siteTranslation } from "../../config/site";
 export interface Props {
   post: CollectionEntry<"id"> | CollectionEntry<"en">;
   language: "id" | "en";
+  headingLevel?: 2 | 3;
 }
 
-const { post, language } = Astro.props;
+const { post, language, headingLevel = 3 } = Astro.props;
 const siteConfigs = siteTranslation[language];
 const postUrl = language === "id"
   ? `/blog/${post.id}/`
@@ -63,7 +64,7 @@ const formattedDate = post.data.pubDate.toLocaleDateString(
       {
         post.data.tags?.slice(0, 2).map((tag: string) => (
           <span class="border-2 border-black bg-white px-2 py-1 font-mono text-[0.68rem] font-bold uppercase tracking-wide text-black shadow-neo-fuchsia-2">
-            {tag}
+            {tag.replaceAll("-", " ")}
           </span>
         ))
       }
@@ -74,9 +75,15 @@ const formattedDate = post.data.pubDate.toLocaleDateString(
       class="mb-3 rounded-sm focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-brand-lime"
       data-astro-prefetch="hover"
     >
-      <h3 class="text-xl font-black leading-tight text-white transition-colors group-hover:text-brand-cyan md:text-2xl">
-        {post.data.title}
-      </h3>
+      {headingLevel === 2 ? (
+        <h2 class="text-xl font-black leading-tight text-white transition-colors group-hover:text-brand-cyan md:text-2xl">
+          {post.data.title}
+        </h2>
+      ) : (
+        <h3 class="text-xl font-black leading-tight text-white transition-colors group-hover:text-brand-cyan md:text-2xl">
+          {post.data.title}
+        </h3>
+      )}
     </a>
 
     <time

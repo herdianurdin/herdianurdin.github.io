@@ -46,7 +46,7 @@ const title = language === "id" ? "Daftar Isi" : "Table of Contents";
               href={`#${heading.slug}`}
               class="text-neutral-300 hover:text-white font-bold font-mono text-sm md:text-base hover:underline underline-offset-4 decoration-brand-lime decoration-4 transition-colors"
             >
-              {heading.depth === 3 ? "└ " : "■ "}
+              <span aria-hidden="true">{heading.depth === 3 ? "└ " : "■ "}</span>
               {heading.text}
             </a>
           </li>
