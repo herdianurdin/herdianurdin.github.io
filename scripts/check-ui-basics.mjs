@@ -77,13 +77,29 @@ if (!/requestAnimationFrame\(updateProgress\)/.test(headerScript)) {
 }
 
 const archive = read("src/components/archive/ArchivePage.astro");
-if (!/aria-label=\{language === "id" \? "Navigasi halaman" : "Page navigation"\}/.test(archive)) {
+const pagination = read("src/components/ui/PaginationNav.astro");
+if (!/import PaginationNav from "\.\.\/ui\/PaginationNav\.astro";/.test(archive) || !/<PaginationNav page=\{page\} language=\{language\} \/>/.test(archive)) {
+  failures.push("Archive pagination: ArchivePage must use the shared PaginationNav component");
+}
+if ((archive.match(/<PaginationNav\b/g) ?? []).length !== 1) {
+  failures.push("Archive pagination: exactly one shared PaginationNav component must be rendered");
+}
+if (/data-archive-pagination/.test(archive) || !/data-archive-pagination/.test(pagination)) {
+  failures.push("Archive pagination: the shared component must own the data-archive-pagination hook");
+}
+if (!/class="flex justify-between items-center border-t-4 border-white pt-8 font-mono font-bold text-sm md:text-base"/.test(pagination)) {
+  failures.push("Archive pagination: shared component must preserve the archive pagination layout style");
+}
+if (!/aria-label=\{language === "id" \? "Navigasi halaman" : "Page navigation"\}/.test(pagination)) {
   failures.push("Archive pagination: language-aware navigation label is missing");
 }
-if (!/aria-current="page"/.test(archive)) {
-  failures.push("Archive pagination: current page is not identified semantically");
+if (!/href=\{page\.url\.prev\}[\s\S]*?aria-label=\{t\.ariaPrev\}/.test(pagination) || !/href=\{page\.url\.next\}[\s\S]*?aria-label=\{t\.ariaNext\}/.test(pagination)) {
+  failures.push("Archive pagination: previous and next links must have localized accessible names");
 }
-const currentPageSpan = archive.match(/<span[^>]*aria-current="page"[^>]*>/)?.[0] ?? "";
+if (!/t\.shortPageText[\s\S]*?page\.currentPage/.test(pagination) || !/aria-current="page"/.test(pagination)) {
+  failures.push("Archive pagination: localized current-page indicator is missing");
+}
+const currentPageSpan = pagination.match(/<span[^>]*aria-current="page"[^>]*>/)?.[0] ?? "";
 if (!currentPageSpan || /\bhidden\b/.test(currentPageSpan)) {
   failures.push("Archive pagination: current-page indicator must remain available at mobile widths");
 }
@@ -102,6 +118,9 @@ if (
 if (!/<ArticleCard post=\{post\} language=\{language\} headingLevel=\{2\} \/>/.test(archive)) {
   failures.push("Archive: article cards must use H2 headings below the archive H1");
 }
+if (!articleCard.includes("mt-auto inline-flex min-h-11 w-fit items-center")) {
+  failures.push("Article card: read-article action should meet the 44px minimum touch height");
+}
 const onpageChecker = read("scripts/check-onpage.mjs");
 if (!/if \(h1Count !== 1\)/.test(onpageChecker)) {
   failures.push("On-page validation: every sitemap page must contain exactly one H1 heading");
@@ -110,23 +129,26 @@ if (!/if \(h1Count !== 1\)/.test(onpageChecker)) {
 for (const href of ["href={journalUrl}", "href={playgroundsUrl}", "href={aboutUrl}"]) {
   if (!header.includes(href)) failures.push(`Header: primary navigation link is missing (${href})`);
 }
-if (!/aria-current=\{isJournal \? 'page' : undefined\}/.test(header)) {
+if (!/aria-current=\{isJournal \? \(isJournalArchive \? 'page' : 'location'\) : undefined\}/.test(header)) {
   failures.push("Header: active journal navigation state is not exposed with aria-current");
 }
-if (!/aria-current=\{isPlaygrounds \? 'page' : undefined\}/.test(header)) {
+if (!/aria-current=\{isPlaygrounds \? \(isPlaygroundsDirectory \? 'page' : 'location'\) : undefined\}/.test(header)) {
   failures.push("Header: active Playgrounds directory state is not exposed with aria-current");
 }
-if (!/<details class="group relative md:hidden">/.test(header)) {
-  failures.push("Header: mobile navigation should use a native details disclosure");
+if (!/<details class="group relative col-start-3 justify-self-end lg:hidden">/.test(header)) {
+  failures.push("Header: mobile navigation should use a native details disclosure below the desktop breakpoint");
 }
-if (!/site-container flex items-center justify-between gap-2 py-3 sm:gap-3/.test(header)) {
-  failures.push("Header: shared container and compact mobile spacing are required");
+if (!/site-container grid grid-cols-\[minmax\(0,1fr\)_auto_minmax\(0,1fr\)\] items-center gap-3 py-3/.test(header)) {
+  failures.push("Header: logo, centered navigation, and language controls must use a stable three-column layout");
+}
+if (!/hidden min-w-0 items-center justify-center gap-1 whitespace-nowrap lg:flex/.test(header)) {
+  failures.push("Header: desktop primary navigation must be centered and stay on one line");
 }
 if (!/inline-flex min-h-11 items-center/.test(header)) {
   failures.push("Header: primary navigation targets should have a comfortable minimum touch height");
 }
-if (!/hidden shrink-0 items-center gap-2 md:flex md:gap-4[\s\S]*?<LanguageSwitcher/.test(header)) {
-  failures.push("Header: language controls should stay in the desktop header only");
+if (!/hidden shrink-0 items-center justify-self-end lg:flex[\s\S]*?<LanguageSwitcher/.test(header)) {
+  failures.push("Header: desktop language controls should be right-aligned in their own grid column");
 }
 if (!/border-t-2 border-border-muted px-4 py-3[\s\S]*?languageLabel[\s\S]*?<LanguageSwitcher/.test(header)) {
   failures.push("Mobile navigation: language switcher should live inside the expanded menu");
@@ -136,14 +158,23 @@ if (!/w-\[min\(22rem,calc\(100vw-2rem\)\)\]/.test(header)) {
 }
 
 const languageSwitcher = read("src/components/header/LanguageSwitcher.astro");
-if (!/min-h-10/.test(languageSwitcher)) {
-  failures.push("Language switcher: controls should have a comfortable minimum touch height");
+if (!/min-h-11/.test(languageSwitcher)) {
+  failures.push("Language switcher: controls should have a comfortable minimum 44px touch height");
 }
 if (!/gap-1 font-mono text-xs sm:gap-2 sm:text-sm/.test(languageSwitcher) || !/px-2 py-2[^\"]*sm:px-3/.test(languageSwitcher)) {
   failures.push("Language switcher: compact mobile sizing should avoid crowding the primary header");
 }
-if (!/const articleTargetHref = translationHref \?\? \(currentLang === "id" \? "\/en\/blog\/" : "\/blog\/"\)/.test(languageSwitcher) || !/href=\{articleTargetHref\}/.test(languageSwitcher)) {
-  failures.push("Language switcher: unpaired articles must provide a fallback to the matching language archive");
+if (/articleTargetHref|translationHref\s*\?\?/.test(languageSwitcher)) {
+  failures.push("Language switcher: unavailable article translations must not fall back to a language archive");
+}
+if (!/href=\{translationHref\}/.test(languageSwitcher) || !/aria-current="page"/.test(languageSwitcher) || !/aria-disabled="true"/.test(languageSwitcher)) {
+  failures.push("Language switcher: article language options must distinguish the current, available, and unavailable states");
+}
+if (!languageSwitcher.includes("translationUnavailableId") || !languageSwitcher.includes("translationUnavailableEn")) {
+  failures.push("Language switcher: unavailable article translations must have localized explanations");
+}
+if (!translations.includes('translationUnavailableId: "Versi bahasa Indonesia artikel ini belum tersedia"') || !translations.includes('translationUnavailableEn: "The English version of this article is not available yet"')) {
+  failures.push("Language switcher: unavailable-translation explanations must be localized in both languages");
 }
 if (header.includes("variant !== 'article' || translationHref")) {
   failures.push("Mobile navigation: article language switcher must remain available when no translation exists");
@@ -186,6 +217,14 @@ if (!/RelatedArticles posts=\{relatedPosts\}/.test(blogLayout)) {
 
 const toc = read("src/components/article/TableOfContents.astro");
 const detailsTag = toc.match(/<details\b([^>]*)>/)?.[0] ?? "";
+const phase20TocSummaryTag = toc.match(/<summary\b[^>]*>/)?.[0] ?? "";
+if (!/\bmin-h-11\b/.test(phase20TocSummaryTag)) {
+  failures.push("Table of contents: disclosure control must have a 44px minimum touch target");
+}
+const phase20TocLinkTags = [...toc.matchAll(/<a\b[^>]*class="([^"]*)"/g)];
+if (phase20TocLinkTags.length !== 1 || !/\bflex\b/.test(phase20TocLinkTags[0]?.[1] ?? "") || !/\bmin-h-11\b/.test(phase20TocLinkTags[0]?.[1] ?? "")) {
+  failures.push("Table of contents: section links must use full-row flex targets with a 44px minimum touch height");
+}
 if (!detailsTag || /\bopen(?:=|\s|>)/.test(detailsTag)) {
   failures.push("Table of contents: it should be collapsed by default to prioritize the article content");
 }
@@ -234,6 +273,11 @@ if ((translations.match(/browsePlaygrounds:/g) ?? []).length !== 2) {
 }
 if ((translations.match(/languageLabel:/g) ?? []).length !== 2) {
   failures.push("Mobile navigation: language label must be localized in both languages");
+}
+const phase17LanguageSwitcherSource = read("src/components/header/LanguageSwitcher.astro");
+const phase17LanguageSwitcherTargets = phase17LanguageSwitcherSource.match(/min-h-11(?=\s+items-center)/g) ?? [];
+if (phase17LanguageSwitcherTargets.length !== 7 || /\bmin-h-10\b/.test(phase17LanguageSwitcherSource)) {
+  failures.push("Language switcher: all seven locale-link states must have a minimum 44px touch target");
 }
 const heroArtworkSource = read(heroArtworkPath);
 if (heroArtworkSource.length > 5000 || /<script\b|\son[a-z]+=/i.test(heroArtworkSource)) {
@@ -290,8 +334,15 @@ if (!/url: `\/blog\/\$\{post\.id\}\/`/.test(searchIndex) || !/url: `\/en\/blog\/
 }
 
 const contentWrappers = read("scripts/rehype-content-wrappers.mjs");
-if (!/className: \["table-scroll"\]/.test(contentWrappers) || !/tagName === "table"/.test(contentWrappers)) {
-  failures.push("Markdown tables: a compile-time scroll wrapper preserving native table markup is required");
+if (
+  !/className: \["table-scroll"\]/.test(contentWrappers) ||
+  !/tagName === "table"/.test(contentWrappers) ||
+  !/role: "region"/.test(contentWrappers) ||
+  !/tabIndex: 0/.test(contentWrappers) ||
+  !/ariaLabel: "Tabel dapat digulir \/ Scrollable table"/.test(contentWrappers) ||
+  !/ensureAccessibleScrollWrapper\(child\)/.test(contentWrappers)
+) {
+  failures.push("Markdown tables: scroll wrappers must preserve native tables and expose a named, keyboard-focusable region");
 }
 if (!/rehypeContentWrappers/.test(read("astro.config.mjs"))) {
   failures.push("Markdown tables: compile-time table wrapper plugin is not registered in Astro config");
@@ -316,6 +367,10 @@ if (!footer.includes('href={language == "id" ? "/editorial-policy/" : "/en/edito
 }
 if (!/class="site-container/.test(footer)) {
   failures.push("Footer: content must align to the shared site container");
+}
+const footerTouchTargetAnchors = footer.match(/<a\b[^>]*>/gs) ?? [];
+if (footerTouchTargetAnchors.length !== 5 || footerTouchTargetAnchors.some((anchor) => !/\bmin-h-11\b/.test(anchor)) || /\bmin-h-6\b/.test(footer)) {
+  failures.push("Footer links: all five navigation links must have a minimum 44px touch target");
 }
 const editorialPolicyId = read("src/pages/editorial-policy.astro");
 const editorialPolicyEn = read("src/pages/en/editorial-policy.astro");
@@ -365,6 +420,41 @@ if (!/<h2\b/.test(giscus)) {
   failures.push("Article discussion: section heading should use H2 after the article H1/content hierarchy");
 }
 
+const playgroundEditor = read("src/components/playground/CodeEditor.astro");
+const playgroundRuntime = read("src/scripts/python-playground.js");
+if (!/id="add-tab-btn"[\s\S]*?min-h-11 min-w-11/.test(playgroundEditor)) {
+  failures.push("Playground file controls: add-module button must have a 44px minimum target");
+}
+if (!/selectBtn\.className =\s*"inline-flex min-h-11 items-center justify-center/.test(playgroundRuntime)) {
+  failures.push("Playground file controls: file-selection buttons must have a 44px minimum height");
+}
+if (!/renameBtn\.className =\s*"inline-flex min-h-11 min-w-11 items-center justify-center/.test(playgroundRuntime)) {
+  failures.push("Playground file controls: rename buttons must have a 44px minimum target");
+}
+if (!/deleteBtn\.className =\s*"inline-flex min-h-11 min-w-11 items-center justify-center/.test(playgroundRuntime)) {
+  failures.push("Playground file controls: delete buttons must have a 44px minimum target");
+}
+const playgroundDeleteFocus = read("src/scripts/python-playground.js");
+if (!/deleteConfirm\.addEventListener\("click", \(\) => \{[\s\S]*?closeDialog\(deleteModal\);[\s\S]*?tabsContainer\.querySelector\(`\[data-tab="\$\{activeTab\}"\]`\)\?\.focus\(\);/.test(playgroundDeleteFocus)) {
+  failures.push("Python Playground: after deleting a module, keyboard focus must return to the remaining active file");
+}
+const playgroundModalTargets = read("src/components/playground/PlaygroundModals.astro");
+for (const controlId of ["modal-cancel", "modal-save", "delete-cancel", "delete-confirm"]) {
+  const controlPattern = new RegExp(`<button\\b(?=[^>]*\\bid="${controlId}")[^>]*class="([^"]*)"`);
+  const controlClass = playgroundModalTargets.match(controlPattern)?.[1] ?? "";
+  if (!controlClass.split(/\s+/).includes("min-h-11")) {
+    failures.push(`Playground modal: ${controlId} must have a minimum 44px touch target`);
+  }
+}
+const guideCloseClass = playgroundModalTargets.match(/<button\b(?=[^>]*\bid="guide-close-btn")[^>]*class="([^"]*)"/)?.[1] ?? "";
+if (!guideCloseClass.split(/\s+/).includes("w-11") || !guideCloseClass.split(/\s+/).includes("h-11")) {
+  failures.push("Playground guide modal: close button must have a 44px by 44px target");
+}
+const playgroundRunButton = read("src/components/playground/CodeEditor.astro");
+const runButtonClass = playgroundRunButton.match(/<button\b(?=[^>]*\bid="run-btn")[^>]*class="([^"]*)"/)?.[1] ?? "";
+if (!runButtonClass.split(/\s+/).includes("min-h-11")) {
+  failures.push("Python Playground: run button must have a minimum 44px touch target");
+}
 if (failures.length > 0) {
   console.error(`UI baseline validation failed (${failures.length} issue(s)):`);
   for (const failure of failures) console.error(`- ${failure}`);

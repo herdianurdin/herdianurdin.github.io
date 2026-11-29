@@ -146,7 +146,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const selectBtn = document.createElement("button");
       selectBtn.type = "button";
       selectBtn.className =
-        "px-4 py-2 font-mono text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-lime focus-visible:outline-offset-[-3px]";
+        "inline-flex min-h-11 items-center justify-center px-4 py-2 font-mono text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-lime focus-visible:outline-offset-[-3px]";
       selectBtn.textContent = filename;
       selectBtn.setAttribute("aria-pressed", String(isActive));
       selectBtn.setAttribute(
@@ -166,7 +166,7 @@ document.addEventListener("DOMContentLoaded", () => {
         renameBtn.type = "button";
         renameBtn.textContent = "✎";
         renameBtn.className =
-          "px-2 font-bold text-sm hover:bg-white hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-lime";
+          "inline-flex min-h-11 min-w-11 items-center justify-center px-2 font-bold text-sm hover:bg-white hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-lime";
         renameBtn.title = "Ubah Nama Modul";
         renameBtn.setAttribute("aria-label", `Ubah nama modul ${filename}`);
         renameBtn.addEventListener("click", () =>
@@ -178,7 +178,7 @@ document.addEventListener("DOMContentLoaded", () => {
         deleteBtn.type = "button";
         deleteBtn.textContent = "×";
         deleteBtn.className =
-          "px-2 text-xl leading-none font-black hover:text-brand-danger focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-lime";
+          "inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-xl leading-none font-black hover:text-brand-danger focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-lime";
         deleteBtn.title = "Hapus Modul";
         deleteBtn.setAttribute("aria-label", `Hapus modul ${filename}`);
         deleteBtn.addEventListener("click", () =>
@@ -230,7 +230,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     closeDialog(deleteModal);
     fileToDelete = "";
-    tabsContainer.querySelector('[data-tab="main.py"]')?.focus();
+    tabsContainer.querySelector(`[data-tab="${activeTab}"]`)?.focus();
   });
 
   function openModal(mode, oldName = "") {
@@ -304,6 +304,10 @@ document.addEventListener("DOMContentLoaded", () => {
       activeTab = name;
       editor.setValue(vfs[activeTab]);
     } else {
+      if (activeTab === fileToRename) {
+        vfs[fileToRename] = editor.getValue();
+      }
+
       const oldContents = vfs[fileToRename];
       if (oldContents === undefined) {
         showError("Modul yang akan diubah namanya tidak ditemukan.");

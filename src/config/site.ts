@@ -107,6 +107,8 @@ export const siteTranslation = {
     skipToContent: "Lewati ke konten utama",
     switchId: "Ganti bahasa ke Indonesia",
     switchEn: "Ganti bahasa ke Inggris",
+    translationUnavailableId: "Versi bahasa Indonesia artikel ini belum tersedia",
+    translationUnavailableEn: "Versi bahasa Inggris artikel ini belum tersedia",
     notFoundTitle: "Tidak Ditemukan",
     errorLogLabel: "[ID] Log Galat:",
     errorLogMsg:
@@ -205,6 +207,8 @@ export const siteTranslation = {
     skipToContent: "Skip to main content",
     switchId: "Switch language to Indonesian",
     switchEn: "Switch language to English",
+    translationUnavailableId: "The Indonesian version of this article is not available yet",
+    translationUnavailableEn: "The English version of this article is not available yet",
     notFoundTitle: "Page Not Found",
     errorLogLabel: "[EN] Error Log:",
     errorLogMsg:

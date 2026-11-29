@@ -24,7 +24,7 @@ const { id = "code-editor" } = Astro.props;
         type="button"
         aria-label="Tambah modul Python baru"
         title="Tambah Modul Baru"
-        class="px-4 py-2 bg-editor-panel text-white font-black border-r-4 border-white hover:bg-brand-cyan hover:text-black transition-colors shrink-0"
+        class="inline-flex min-h-11 min-w-11 items-center justify-center px-4 py-2 bg-editor-panel text-white font-black border-r-4 border-white hover:bg-brand-cyan hover:text-black transition-colors shrink-0"
       >
         +
       </button>
@@ -34,7 +34,7 @@ const { id = "code-editor" } = Astro.props;
       id="run-btn"
       type="button"
       aria-controls="output-terminal"
-      class="px-6 py-2 bg-brand-lime text-black font-black uppercase hover:bg-white transition-colors flex items-center justify-center gap-2 cursor-pointer border-l-4 border-white shrink-0"
+      class="px-6 py-2 bg-brand-lime text-black font-black uppercase hover:bg-white transition-colors flex items-center justify-center gap-2 cursor-pointer border-l-4 border-white shrink-0 disabled:cursor-not-allowed disabled:opacity-50 min-h-11"
     >
       <svg
         class="w-5 h-5 hidden sm:block"

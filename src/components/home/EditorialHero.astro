@@ -38,13 +38,13 @@ const playgroundsUrl = language === "id" ? "/playgrounds/" : "/en/playgrounds/";
     <div class="flex flex-col gap-4 sm:flex-row sm:flex-wrap">
       <a
         href={journalUrl}
-        class="inline-flex min-h-12 items-center justify-center border-4 border-white bg-brand-lime px-6 py-3 text-center font-mono text-sm font-black uppercase text-black shadow-neo-paper-4 transition-transform hover:-translate-y-1 hover:shadow-neo-cyan-6 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-brand-lime active:translate-x-1 active:translate-y-1 active:shadow-none"
+        class="ui-button ui-button--primary"
       >
         {t.browseJournal} <span aria-hidden="true" class="ml-2">→</span>
       </a>
       <a
         href={playgroundsUrl}
-        class="inline-flex min-h-12 items-center justify-center border-4 border-white bg-surface-page px-6 py-3 text-center font-mono text-sm font-black uppercase text-white shadow-neo-cyan-4 transition-colors hover:bg-brand-cyan hover:text-black focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-brand-lime active:translate-x-1 active:translate-y-1 active:shadow-none"
+        class="ui-button ui-button--secondary"
       >
         {t.browsePlaygrounds}
       </a>

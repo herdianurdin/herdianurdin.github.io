@@ -12,6 +12,13 @@ function hasScrollWrapperClass(node) {
   );
 }
 
+function ensureAccessibleScrollWrapper(node) {
+  node.properties ??= {};
+  node.properties.role ??= "region";
+  node.properties.tabIndex ??= 0;
+  node.properties.ariaLabel ??= "Tabel dapat digulir / Scrollable table";
+}
+
 function wrapTables(parent, insideScrollWrapper = false) {
   if (!Array.isArray(parent?.children)) return;
 
@@ -23,13 +30,15 @@ function wrapTables(parent, insideScrollWrapper = false) {
       nextChildren.push({
         type: "element",
         tagName: "div",
-        properties: { className: ["table-scroll"] },
+        properties: { className: ["table-scroll"], role: "region", tabIndex: 0, ariaLabel: "Tabel dapat digulir / Scrollable table" },
         children: [child],
       });
       continue;
     }
 
-    wrapTables(child, insideScrollWrapper || hasScrollWrapperClass(child));
+    const isScrollWrapper = hasScrollWrapperClass(child);
+    if (isScrollWrapper) ensureAccessibleScrollWrapper(child);
+    wrapTables(child, insideScrollWrapper || isScrollWrapper);
     nextChildren.push(child);
   }
 

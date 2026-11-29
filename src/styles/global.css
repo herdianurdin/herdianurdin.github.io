@@ -60,6 +60,166 @@
   --shadow-neo-ink-4: 4px 4px 0px 0px var(--color-black);
 }
 
+@layer components {
+  /* Shared button foundation. Use semantic variants for action hierarchy. */
+  .ui-button {
+    box-sizing: border-box;
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 2px solid white;
+    padding: 0.5rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  }
+
+  .ui-button:focus-visible {
+    outline: 4px solid var(--color-brand-lime);
+    outline-offset: 4px;
+  }
+
+  .ui-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .ui-button--primary {
+    min-height: 3rem;
+    border-width: 4px;
+    background: var(--color-brand-lime);
+    color: #000;
+    padding: 0.75rem 1.5rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    box-shadow: var(--shadow-neo-paper-4);
+  }
+
+  .ui-button--primary:hover:not(:disabled) {
+    transform: translateY(-0.25rem);
+    box-shadow: var(--shadow-neo-cyan-6);
+  }
+
+  .ui-button--secondary {
+    min-height: 3rem;
+    border-width: 4px;
+    background: var(--color-surface-page);
+    color: #fff;
+    padding: 0.75rem 1.5rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    box-shadow: var(--shadow-neo-cyan-4);
+  }
+
+  .ui-button--secondary:hover:not(:disabled) {
+    background: var(--color-brand-cyan);
+    color: #000;
+  }
+
+  .ui-button--outline {
+    min-height: 3rem;
+    border-width: 4px;
+    background: var(--color-surface-card);
+    color: #fff;
+    padding: 0.75rem 1.75rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    box-shadow: var(--shadow-neo-paper-4);
+  }
+
+  .ui-button--outline:hover:not(:disabled) {
+    background: var(--color-brand-lime);
+    color: #000;
+    box-shadow: var(--shadow-neo-lime-6);
+    transform: translateY(-0.25rem);
+  }
+
+  .ui-button--surface {
+    background: var(--color-surface-panel);
+    color: #fff;
+    box-shadow: var(--shadow-neo-ink-4);
+  }
+
+  .ui-button--surface:hover:not(:disabled) {
+    border-color: #000;
+    background: var(--color-brand-lime);
+    color: #000;
+  }
+
+  .ui-button--light {
+    background: #fff;
+    color: #000;
+    font-weight: 900;
+    box-shadow: var(--shadow-neo-lime-4);
+  }
+
+  .ui-button--light:hover:not(:disabled) {
+    transform: translateY(-0.25rem);
+    box-shadow: var(--shadow-neo-cyan-6);
+  }
+
+  .ui-button--compact {
+    min-height: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .ui-button--large {
+    min-height: 3.5rem;
+    padding: 1rem 1.5rem;
+  }
+
+  .ui-button--full {
+    width: 100%;
+  }
+
+  .ui-button:active:not(:disabled) {
+    transform: translate(0.25rem, 0.25rem);
+    box-shadow: none;
+  }
+
+  /* Shared card surface. Accent and interaction remain explicit variants. */
+  .ui-card {
+    min-width: 0;
+    border: 4px solid #fff;
+    background: var(--color-surface-card);
+  }
+
+  .ui-card--stack {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+  }
+
+  .ui-card--interactive {
+    transition: transform 200ms ease, box-shadow 200ms ease;
+  }
+
+  .ui-card--interactive:hover,
+  .ui-card--interactive:focus-within {
+    transform: translateY(-0.25rem);
+  }
+
+  .ui-card--hover-lime:hover,
+  .ui-card--hover-lime:focus-within {
+    box-shadow: var(--shadow-neo-lime-8);
+  }
+
+  .ui-card--cyan {
+    box-shadow: var(--shadow-neo-cyan-6);
+  }
+
+  .ui-card--cyan-hover:hover,
+  .ui-card--cyan-hover:focus-within {
+    box-shadow: var(--shadow-neo-cyan-10);
+  }
+}
 html {
   scroll-behavior: smooth;
   scrollbar-gutter: stable;

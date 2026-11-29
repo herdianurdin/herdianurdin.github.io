@@ -21,27 +21,40 @@ const enHref = currentLang === "id"
   : withTrailingSlash(currentPath);
 
 const idBtnClass = currentLang === "id"
-  ? "inline-flex min-h-10 items-center bg-white text-black font-bold border-2 border-white px-3 py-2 shadow-neo-lime-2"
-  : "inline-flex min-h-10 items-center hover:bg-brand-lime hover:text-black border-2 border-transparent hover:border-white px-3 py-2 transition-colors";
+  ? "inline-flex min-h-11 items-center bg-white text-black font-bold border-2 border-white px-3 py-2 shadow-neo-lime-2"
+  : "inline-flex min-h-11 items-center hover:bg-brand-lime hover:text-black border-2 border-transparent hover:border-white px-3 py-2 transition-colors";
 
 const enBtnClass = currentLang === "en"
-  ? "inline-flex min-h-10 items-center bg-white text-black font-bold border-2 border-white px-3 py-2 shadow-neo-lime-2"
-  : "inline-flex min-h-10 items-center hover:bg-brand-lime hover:text-black border-2 border-transparent hover:border-white px-3 py-2 transition-colors";
+  ? "inline-flex min-h-11 items-center bg-white text-black font-bold border-2 border-white px-3 py-2 shadow-neo-lime-2"
+  : "inline-flex min-h-11 items-center hover:bg-brand-lime hover:text-black border-2 border-transparent hover:border-white px-3 py-2 transition-colors";
 
-const articleTargetHref = translationHref ?? (currentLang === "id" ? "/en/blog/" : "/blog/");
+const articleCurrentClass = "inline-flex min-h-11 items-center border-2 border-white bg-white px-2 py-2 font-bold text-black shadow-neo-lime-2 sm:px-3";
+const articleLinkClass = "inline-flex min-h-11 items-center border-2 border-transparent px-2 py-2 transition-colors hover:border-white hover:bg-brand-lime hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-lime sm:px-3";
+const articleUnavailableClass = "inline-flex min-h-11 items-center border-2 border-dashed border-border-muted px-2 py-2 text-neutral-400 sm:px-3";
 ---
 
 {
   variant === "article"
     ? (
         <div class="flex gap-1 font-mono text-xs sm:gap-2 sm:text-sm">
-          <a
-            href={articleTargetHref}
-            class="inline-flex min-h-10 items-center hover:bg-brand-lime hover:text-black border-2 border-transparent hover:border-white px-2 py-2 transition-colors sm:px-3"
-            aria-label={currentLang === "id" ? t.switchEn : t.switchId}
-          >
-            {currentLang === "id" ? "/EN" : "/ID"}
-          </a>
+          {currentLang === "id" ? (
+            <span class={articleCurrentClass} aria-current="page">/ID</span>
+          ) : translationHref ? (
+            <a href={translationHref} class={articleLinkClass} aria-label={t.switchId}>/ID</a>
+          ) : (
+            <span class={articleUnavailableClass} aria-disabled="true" title={t.translationUnavailableId}>
+              <span class="sr-only">{t.translationUnavailableId}</span>/ID
+            </span>
+          )}
+          {currentLang === "en" ? (
+            <span class={articleCurrentClass} aria-current="page">/EN</span>
+          ) : translationHref ? (
+            <a href={translationHref} class={articleLinkClass} aria-label={t.switchEn}>/EN</a>
+          ) : (
+            <span class={articleUnavailableClass} aria-disabled="true" title={t.translationUnavailableEn}>
+              <span class="sr-only">{t.translationUnavailableEn}</span>/EN
+            </span>
+          )}
         </div>
       )
     : (

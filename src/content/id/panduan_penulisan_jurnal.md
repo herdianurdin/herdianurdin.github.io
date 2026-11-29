@@ -1,8 +1,8 @@
 ---
 title: "Panduan Penulisan Konten Jurnal (Markdown Guide)"
 description: "Dokumentasi lengkap cara menulis artikel, memformat teks, menyisipkan gambar, hingga menyematkan video YouTube di dalam jurnal Herdi.Dev dengan gaya Neo-Brutalism."
-pubDate: 2026-09-30T21:00:00Z
-updatedDate: 2026-11-29
+pubDate: 2026-12-20T21:00:00Z
+updatedDate: 2026-12-30
 coverImage: "https://placehold.co/1200x630/000000/c6ff00.png?text=Markdown+Style+Guide"
 tags: ["panduan", "markdown", "dokumentasi"]
 isDraft: true
@@ -90,18 +90,18 @@ Nama token tersebut menghasilkan utility seperti `bg-brand-lime` dan `text-brand
 
 Plugin `scripts/rehype-content-wrappers.mjs` membungkus tabel Markdown/MDX dengan `.table-scroll` pada tahap kompilasi konten. CSS di `global.css` menangani overflow horizontal, sementara elemen tabel native (`table`, `thead`, `tbody`, `th`, dan `td`) tetap dipertahankan. Tidak ada manipulasi DOM setelah halaman dimuat.
 
-| Nama Properti | Tipe Data | Keterangan | Status Wajib |
-| :--- | :---: | :--- | :---: |
-| `title` | String | Judul utama artikel jurnal. | Ya |
-| `description` | String | Ringkasan artikel; minimal 10 karakter. | Ya |
-| `pubDate` | Date | Tanggal publikasi. Gunakan format tanggal yang dapat dibaca sebagai `Date`. | Ya |
-| `updatedDate` | Date | Tanggal pembaruan substantif; tidak boleh lebih awal daripada `pubDate`. | Tidak |
-| `coverImage` | ImageMetadata / URL | Gambar lokal relatif terhadap file artikel, atau URL gambar yang valid. | Tidak |
-| `coverImageAlt` | String | Teks alternatif yang menjelaskan informasi visual sampul. | Tidak |
-| `tags` | String[] | Daftar tag artikel. | Tidak |
-| `isDraft` | Boolean | Jika `true`, artikel dikecualikan dari halaman artikel dan arsip publik. Jika tidak diisi, nilainya `false`. | Tidak (default `false`) |
-| `enSlug` / `idSlug` | String | ID terjemahan dalam format lowercase kebab-case. | Tidak |
-| `faq` | Array objek | Daftar pertanyaan dan jawaban (`q` dan `a`). | Tidak |
+| Nama Properti       |      Tipe Data      | Keterangan                                                                                                   |      Status Wajib       |
+| :------------------ | :-----------------: | :----------------------------------------------------------------------------------------------------------- | :---------------------: |
+| `title`             |       String        | Judul utama artikel jurnal.                                                                                  |           Ya            |
+| `description`       |       String        | Ringkasan artikel; minimal 10 karakter.                                                                      |           Ya            |
+| `pubDate`           |        Date         | Tanggal publikasi. Gunakan format tanggal yang dapat dibaca sebagai `Date`.                                  |           Ya            |
+| `updatedDate`       |        Date         | Tanggal pembaruan substantif; tidak boleh lebih awal daripada `pubDate`.                                     |          Tidak          |
+| `coverImage`        | ImageMetadata / URL | Gambar lokal relatif terhadap file artikel, atau URL gambar yang valid.                                      |          Tidak          |
+| `coverImageAlt`     |       String        | Teks alternatif yang menjelaskan informasi visual sampul.                                                    |          Tidak          |
+| `tags`              |      String[]       | Daftar tag artikel.                                                                                          |          Tidak          |
+| `isDraft`           |       Boolean       | Jika `true`, artikel dikecualikan dari halaman artikel dan arsip publik. Jika tidak diisi, nilainya `false`. | Tidak (default `false`) |
+| `enSlug` / `idSlug` |       String        | ID terjemahan dalam format lowercase kebab-case.                                                             |          Tidak          |
+| `faq`               |     Array objek     | Daftar pertanyaan dan jawaban (`q` dan `a`).                                                                 |          Tidak          |
 
 ---
 

@@ -22,7 +22,7 @@ const formattedDate = post.data.pubDate.toLocaleDateString(
 ---
 
 <article
-  class="group flex h-full flex-col border-4 border-white bg-surface-card transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-neo-lime-8"
+  class="ui-card ui-card--stack ui-card--interactive ui-card--hover-lime group"
 >
   {
     post.data.coverImage && (
@@ -99,7 +99,7 @@ const formattedDate = post.data.pubDate.toLocaleDateString(
 
     <a
       href={postUrl}
-      class="mt-auto inline-flex min-h-10 w-fit items-center border-b-2 border-brand-lime py-1 font-mono text-sm font-black uppercase text-brand-lime transition-colors hover:border-brand-cyan hover:text-brand-cyan focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-brand-lime"
+      class="mt-auto inline-flex min-h-11 w-fit items-center border-b-2 border-brand-lime py-1 font-mono text-sm font-black uppercase text-brand-lime transition-colors hover:border-brand-cyan hover:text-brand-cyan focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-brand-lime"
       aria-label={`${language === "id" ? "Baca artikel lengkap tentang" : "Read full article about"} ${post.data.title}`}
       data-astro-prefetch="hover"
     >

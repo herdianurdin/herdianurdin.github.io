@@ -40,7 +40,7 @@ const t = siteTranslation[language];
 
       <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {playgroundCatalog.map((playground) => (
-          <article class="flex h-full min-w-0 flex-col border-4 border-white bg-surface-card p-6 shadow-neo-cyan-6">
+          <article class="ui-card ui-card--stack ui-card--cyan p-6">
             <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
               <span class="border-2 border-black bg-brand-lime px-2 py-1 font-mono text-xs font-black uppercase text-black">
                 {playground.category[language]}
@@ -71,7 +71,7 @@ const t = siteTranslation[language];
             <a
               href={playground.href}
               data-astro-prefetch="hover"
-              class="inline-flex min-h-12 items-center justify-center border-4 border-white bg-brand-lime px-5 py-3 text-center font-mono text-sm font-black uppercase text-black shadow-neo-paper-2 transition-transform hover:-translate-y-1 hover:shadow-neo-cyan-4 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-brand-lime active:translate-x-1 active:translate-y-1 active:shadow-none"
+              class="ui-button ui-button--primary"
             >
               {playground.cta[language]} <span aria-hidden="true" class="ml-2">→</span>
             </a>
