@@ -24,7 +24,7 @@ Dokumentasi teknis terperinci tersedia di folder [`docs/`](docs/README.md).
 - SEO metadata: canonical, hreflang, Open Graph, Twitter Card, dan JSON-LD.
 - Giscus untuk diskusi yang dimuat sesuai interaksi.
 - Python Playground menggunakan CodeMirror dan Skulpt dari CDN.
-- Validator otomatis untuk relasi konten, tautan internal, design tokens, UI baseline, layout, katalog Playground, Markdown wrappers, related articles, social profiles, author cards, responsive images, Sharp image service, SEO, metadata, structured data, aset gambar, dan on-page.
+- Pemeriksaan otomatis yang dikelompokkan menjadi unit test, validasi konten sebelum build, dan pemeriksaan HTML/aset hasil build.
 
 ## Konfigurasi TypeScript
 
@@ -62,19 +62,23 @@ npm run dev
 
 Astro dev server berjalan pada `http://localhost:4321/`.
 
-Build dan seluruh validasi:
+### Alur pemeriksaan
 
 ```bash
-npm run build
+npm run test       # Unit test dengan Node.js test runner
+npm run validate   # Unit test + validasi konten dan tautan artikel
+npm run build      # Validate + astro check + build + pemeriksaan output
+npm run preview    # Preview hasil static build
 ```
 
-Preview hasil static build:
+Pemeriksaan terhadap situs produksi dan laporan ukuran build tersedia secara terpisah:
 
 ```bash
-npm run preview
+npm run check:production-seo
+npm run report:build-size
 ```
 
-Perintah validator dapat dijalankan secara terpisah. Daftar perintah dan fungsi masing-masing ada di [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+Daftar pemeriksaan, urutan kerja, dan troubleshooting ada di [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Aset gambar
 
@@ -124,7 +128,7 @@ Sebelum menerbitkan, ikuti [Panduan Penulisan Artikel](docs/ARTICLES.md) dan gun
 1. Buat branch kerja dari `main`.
 2. Buat atau edit artikel di `src/content/id/` atau `src/content/en/`.
 3. Simpan gambar artikel di `src/assets/images/`; referensikan secara relatif dari file Markdown/frontmatter. Simpan hanya aset statis ber-URL tetap di subfolder `public/` yang sesuai.
-4. Jalankan `npm run build`.
+4. Jalankan `npm run validate`, lalu `npm run build`.
 5. Periksa hasil menggunakan `npm run preview`.
 6. Periksa perubahan Git, lalu commit dan push ke branch kerja atau `main` sesuai strategi rilis.
 7. Merge/push ke `main` akan memicu workflow GitHub Pages.

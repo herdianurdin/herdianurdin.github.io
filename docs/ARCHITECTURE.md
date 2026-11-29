@@ -22,17 +22,18 @@ Konfigurasi penting di `astro.config.mjs`:
 ```text
 .
 ├── .github/workflows/deploy.yml   # CI dan deploy GitHub Pages
+├── docs/                          # Dokumentasi proyek
 ├── public/                        # Aset statis: disalin apa adanya ke dist/
 │   ├── assets/
 │   │   ├── graphics/              # SVG dekoratif
 │   │   └── icons/                 # Ikon favicon/manifest/PWA
 │   ├── certificates/              # Dokumen/gambar sertifikat yang ditautkan langsung
-│   ├── privacy/                  # Dokumen privasi aplikasi statis
+│   ├── privacy/                   # Dokumen privasi aplikasi statis
 │   ├── favicon.svg
 │   ├── manifest.json
 │   ├── ads.txt, app-ads.txt, CNAME, robots.txt
 │   └── ...
-├── scripts/                       # Validator dan build helper
+├── scripts/                       # Validator terfokus dan helper build/Markdown
 ├── src/
 │   ├── assets/images/             # Sumber gambar artikel, cover, profil, dan OG
 │   ├── components/
@@ -50,6 +51,7 @@ Konfigurasi penting di `astro.config.mjs`:
 │   ├── pages/                     # File-based routing Astro
 │   ├── styles/global.css
 │   └── utils/                     # Helper terkait konten
+├── tests/                         # Unit test Node.js
 ├── astro.config.mjs
 ├── tsconfig.json
 ├── LICENSE.md
@@ -63,18 +65,18 @@ Konfigurasi penting di `astro.config.mjs`:
 
 Astro menggunakan file-based routing. Route artikel bersifat catch-all agar content ID bersarang juga dapat dirender.
 
-| Sumber                              | URL publik                      |
-| ----------------------------------- | ------------------------------- |
-| `src/pages/index.astro`             | `/`                             |
-| `src/pages/en/index.astro`          | `/en/`                          |
-| `src/pages/blog/[...page].astro`    | `/blog/`, `/blog/2/`, ...       |
+| Sumber | URL publik |
+|---|---|
+| `src/pages/index.astro` | `/` |
+| `src/pages/en/index.astro` | `/en/` |
+| `src/pages/blog/[...page].astro` | `/blog/`, `/blog/2/`, ... |
 | `src/pages/en/blog/[...page].astro` | `/en/blog/`, `/en/blog/2/`, ... |
-| `src/pages/blog/[...slug].astro`    | `/blog/<content-id>/`           |
-| `src/pages/en/blog/[...slug].astro` | `/en/blog/<content-id>/`        |
-| `src/pages/python-playground.astro` | `/python-playground/`           |
-| `src/pages/rss.xml.js`              | `/rss.xml`                      |
-| `src/pages/sitemap.xml.ts`          | `/sitemap.xml`                  |
-| `src/pages/404.astro`               | `/404.html`                     |
+| `src/pages/blog/[...slug].astro` | `/blog/<content-id>/` |
+| `src/pages/en/blog/[...slug].astro` | `/en/blog/<content-id>/` |
+| `src/pages/python-playground.astro` | `/python-playground/` |
+| `src/pages/rss.xml.js` | `/rss.xml` |
+| `src/pages/sitemap.xml.ts` | `/sitemap.xml` |
+| `src/pages/404.astro` | `/404.html` |
 
 `trailingSlash: "always"` membuat route halaman menggunakan slash di akhir. File XML dan file aset tetap memiliki ekstensi.
 
@@ -91,19 +93,19 @@ Astro menggunakan file-based routing. Route artikel bersifat catch-all agar cont
 
 Ada dua collection bernama `id` dan `en`, dengan schema sama.
 
-| Field           | Type                                 | Syarat                                                                                   |
-| --------------- | ------------------------------------ | ---------------------------------------------------------------------------------------- |
-| `title`         | string                               | Wajib                                                                                    |
-| `description`   | string                               | Wajib, minimal 10 karakter                                                               |
-| `pubDate`       | Date                                 | Wajib                                                                                    |
-| `updatedDate`   | Date                                 | Opsional; tidak boleh lebih awal dari `pubDate`                                          |
-| `coverImage`    | Astro image metadata atau URL string | Opsional; gambar lokal memakai path relatif menuju `src/assets/`, URL remote harus valid |
-| `coverImageAlt` | string                               | Opsional; teks alternatif cover untuk pembaca dan social preview                         |
-| `tags`          | string[]                             | Opsional                                                                                 |
-| `isDraft`       | boolean                              | Default `false`                                                                          |
-| `enSlug`        | string ID                            | Opsional; hanya untuk koleksi `id`                                                       |
-| `idSlug`        | string ID                            | Opsional; hanya untuk koleksi `en`                                                       |
-| `faq`           | `{ q: string, a: string }[]`         | Opsional                                                                                 |
+| Field | Type | Syarat |
+|---|---|---|
+| `title` | string | Wajib |
+| `description` | string | Wajib, minimal 10 karakter |
+| `pubDate` | Date | Wajib |
+| `updatedDate` | Date | Opsional; tidak boleh lebih awal dari `pubDate` |
+| `coverImage` | Astro image metadata atau URL string | Opsional; gambar lokal memakai path relatif menuju `src/assets/`, URL remote harus valid |
+| `coverImageAlt` | string | Opsional; teks alternatif cover untuk pembaca dan social preview |
+| `tags` | string[] | Opsional |
+| `isDraft` | boolean | Default `false` |
+| `enSlug` | string ID | Opsional; hanya untuk koleksi `id` |
+| `idSlug` | string ID | Opsional; hanya untuk koleksi `en` |
+| `faq` | `{ q: string, a: string }[]` | Opsional |
 
 Content ID harus berupa lowercase kebab-case; dapat berupa segmen path yang dipisahkan `/`. Nama file relatif terhadap folder bahasa menjadi ID. Contoh `src/content/id/bab/python-dasar.md` akan memiliki ID `bab/python-dasar`.
 
@@ -111,13 +113,13 @@ Content ID harus berupa lowercase kebab-case; dapat berupa segmen path yang dipi
 
 - Sumber gambar editorial berada di `src/assets/images/`, bukan `public/images/`.
 - `coverImage` pada frontmatter diselesaikan relatif terhadap file Markdown oleh Astro Content Collections melalui helper `image()` pada `src/content.config.ts`. URL remote tetap didukung melalui `z.url()`.
-- Markdown images menggunakan path relatif ke `src/assets/`; validator `check-responsive-images.mjs` memastikan referensi lokal berada di dalam direktori aset dan file-nya tersedia.
+- Markdown images menggunakan path relatif ke `src/assets/`; helper `rehype-local-image-attributes.mjs` menambahkan atribut gambar yang dibutuhkan oleh output.
 - `astro.config.mjs` memakai constrained image layout, responsive styles, dan breakpoint Markdown `[480, 800, 1440]`.
 - Cover pada `BlogLayout.astro` dan `ArticleCard.astro` memakai Astro `Image`, WebP, widths `[480, 800, 1200]`, dan quality 80. Komponen profil memakai kelompok width yang disesuaikan dengan ukuran tampil.
 - Default social preview berasal dari `src/assets/images/og-default.webp` dan diproses oleh `getImage()` di `SeoHead.astro` menjadi WebP 1200×630.
 - `public/assets/icons/`, `public/assets/graphics/`, dan `public/certificates/` berisi file statis yang tidak melalui pipeline transform Astro.
 
-Path gambar di artikel harus relatif terhadap file `.md`/`.mdx`. Untuk artikel root di `src/content/id/` atau `src/content/en/`, contoh path-nya adalah `../../assets/images/nama-gambar.webp`. Untuk file artikel bersarang, sesuaikan jumlah `../`.
+Path gambar di artikel harus relatif terhadap file `.md`/`.mdx`. Untuk artikel root di `src/content/id/` atau `src/content/en/`, contoh path-nya adalah `../../assets/images/nama-gambar.webp`. Untuk file artikel bersarang, sesuaikan jumlah `../`. Setelah build, `scripts/check-image-assets.mjs` memeriksa file yang dihasilkan, metadata gambar, dan seluruh kandidat responsive `srcset` yang dirujuk oleh halaman.
 
 ## 7. Relasi terjemahan
 
@@ -130,7 +132,7 @@ Terjemahan tidak diwajibkan untuk setiap artikel. Bila relasi dibuat, pasangan h
 
 Contoh: `src/content/id/belajar-astro.md` dengan `enSlug: "learning-astro"` harus mempunyai file `src/content/en/learning-astro.md` dengan `idSlug: "belajar-astro"`.
 
-Validasi dilakukan oleh `scripts/check-content-relations.mjs`.
+Validasi dilakukan oleh `scripts/check-content-relations.mjs`, yang dijalankan melalui `npm run validate:content`.
 
 ## 8. Layout dan komponen
 
@@ -163,11 +165,17 @@ RSS menggabungkan artikel ID dan EN yang bukan draft. Sitemap disusun dari dafta
 - YouTube: `.youtube-defer` memakai facade dan memuat iframe setelah interaksi; jangan menyisipkan iframe YouTube langsung untuk konten biasa.
 - Python Playground: CodeMirror 5.65.16 dan Skulpt 1.2.0 melalui CDN; implementasi interaksi di `src/scripts/python-playground.js`.
 
-## 11. Sumber perubahan
+## 11. Validasi dan unit test
 
-Saat menambah atau mengubah perilaku, periksa sekaligus route, komponen, metadata, validator, dan contoh artikel. Jangan menyimpulkan route atau field hanya dari nama file—periksa schema dan `getStaticPaths` aktual.
+Validasi relasi konten dan tautan artikel berada di `scripts/` karena memeriksa keseluruhan koleksi sumber sebelum build. Pemeriksaan sitemap, route, metadata, JSON-LD, gambar, dan struktur on-page memeriksa HTML/aset di `dist/` setelah build. Unit test helper dipisahkan di `tests/` dan dijalankan dengan `npm run test`.
 
-## 12. Konfigurasi TypeScript
+Helper `rehype-content-wrappers.mjs` dan `rehype-local-image-attributes.mjs` bukan validator; keduanya dipakai oleh konfigurasi Markdown di `astro.config.mjs` dan tidak boleh dihapus sebagai bagian dari pembersihan checker.
+
+## 12. Sumber perubahan
+
+Saat menambah atau mengubah perilaku, periksa sekaligus route, komponen, metadata, unit test/validator yang relevan, dan contoh artikel. Jangan menyimpulkan route atau field hanya dari nama file—periksa schema dan `getStaticPaths` aktual.
+
+## 13. Konfigurasi TypeScript
 
 `tsconfig.json` mewarisi `astro/tsconfigs/strict` dan saat ini menambahkan dua opsi JSX:
 
@@ -183,6 +191,6 @@ Saat menambah atau mengubah perilaku, periksa sekaligus route, komponen, metadat
 
 Konfigurasi strict adalah baseline pemeriksaan tipe. `jsx: "preserve"` membiarkan JSX diproses oleh toolchain Astro, sedangkan `jsxImportSource: "astro"` mengarahkan tipe JSX ke integrasi Astro. Perubahan konfigurasi harus diuji dengan `npx astro check` dan `npm run build`. Rincian praktik pengembangan ada di [DEVELOPMENT.md](DEVELOPMENT.md#konfigurasi-typescript).
 
-## 13. Lisensi dan kepemilikan
+## 14. Lisensi dan kepemilikan
 
 Repository menggunakan notice proprietary `LICENSE.md`. Notice ini berlaku untuk materi yang dimiliki pemegang hak cipta; dependency, library, font, merek, atau aset pihak ketiga tidak otomatis menjadi milik pemegang hak cipta dan tetap tunduk pada lisensi asalnya. Lihat [LICENSING.md](LICENSING.md) untuk batasan repository publik GitHub.

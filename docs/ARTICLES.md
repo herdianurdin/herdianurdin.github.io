@@ -1,6 +1,6 @@
 # Panduan Membuat Artikel Secara Manual
 
-Panduan ini mengikuti `src/content.config.ts`, route Astro, `BlogLayout.astro`, komponen TOC, dan validator konten yang ada.
+Panduan ini mengikuti `src/content.config.ts`, route Astro, `BlogLayout.astro`, dan komponen TOC.
 
 ## 1. Lokasi dan format file
 
@@ -14,8 +14,6 @@ src/content/en/<content-id>.md
 Untuk artikel biasa, utamakan `.md`. Gunakan `.mdx` hanya ketika memang membutuhkan komponen/JSX MDX.
 
 Content ID berasal dari path relatif di dalam folder bahasa tanpa ekstensi.
-
-Contoh:
 
 | File | Content ID | URL |
 |---|---|---|
@@ -63,7 +61,7 @@ Untuk waktu UTC dapat memakai `Z`. Hindari tanggal pembaruan palsu; isi `updated
 5. Tulis isi artikel memakai Markdown.
 6. Siapkan cover bila ada; simpan di `src/assets/images/` dan gunakan path relatif dari file artikel.
 7. Tambahkan tautan internal hanya ke artikel yang benar-benar ada dan sudah terbit.
-8. Jalankan validator dan build.
+8. Jalankan `npm run validate` dan `npm run build`.
 9. Periksa preview lokal sebelum publish.
 
 Contoh file minimal:
@@ -203,7 +201,7 @@ coverImage: "../../assets/images/mengenal-variabel-python.webp"
 coverImageAlt: "Ilustrasi variabel Python"
 ```
 
-Jika artikel berada pada subfolder koleksi, sesuaikan jumlah segmen `../` agar path tetap menuju `src/assets/images/`. Semua path lokal gambar artikel/cover harus terselesaikan di dalam `src/assets/`; checker akan menolak referensi lokal yang mengarah ke luar direktori tersebut.
+Jika artikel berada pada subfolder koleksi, sesuaikan jumlah segmen `../` agar path tetap menuju `src/assets/images/`. File yang dirujuk harus tersedia dan kapitalisasi nama harus tepat, karena deployment berjalan pada sistem file Linux yang case-sensitive.
 
 Astro memproses gambar lokal untuk menghasilkan varian responsive. Konfigurasi Markdown menggunakan constrained layout dan breakpoint `[480, 800, 1440]`. Cover pada kartu artikel dan layout artikel menggunakan WebP dengan kandidat lebar bersama `[480, 800, 1200]`. Jangan menyalin hasil transformasi dari `dist/_astro/` ke konten; file di `src/assets/images/` adalah sumbernya.
 
@@ -265,7 +263,7 @@ Link ke koleksi Inggris:
 Example anchor text: “Read the Python introduction” (URL: `/en/blog/python-introduction/`).
 ```
 
-`check:links` memeriksa tautan artikel internal di artikel terbit agar target sesuai dengan artikel yang terbit. Hindari tautan ke draft atau slug yang tidak ada. URL path artikel harus sesuai dengan nama file relatif.
+`npm run validate:article-links` memeriksa tautan artikel internal di artikel terbit agar target sesuai dengan artikel yang terbit. Setelah build, `npm run check:routes` memeriksa target link yang muncul pada HTML hasil render. Hindari tautan ke draft atau slug yang tidak ada. URL path artikel harus sesuai dengan nama file relatif.
 
 Link eksternal otomatis diberi `target="_blank"` dan `rel="noopener noreferrer"` oleh `rehype-external-links`.
 
@@ -306,29 +304,17 @@ Jangan menulis canonical/hreflang manual di Markdown. Jangan memakai `updatedDat
 - [ ] Kode sudah diuji atau labeli dengan jelas sebagai ilustrasi.
 - [ ] Tautan internal mengarah ke artikel terbit.
 - [ ] Kutipan, angka, klaim, dan gambar memiliki sumber/izin yang sesuai.
-- [ ] `npm run build` lulus.
+- [ ] `npm run validate` dan `npm run build` lulus.
 - [ ] Preview artikel diperiksa di desktop dan mobile.
 
 ## 13. Perintah validasi
 
 ```bash
-npm run check:content
-npm run check:links
-npm run check:design-tokens
-npm run check:ui-basics
-npm run check:layout-system
-npm run check:playground-catalog
-npm run check:markdown-wrappers
-npm run check:related-articles
-npm run check:social-profiles
-npm run check:author-cards
-npm run check:responsive-images
-npm run check:sharp-image-service
+npm run validate
 npm run build
+npm run preview
 ```
 
-`npm run build` juga menjalankan `astro check`, `astro build`, lalu seluruh post-build checks untuk SEO, route links, structured data, metadata, image assets, dan on-page. Lihat [DEVELOPMENT.md](DEVELOPMENT.md) untuk daftar lengkap. `npm run check:production-seo` adalah smoke test terpisah untuk situs live, bukan bagian dari build default.
-
-Untuk panduan setup dan arti tiap validator, lihat [DEVELOPMENT.md](DEVELOPMENT.md).
+`npm run validate` menjalankan unit test, validasi relasi konten, dan validasi link artikel. `npm run build` juga menjalankan pemeriksaan tipe Astro, static build, serta pemeriksaan SEO, route, metadata, JSON-LD, gambar, dan on-page terhadap output. Untuk daftar detail dan fungsi tiap pemeriksaan, lihat [DEVELOPMENT.md](DEVELOPMENT.md).
 
 Untuk standar pemeriksaan fakta, bukti pengalaman, dan kualitas referensi sebelum publikasi, lihat [EDITORIAL-QUALITY.md](EDITORIAL-QUALITY.md).

@@ -4,7 +4,7 @@
 
 Jurnal IT menggunakan pendekatan **neo-brutalism**: bidang hitam/gelap yang kontras, garis tepi tebal, aksen lime/cyan/fuchsia, font sans yang tegas, font monospace untuk metadata/label teknis, serta hard shadow tanpa blur. Sistem harus tetap mudah dibaca; estetika tidak boleh mengalahkan keterbacaan, akses keyboard, atau responsivitas.
 
-Dokumen ini mendeskripsikan token yang saat ini didefinisikan di `src/styles/global.css`. Bila menambah token, ubah sumber token dan validator terkait—jangan menyebar nilai warna brand langsung ke komponen.
+Dokumen ini mendeskripsikan token yang didefinisikan di `src/styles/global.css`. File tersebut merupakan sumber kebenaran untuk token visual. Saat mengganti token atau pola komponen, lakukan pemeriksaan visual pada halaman representatif dan perbarui dokumen ini bila perilakunya berubah.
 
 ## 2. Warna
 
@@ -28,7 +28,7 @@ Warna netral yang sering digunakan melalui utility Tailwind:
 - `text-neutral-400` untuk metadata sekunder
 - `text-white`, `border-white` untuk teks dan garis utama
 
-Jangan hardcode nilai warna brand di arbitrary utility (`bg-[#...]`, `shadow-[...]`). `npm run check:design-tokens` memeriksa pemakaian warna brand dan token shadow.
+Hindari hardcode warna brand dan shadow di arbitrary utility (`bg-[#...]`, `shadow-[...]`) bila token yang sesuai sudah tersedia. Periksa pemakaian token melalui source `global.css` dan komponen terkait ketika mengubah style.
 
 ## 3. Tipografi
 
@@ -98,7 +98,7 @@ Komponen sumber: `src/layouts/BlogLayout.astro`.
 
 ### Tabel
 
-Styling global `.prose table`, `thead`, `th`, `tbody tr`, dan `td` membuat tabel menjadi tabel kontras dengan header lime, border 4 px, dan baris gelap. `BlogLayout` membungkus tabel ke `.overflow-x-auto` untuk layar sempit.
+Styling global `.prose table`, `thead`, `th`, `tbody tr`, dan `td` membuat tabel menjadi tabel kontras dengan header lime, border 4 px, dan baris gelap. `BlogLayout` membungkus tabel ke `.overflow-x-auto` untuk layar sempit. Helper `rehype-content-wrappers.mjs` memberi wrapper semantik, nama aksesibel, dan dukungan keyboard.
 
 ### Kode
 
@@ -134,17 +134,16 @@ Gaya khusus berlaku pada elemen di `.prose`. Penulis cukup memakai Markdown stan
 - `src/components/article/AuthorBox.astro` memakai susunan vertikal dan foto terpusat pada mobile, lalu dapat sejajar secara horizontal pada layar lebih lebar.
 - `src/components/author/SocialLinks.astro` menggunakan tampilan netral pada kondisi normal. Warna brand YouTube, Facebook, Instagram, dan TikTok hanya muncul ketika hover atau keyboard focus.
 - Setiap tautan sosial harus memiliki focus-visible yang jelas, target interaksi minimal 44 px, kontras teks minimal 4.5:1, dan dukungan `prefers-reduced-motion`.
-- `npm run check:author-cards` memeriksa struktur responsif, foto tidak terpotong, warna hover/focus, dan kontras sosial.
 
 Berikan alt yang menjelaskan gambar bermakna. Alt kosong hanya untuk gambar dekoratif yang konteksnya sudah tersedia lewat teks lain.
 
-## 8. Perubahan design system
+## 8. Review perubahan design system
 
 1. Edit token di `src/styles/global.css`.
 2. Gunakan nama utility hasil token Tailwind v4 pada komponen.
-3. Jalankan `npm run check:design-tokens`.
-4. Jalankan `npm run build`.
-5. Periksa halaman utama, artikel, arsip, halaman legal, dan Playground di desktop/mobile.
-6. Periksa focus state, reduced motion, kontras, dan tabel yang dapat digulir.
+3. Jalankan `npm run build` untuk memeriksa tipe, hasil build, dan artefak halaman.
+4. Periksa halaman utama, artikel, arsip, halaman legal, dan Playground di desktop/mobile.
+5. Periksa focus state, reduced motion, kontras, dan tabel yang dapat digulir.
+6. Bandingkan warna, jarak, breakpoint, dan ukuran gambar terhadap halaman lain yang memakai komponen yang sama.
 
-Jangan melakukan redesign besar melalui perubahan token tanpa menguji komponen yang menggunakan token itu.
+Pemeriksaan otomatis proyek kini berfokus pada unit test, relasi konten, dan artefak hasil build. Pemeriksaan pola sumber untuk token, layout, profil, dan seluruh detail UI tidak lagi dijalankan sebagai rangkaian checker terpisah; review visual dan aksesibilitas manual tetap diperlukan saat mengubah sistem desain.

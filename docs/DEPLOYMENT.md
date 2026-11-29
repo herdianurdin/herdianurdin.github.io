@@ -10,27 +10,32 @@ Domain publik: `https://herdianurdin.my.id`.
 
 Workflow berjalan pada:
 
-- `push` ke branch `main`.
-- `workflow_dispatch` (manual run).
+- `pull_request` ke branch `main`: menjalankan test, validasi konten, pemeriksaan tipe Astro, build, dan verifikasi hasil build. Workflow **tidak** mengunggah artifact Pages dan **tidak** melakukan deployment.
+- `push` ke branch `main`: menjalankan pipeline penuh, mengunggah artifact Pages, lalu melakukan deployment.
+- `workflow_dispatch`: menjalankan pipeline secara manual. Deployment hanya dilakukan bila workflow dijalankan pada branch `main`.
 
-Job deploy memiliki guard `if: github.ref == 'refs/heads/main'`. Manual run dari branch selain `main` dapat menjalankan build, tetapi tidak menerbitkan situs produksi.
+Pull request dipakai sebagai gerbang pemeriksaan sebelum perubahan digabungkan ke `main`. Workflow tidak menggunakan event `pull_request_target`, sehingga tidak menjalankan kode PR dengan konteks privilege dari event tersebut.
 
 ## 3. Urutan job
 
-### Build
+### Build dan validasi
 
 1. `actions/checkout` v7.0.1 — `3d3c42e5aac5ba805825da76410c181273ba90b1`.
 2. `actions/setup-node` v7.1.0 — `949feb2413d6458794dcd2491c4babbbce0c15c1`, dengan Node `24` dan npm cache.
-3. `npm ci`
-4. `npm run build`
-5. `actions/upload-pages-artifact` v5.0.0 — `fc324d3547104276b827a68afc52ff2a11cc49c9`, dengan `path: ./dist`.
+3. `npm ci` memasang dependency dari `package-lock.json`.
+4. `npm run build` menjalankan pipeline proyek:
+   - `npm run validate`, yang mencakup unit test (`npm run test`), validasi relasi konten, dan tautan artikel;
+   - `astro check` untuk diagnostic Astro/TypeScript;
+   - `astro build` untuk membuat static site;
+   - `npm run verify` untuk memeriksa SEO, metadata, route links, structured data, image assets, dan on-page hasil build.
+5. Artifact `dist/` diunggah melalui `actions/upload-pages-artifact` hanya pada push ke `main` atau manual run dari `main`. Pull request hanya menjalankan pemeriksaan dan build.
 
 ### Deploy
 
-- Menunggu job build melalui `needs: build`.
+- Job deploy menunggu job build melalui `needs: build`.
+- Job deploy hanya berjalan untuk event selain `pull_request` dengan ref `refs/heads/main`.
 - Memakai environment `github-pages`.
 - Menjalankan `actions/deploy-pages` v5.0.1 — `368f82528645a54fb793d4d04e342629a3f51346`.
-- Hanya berlaku saat ref adalah `refs/heads/main`.
 
 ## 4. Permission
 
@@ -72,9 +77,10 @@ Sebelum merge/push ke `main`:
 4. `npm run preview` dan lakukan QA manual.
 5. Periksa `git diff --check` dan staged file.
 6. Pastikan tidak ada `node_modules`, `dist`, `.env`, atau file lokal rahasia.
-7. Push/merge ke `main`.
-8. Pantau workflow build dan deploy.
-9. Periksa situs produksi, Network, console, sitemap, RSS, dan fungsi utama.
+7. Pastikan pemeriksaan workflow untuk pull request ke `main` lulus.
+8. Merge/push ke `main`.
+9. Pantau workflow build dan deploy.
+10. Periksa situs produksi, Network, console, sitemap, RSS, dan fungsi utama.
 
 ## 8. Rollback
 

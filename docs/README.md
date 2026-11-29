@@ -1,6 +1,6 @@
 # Dokumentasi Teknis Jurnal IT
 
-Dokumentasi ini diselaraskan dengan implementasi lokal proyek pada 28 November 2026, termasuk pipeline gambar Astro, validator author/profile UI, layout responsif, dan struktur aset terbaru. Setelah perubahan di-merge ke `main`, perbarui catatan audit ini bila struktur atau script berubah. Jika dokumentasi berbeda dari source, source code dan validator yang berjalan menjadi sumber kebenaran.
+Dokumentasi ini menjelaskan struktur proyek dan alur kerja pengembangan. Source code, konfigurasi Astro, schema konten, dan perintah pada `package.json` merupakan sumber kebenaran implementasi. Perbarui dokumen terkait saat struktur, script, atau alur build berubah.
 
 ## Mulai dari sini
 
@@ -20,14 +20,14 @@ Dokumentasi ini diselaraskan dengan implementasi lokal proyek pada 28 November 2
 | `DESIGN_SYSTEM.md` | Developer/designer | Fondasi visual, token, komponen |
 | `ARTICLES.md` | Penulis/editor | Proses penulisan manual dan publikasi |
 | `SEO.md` | Penulis/developer | Metadata, canonical, hreflang, JSON-LD |
-| `DEVELOPMENT.md` | Developer | Instalasi, scripts, build, debugging |
+| `DEVELOPMENT.md` | Developer | Instalasi, unit test, validasi, build, debugging |
 | `DEPLOYMENT.md` | Maintainer | GitHub Actions dan GitHub Pages |
 | `LICENSING.md` | Pemilik/developer | Penjelasan proprietary notice dan batasan repository publik |
 | `examples/` | Penulis | Template dan contoh artikel |
 
 ## Sumber kebenaran
 
-Dokumentasi menjelaskan perilaku yang saat ini ditemukan pada source. Jika ada perbedaan, source berikut adalah sumber kebenaran:
+Jika dokumentasi berbeda dari implementasi, periksa sumber berikut:
 
 - Schema konten: `src/content.config.ts`
 - Konfigurasi Astro: `astro.config.mjs`
@@ -36,7 +36,8 @@ Dokumentasi menjelaskan perilaku yang saat ini ditemukan pada source. Jika ada p
 - Layout artikel: `src/layouts/BlogLayout.astro`
 - Metadata SEO: `src/components/SeoHead.astro`
 - Route artikel: `src/pages/blog/[...slug].astro` dan `src/pages/en/blog/[...slug].astro`
-- Validator dan image pipeline: `scripts/*.mjs`, `astro.config.mjs`, `src/content.config.ts`, serta komponen `Image`/`getImage` terkait.
+- Unit test: `tests/*.test.mjs`
+- Validator hasil build dan helper Markdown: `scripts/*.mjs`
 - TypeScript: `tsconfig.json`
 - Lisensi: `LICENSE.md` dan `docs/LICENSING.md`
 - CI/CD: `.github/workflows/deploy.yml`

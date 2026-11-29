@@ -82,17 +82,19 @@ Jangan menambahkan URL arsip yang noindex ke sitemap.
 
 `src/pages/rss.xml.js` menggabungkan artikel Indonesia dan Inggris yang bukan draft, mengurutkan berdasarkan `pubDate` menurun, lalu membuat item dengan title, pubDate, description, dan link route bahasa.
 
-## 8. Validator SEO
+## 8. Pemeriksaan SEO dan output
 
-| Script | Yang diperiksa |
+| Perintah | Yang diperiksa |
 |---|---|
-| `check-seo.mjs` | robots sitemap, sitemap URLs, canonical, noindex, trailing slash, hreflang dan reciprocal links |
-| `check-route-links.mjs` | Link internal ke route yang canonical |
-| `check-page-metadata.mjs` | Title dan description non-empty serta unik |
-| `check-social-meta.mjs` | Metadata social pada halaman sitemap |
-| `check-structured-data.mjs` | JSON-LD dan BlogPosting |
-| `check-onpage.mjs` | Heading kosong, accessible link names, generic anchors, heading jumps |
-| `check-production-seo.mjs` | Smoke test live site: HTTP, sitemap, metadata, BlogPosting, preview images, 404 |
+| `npm run check:seo` | robots sitemap, sitemap URLs, canonical, noindex, trailing slash, hreflang dan reciprocal links |
+| `npm run check:metadata` | Title/description unik, Open Graph, Twitter Card, locale, dan kecocokan URL canonical/social |
+| `npm run check:routes` | Link internal ke file/route yang tersedia dan canonical |
+| `npm run check:structured-data` | JSON-LD Person/ProfilePage/BlogPosting dan BreadcrumbList |
+| `npm run check:images` | Image assets hasil build, srcset, atribut gambar, dan social preview |
+| `npm run check:onpage` | H1, heading kosong, accessible link names, generic anchors, dan heading jumps |
+| `npm run check:production-seo` | Smoke test live site: HTTP, sitemap, metadata, BlogPosting, preview images, dan 404 |
+
+`npm run verify` menjalankan semua pemeriksaan output lokal tersebut setelah `astro build`. Untuk menjalankan keseluruhan alur dari awal—validasi source, pemeriksaan Astro, build, dan pemeriksaan output—gunakan `npm run build`.
 
 ## 9. Menjalankan pemeriksaan live secara terpisah
 
@@ -108,4 +110,4 @@ SEO_TIMEOUT_MS=15000
 SEO_CONCURRENCY=5
 ```
 
-Script production SEO memeriksa halaman yang tercantum di sitemap dan memeriksa status 404 untuk URL yang tidak dikenal. Jangan jalankan pemeriksaan ini terhadap production ketika sedang melakukan eksperimen yang sengaja mengubah situs live tanpa memahami dampaknya.
+Script production SEO memeriksa halaman yang tercantum di sitemap dan memeriksa status 404 untuk URL yang tidak dikenal. Jalankan hanya ketika memang ingin menguji situs live; ini bukan bagian dari build lokal.
