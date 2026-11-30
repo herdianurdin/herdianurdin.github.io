@@ -75,6 +75,19 @@ Gunakan token terdekat yang sesuai skala komponen. Jangan menambah nilai baru ha
 
 ## 5. Pola komponen
 
+### Header utama dan header aplikasi
+
+Header utama dan Python Playground memiliki fungsi yang berbeda, sehingga tidak memakai markup yang sama. Keduanya tetap mengikuti skala interaksi dan prinsip visual Jurnal IT.
+
+- `src/components/Header.astro` memakai `SiteLogo.astro` sebagai wordmark situs, navigasi utama, dan language switcher. Komponen `SiteLogo.astro` hanya menangani identitas serta tautan ke homepage sesuai bahasa.
+- Header Python Playground dibuat full-width dan menggunakan `PYTHON PLAYGROUND` sebagai satu-satunya H1 halaman. Wordmark besar situs tidak ditampilkan di area aplikasi agar ruang header tidak terpecah menjadi dua tingkat.
+- Link panah di sisi kiri header Playground kembali ke `/playgrounds/`. Ikon dekoratif disembunyikan dari accessibility tree, sedangkan tautan tetap memiliki accessible name yang menjelaskan tujuannya.
+- Tombol Panduan berada di sisi kanan dan memiliki tinggi minimum 44 px. Ikon buku hanya dekoratif; nama kontrol tetap tersedia melalui teks tombol dan accessible label.
+- Gutter header Playground memakai `px-4 md:px-8`, sama dengan padding horizontal area editor/terminal, sehingga sisi kiri dan kanan header sejajar dengan aplikasi.
+- Padding vertikal header utama dan Playground menggunakan `py-3`. Border bawah header utama tetap putih, sedangkan Playground tetap cyan sebagai penanda konteks aplikasi.
+
+Saat mengubah header, periksa homepage, artikel, direktori Playground, dan Python Playground pada lebar mobile, tablet, serta desktop. Pada Playground, pastikan H1 tetap satu, link kembali dapat dijangkau keyboard, tombol Panduan tetap terlihat, dan header tidak menyebabkan scroll horizontal pada layar kecil.
+
 ### Kartu artikel
 
 Komponen sumber: `src/components/ui/ArticleCard.astro`.
@@ -111,6 +124,7 @@ Shiki memakai tema Dracula dan `wrap: true`. Blok `pre.astro-code` diberi paddin
 - Focus-visible memakai outline lime 3 px dengan offset 3 px.
 - `prefers-reduced-motion: reduce` menonaktifkan smooth scrolling dan meminimalkan animasi/transition.
 - Indikator baca artikel menggunakan role progressbar dan `aria-valuenow`.
+- Kontrol header menyediakan area interaksi minimal 44 × 44 px.
 
 ## 6. Markdown rendering
 
@@ -142,8 +156,8 @@ Berikan alt yang menjelaskan gambar bermakna. Alt kosong hanya untuk gambar deko
 1. Edit token di `src/styles/global.css`.
 2. Gunakan nama utility hasil token Tailwind v4 pada komponen.
 3. Jalankan `npm run build` untuk memeriksa tipe, hasil build, dan artefak halaman.
-4. Periksa halaman utama, artikel, arsip, halaman legal, dan Playground di desktop/mobile.
+4. Periksa halaman utama, artikel, arsip, halaman legal, direktori Playground, dan Python Playground di desktop/mobile.
 5. Periksa focus state, reduced motion, kontras, dan tabel yang dapat digulir.
 6. Bandingkan warna, jarak, breakpoint, dan ukuran gambar terhadap halaman lain yang memakai komponen yang sama.
 
-Pemeriksaan otomatis proyek kini berfokus pada unit test, relasi konten, dan artefak hasil build. Pemeriksaan pola sumber untuk token, layout, profil, dan seluruh detail UI tidak lagi dijalankan sebagai rangkaian checker terpisah; review visual dan aksesibilitas manual tetap diperlukan saat mengubah sistem desain.
+Pemeriksaan otomatis proyek berfokus pada unit test, relasi konten, dan artefak hasil build. Review visual dan aksesibilitas manual tetap diperlukan saat mengubah sistem desain.

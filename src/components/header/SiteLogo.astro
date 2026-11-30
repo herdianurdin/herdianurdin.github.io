@@ -4,12 +4,16 @@ import { siteConfig } from "../../config/site";
 export interface Props {
   currentLang: "id" | "en";
 }
+
 const { currentLang } = Astro.props;
 const homeUrl = currentLang === "id" ? "/" : "/en/";
 ---
 
-<div class="min-w-0 font-black text-sm tracking-tighter uppercase sm:text-lg md:text-2xl">
-  <a href={homeUrl} class="hover:text-brand-lime transition-colors">
+<div class="min-w-0 font-black uppercase">
+  <a
+    href={homeUrl}
+    class="inline-flex min-h-11 min-w-0 items-center text-sm tracking-tighter transition-colors hover:text-brand-lime sm:text-lg md:text-2xl"
+  >
     {siteConfig.logoText}<span class="text-brand-lime">{siteConfig.logoHighlight}</span>
   </a>
 </div>

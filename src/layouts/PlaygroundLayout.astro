@@ -7,6 +7,7 @@ import "@fontsource/fira-code/700.css";
 import "../styles/global.css";
 
 import SeoHead from "../components/SeoHead.astro";
+import { siteTranslation } from "../config/site";
 
 export interface Props {
   title: string;
@@ -15,6 +16,7 @@ export interface Props {
 }
 
 const { title, description, language = "id" } = Astro.props;
+const t = siteTranslation[language].pythonPlayground;
 ---
 
 <html lang={language}>
@@ -23,7 +25,6 @@ const { title, description, language = "id" } = Astro.props;
       title={title}
       description={description}
       language={language}
-      languageAlternate={false}
     />
   </head>
   <body
@@ -33,7 +34,7 @@ const { title, description, language = "id" } = Astro.props;
       href="#playground-heading"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:border-4 focus:border-white focus:bg-brand-lime focus:px-4 focus:py-3 focus:font-mono focus:font-black focus:text-black focus:shadow-neo-ink-4"
     >
-      {language === "id" ? "Lewati ke Playground" : "Skip to Playground"}
+      {t.skipLink}
     </a>
     <main
       id="main-content"

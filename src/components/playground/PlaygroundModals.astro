@@ -1,5 +1,13 @@
 ---
 // Native dialogs provide modal focus handling and Escape-key dismissal.
+import { siteTranslation } from "../../config/site";
+
+export interface Props {
+  language?: "id" | "en";
+}
+
+const { language = "id" } = Astro.props;
+const t = siteTranslation[language].pythonPlayground;
 ---
 
 <!-- MODAL: TAMBAH/RENAME FILE -->
@@ -15,15 +23,15 @@
       id="modal-title"
       class="text-xl font-black text-white uppercase tracking-tight"
     >
-      Tambah Modul
+      {t.modalTitleAdd}
     </h2>
     <div class="flex flex-col gap-1">
-      <label for="modal-input" class="sr-only">Nama modul Python</label>
+      <label for="modal-input" class="sr-only">{t.fileNameLabel}</label>
       <input
         type="text"
         id="modal-input"
-        class="w-full border-4 border-white bg-surface-card p-2 font-mono text-white focus:border-brand-lime placeholder-neutral-600"
-        placeholder="nama_modul.py"
+        class="w-full border-4 border-white bg-surface-card p-2 font-mono text-white placeholder-neutral-600 transition-colors focus-visible:border-brand-lime focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-lime focus-visible:outline-offset-2 aria-invalid:border-brand-danger aria-invalid:focus-visible:outline-brand-danger"
+        placeholder={t.fileNamePlaceholder}
         autocomplete="off"
         spellcheck="false"
         aria-describedby="modal-error"
@@ -39,14 +47,14 @@
       <button
         id="modal-cancel"
         type="button"
-        class="inline-flex min-h-11 items-center justify-center px-4 py-2 bg-surface-card text-white font-bold border-4 border-white hover:bg-surface-panel transition-colors uppercase text-sm"
-        >Batal</button
+        class="inline-flex min-h-11 items-center justify-center border-4 border-white bg-surface-card px-4 py-2 font-mono text-sm font-bold uppercase text-white transition-colors hover:border-brand-cyan hover:bg-brand-cyan hover:text-black active:translate-x-px active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-lime focus-visible:outline-offset-2"
+        >{t.cancelButton}</button
       >
       <button
         id="modal-save"
         type="button"
-        class="inline-flex min-h-11 items-center justify-center px-4 py-2 bg-brand-lime text-black font-black border-4 border-white hover:bg-white transition-colors uppercase text-sm"
-        >Simpan</button
+        class="inline-flex min-h-11 items-center justify-center border-4 border-white bg-brand-lime px-4 py-2 font-mono text-sm font-black uppercase text-black transition-colors hover:bg-white active:translate-x-px active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-lime focus-visible:outline-offset-2"
+        >{t.saveButton}</button
       >
     </div>
   </div>
@@ -66,7 +74,7 @@
       id="delete-modal-title"
       class="text-xl font-black text-white uppercase tracking-tight"
     >
-      Hapus Modul?
+      {t.deleteModalTitle}
     </h2>
     <p
       id="delete-modal-text"
@@ -76,14 +84,61 @@
       <button
         id="delete-cancel"
         type="button"
-        class="inline-flex min-h-11 items-center justify-center px-4 py-2 bg-surface-card text-white font-bold border-4 border-white hover:bg-surface-panel transition-colors uppercase text-sm"
-        >Batal</button
+        class="inline-flex min-h-11 items-center justify-center border-4 border-white bg-surface-card px-4 py-2 font-mono text-sm font-bold uppercase text-white transition-colors hover:border-brand-cyan hover:bg-brand-cyan hover:text-black active:translate-x-px active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-lime focus-visible:outline-offset-2"
+        >{t.deleteCancelButton}</button
       >
       <button
         id="delete-confirm"
         type="button"
-        class="inline-flex min-h-11 items-center justify-center px-4 py-2 bg-brand-danger text-white font-black border-4 border-white hover:bg-red-500 transition-colors uppercase text-sm"
-        >Hapus</button
+        class="inline-flex min-h-11 items-center justify-center border-4 border-white bg-brand-danger px-4 py-2 font-mono text-sm font-black uppercase text-white transition-colors hover:border-brand-danger hover:bg-white hover:text-brand-danger active:translate-x-px active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-lime focus-visible:outline-offset-2"
+        >{t.deleteConfirmButton}</button
+      >
+    </div>
+  </div>
+</dialog>
+
+<!-- MODAL: IMPORT PROJECT ZIP -->
+<dialog
+  id="import-project-modal"
+  class="fixed inset-0 m-auto w-11/12 max-w-lg max-h-[calc(100dvh_-_2rem)] border-0 bg-transparent p-0"
+  aria-labelledby="import-project-modal-title"
+  aria-describedby="import-project-summary"
+>
+  <div
+    class="bg-surface-page border-4 border-brand-cyan shadow-neo-cyan-8 p-5 sm:p-6 w-full flex flex-col gap-4"
+  >
+    <h2
+      id="import-project-modal-title"
+      class="text-xl font-black text-white uppercase tracking-tight"
+    >
+      {t.importProjectTitle}
+    </h2>
+    <p id="import-project-summary" class="text-sm leading-relaxed text-neutral-300">
+      {t.importProjectIntro}
+    </p>
+    <div
+      id="import-project-file-list"
+      class="hidden max-h-48 overflow-y-auto border-2 border-white bg-surface-card p-3"
+    ></div>
+    <p
+      id="import-project-feedback"
+      role="status"
+      aria-live="polite"
+      class="hidden text-sm font-bold text-brand-danger"
+    ></p>
+    <div class="flex flex-wrap justify-end gap-2 pt-1">
+      <button
+        id="import-project-cancel"
+        type="button"
+        class="inline-flex min-h-11 items-center justify-center border-4 border-white bg-surface-card px-4 py-2 font-mono text-sm font-bold uppercase text-white transition-colors hover:border-brand-cyan hover:bg-brand-cyan hover:text-black active:translate-x-px active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-lime focus-visible:outline-offset-2"
+        >{t.importProjectCancelButton}</button
+      >
+      <button
+        id="import-project-confirm"
+        type="button"
+        disabled
+        class="inline-flex min-h-11 items-center justify-center border-4 border-white bg-brand-lime px-4 py-2 font-mono text-sm font-black uppercase text-black transition-colors hover:bg-white active:translate-x-px active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-lime focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+        >{t.importProjectConfirmButton}</button
       >
     </div>
   </div>
@@ -101,8 +156,8 @@
     <button
       id="guide-close-btn"
       type="button"
-      class="absolute top-4 right-4 bg-white text-black border-4 border-black font-black w-11 h-11 flex justify-center items-center hover:bg-brand-lime transition-colors shadow-neo-ink-2"
-      aria-label="Tutup panduan"
+      class="absolute right-4 top-4 flex h-11 w-11 items-center justify-center border-4 border-black bg-white font-mono font-black text-black shadow-neo-ink-2 transition-colors hover:bg-brand-lime active:translate-x-px active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-lime focus-visible:outline-offset-2"
+      aria-label={t.guideCloseAriaLabel}
     >
       X
     </button>
@@ -114,67 +169,30 @@
         id="guide-modal-title"
         class="text-brand-lime text-3xl mb-4 border-b-2 border-neutral-700 pb-4"
       >
-        Dokumentasi & Laboratorium Interaktif
+        {t.guideTitle}
       </h2>
 
-      <p>
-        Selamat datang di Python Web Playground, sebuah lingkungan laboratorium
-        koding komputasi awan yang dapat dijalankan tanpa instalasi. Alat ini
-        didesain sebagai pendamping modul pembelajaran <strong
-          >Fundamental Python: Belajar Algoritma dan Pemrograman Dasar Tanpa
-          Pusing Matematika</strong
-        >.
-      </p>
+      <p>{t.guideIntro}</p>
 
-      <h3>Mengapa Platform Ini Diperlukan?</h3>
-      <p>
-        Bagi pelajar sekolah menengah kejuruan dan pengembang perangkat lunak
-        pemula, rintangan awal terbesar dalam mempelajari pemrograman sering
-        kali bukan pada logikanya, melainkan pada tahap pengaturan lingkungan
-        kerja (<em>environment setup</em>). Masalah instalasi <em
-          >interpreter</em
-        >, bentrok jalur <em>path</em> pada sistem operasi, hingga spesifikasi memori
-        laptop yang kurang memadai sering kali menghambat proses pembelajaran di tahap
-        awal.
-      </p>
+      <h3>{t.guideWhyTitle}</h3>
+      <p>{t.guideWhyParagraph}</p>
+      <p>{t.guideRuntimeParagraph}</p>
 
-      <p>
-        Melalui implementasi kompilator JavaScript (Skulpt) pada platform ini,
-        Anda tidak perlu khawatir tentang membebani <em>server</em> atau komputer
-        lokal. Segala bentuk kompilasi kode dan eksekusi algoritma dilakukan secara
-        langsung pada sisi <em>client</em>, sehingga memberikan kecepatan
-        respons secara seketika dan memastikan <em>User Experience</em> yang stabil.
-      </p>
-
-      <h3>Petunjuk Praktikum</h3>
+      <h3>{t.guideStepsTitle}</h3>
       <ol
         class="font-mono bg-surface-card p-4 border-2 border-white text-sm list-decimal list-inside space-y-3"
       >
-        <li>
-          Gunakan panel <strong>Code Editor</strong> di sisi kiri untuk merancang
-          algoritma. Anda bisa mengimpor modul bawaan standar.
-        </li>
-        <li>
-          Tekan tombol <strong>Jalankan</strong> untuk memulai proses pembacaan <em>script</em>.
-        </li>
-        <li>
-          Bila ada <em>error</em> atau interaksi input data, silakan perhatikan respons
-          di jendela <strong>Terminal</strong> sebelah kanan.
-        </li>
+        <li>{t.guideStep1}</li>
+        <li>{t.guideStep2}</li>
+        <li>{t.guideStep3}</li>
       </ol>
 
       <p class="text-sm border-l-4 border-brand-danger bg-surface-card p-4 text-neutral-300">
-        Untuk menjaga browser tetap responsif, setiap eksekusi dibatasi maksimal
-        10 detik dan output terminal dibatasi 100.000 karakter.
+        {t.guideLimitNote}
       </p>
 
-      <h3>Rujukan Modul Akademik</h3>
-      <p>
-        Alat ini merupakan pelengkap ekosistem pembelajaran interaktif dari
-        situs web ini. Untuk memaksimalkan pengalaman praktik, sangat disarankan
-        bagi pengguna untuk merujuk dan mempelajari artikel pilar kami:
-      </p>
-
+      <h3>{t.guideReferenceTitle}</h3>
+      <p>{t.guideReferenceIntro}</p>
       <ul
         class="font-sans text-neutral-300 list-disc list-inside space-y-2 my-4 p-4 border-l-4 border-brand-lime bg-surface-panel"
       >
@@ -182,21 +200,18 @@
           <a
             href="/blog/seri-fundamental-python-pemula/"
             class="font-bold underline hover:text-white transition-colors"
-            title="Baca Seri Fundamental Python"
+            title={t.guideReferenceLinkLabel}
           >
-            Seri Fundamental Python: Belajar Algoritma & Pemrograman Dasar
+            {t.guideReferenceLinkTitle}
           </a>
         </li>
       </ul>
+      <p class="text-xs text-copy-muted">{t.guideReferenceNote}</p>
 
       <p
         class="text-sm mt-8 p-4 bg-surface-card border-l-4 border-brand-cyan text-copy-muted"
       >
-        <em
-          >*Peringatan Teknis: Seluruh <em>state</em> terminal dan <em>cache</em
-          > modul berjalan murni di memori peramban (browser RAM). Jika Anda menyegarkan
-          (refresh) halaman, seluruh sesi kode akan diatur ulang ke kondisi awal.</em
-        >
+        <em>{t.guideTechnicalNote}</em>
       </p>
     </article>
   </div>

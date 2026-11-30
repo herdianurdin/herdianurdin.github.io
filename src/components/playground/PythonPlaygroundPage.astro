@@ -1,0 +1,163 @@
+---
+import PlaygroundLayout from "../../layouts/PlaygroundLayout.astro";
+import PlaygroundWorkspace from "./PlaygroundWorkspace.astro";
+import PlaygroundModals from "./PlaygroundModals.astro";
+import { siteTranslation } from "../../config/site";
+
+export interface Props {
+  language: "id" | "en";
+}
+
+const { language } = Astro.props;
+const t = siteTranslation[language].pythonPlayground;
+---
+
+<PlaygroundLayout title={t.seoTitle} description={t.seoDescription} language={language}>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css"
+    integrity="sha384-zaeBlB/vwYsDRSlFajnDd7OydJ0cWk+c2OWybl3eSUf6hW2EbhlCsQPqKr3gkznT"
+    crossorigin="anonymous"
+  />
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css"
+    integrity="sha384-ccdJwIIg/K0Ab6aXF4MPACh7ckk61tvQFTrfkhXZEALgAETURNZIAuQLcS/aPbrM"
+    crossorigin="anonymous"
+  />
+  <script
+    is:inline
+    defer
+    src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"
+    integrity="sha384-ZYmwuq4n2gOcNxMSiJ6jyTj+BbIrilr7p6dlq6q5nmSWKmsH9UU4K1qqjycMkfmR"
+    crossorigin="anonymous"
+  ></script>
+  <script
+    is:inline
+    defer
+    src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"
+    integrity="sha384-Xy+2exU6lBoT4OpUOtnQb+cUpn+nlJQEHvRobWVtwz6wIsw4oNoO7xyd/l8rYgMy"
+    crossorigin="anonymous"
+  ></script>
+  <script
+    is:inline
+    defer
+    src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"
+    integrity="sha384-xKdsXwmsmIOznHB5nMknv/xlle/iCeNcEabalNUx5oSJIBHdxM1Qfnb50Y/w1zRU"
+    crossorigin="anonymous"
+  ></script>
+  <script
+    is:inline
+    defer
+    src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"
+    integrity="sha384-b3ccRbwiT8uaTe6Waa6GHLF96Yp3wDxTEVKf885pMqeZUqj4hG2zY3rwMD7WmX1g"
+    crossorigin="anonymous"
+  ></script>
+
+  <header class="z-20 shrink-0 border-b-4 border-brand-cyan bg-surface-card px-3 py-3 sm:px-4 md:px-8">
+    <div class="flex w-full min-w-0 items-center justify-between gap-2">
+      <div class="flex min-w-0 items-center gap-2">
+        <a
+          href={language === "en" ? "/en/playgrounds/" : "/playgrounds/"}
+          aria-label={t.backToPlaygrounds}
+          class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center text-white transition-colors hover:text-brand-cyan focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-lime"
+        >
+          <svg
+            aria-hidden="true"
+            class="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="square"
+              stroke-linejoin="miter"
+              stroke-width="3"
+              d="M10 19l-7-7m0 0l7-7m-7 7h18"
+            />
+          </svg>
+        </a>
+        <h1
+          id="playground-heading"
+          tabindex="-1"
+          class="min-w-0 whitespace-nowrap text-xs font-black uppercase tracking-wide text-white sm:text-base md:text-xl"
+        >
+          {t.heading}
+        </h1>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-2">
+        <a
+          href={language === "en" ? "/python-playground/" : "/en/python-playground/"}
+          aria-label={t.languageSwitchAriaLabel}
+          class="inline-flex min-h-11 min-w-11 items-center justify-center border-2 border-white bg-surface-panel px-1 font-mono text-xs font-black uppercase text-white transition-colors hover:bg-brand-cyan hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-lime"
+        >
+          {t.languageSwitchText}
+        </a>
+        <button
+          id="guide-open-btn"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="modal-guide"
+          aria-label={t.guideButtonAriaLabel}
+          class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 border-2 border-white bg-brand-lime px-2 py-2 font-mono text-xs font-bold uppercase tracking-wide text-black shadow-neo-paper-2 transition-all hover:translate-x-px hover:translate-y-px hover:bg-white hover:shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-lime sm:gap-2 sm:px-3"
+        >
+          <span aria-hidden="true">📖</span>
+          <span class="hidden sm:inline">{t.guideButton}</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <PlaygroundWorkspace language={language} />
+  <PlaygroundModals language={language} />
+
+  <style is:global>
+    .CodeMirror {
+      width: 100%;
+      min-width: 0;
+      font-family: "Fira Code", monospace;
+      font-size: 15px;
+      height: 100% !important;
+    }
+    .CodeMirror-gutters {
+      border-right: 2px solid var(--color-editor-gutter) !important;
+      background-color: var(--color-editor) !important;
+    }
+    ::-webkit-scrollbar {
+      width: 14px;
+      height: 14px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--color-editor-panel);
+      border-left: 2px solid var(--color-white);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--color-brand-lime);
+      border: 2px solid var(--color-editor-panel);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--color-brand-cyan);
+    }
+    .terminal-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--color-white);
+      font-family: inherit;
+      font-size: inherit;
+      width: 60%;
+      margin-left: 8px;
+      border-bottom: 2px solid var(--color-brand-lime);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+
+  <script src="../../scripts/python-playground.js"></script>
+</PlaygroundLayout>

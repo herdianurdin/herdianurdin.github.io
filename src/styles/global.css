@@ -77,7 +77,12 @@
     line-height: 1.25;
     text-align: center;
     text-decoration: none;
-    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease;
   }
 
   .ui-button:focus-visible {
@@ -198,7 +203,9 @@
   }
 
   .ui-card--interactive {
-    transition: transform 200ms ease, box-shadow 200ms ease;
+    transition:
+      transform 200ms ease,
+      box-shadow 200ms ease;
   }
 
   .ui-card--interactive:hover,
@@ -337,7 +344,6 @@ pre.astro-code {
 .prose td {
   @apply border-r-4 border-white p-3 md:p-4 font-mono text-sm md:text-base text-white last:border-r-0;
 }
-
 
 /* Ensure native dialogs retain the existing dimmed-overlay appearance. */
 dialog::backdrop {

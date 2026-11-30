@@ -1,28 +1,33 @@
 ---
+import { siteTranslation } from "../../config/site";
+
 export interface Props {
   id?: string;
+  language?: "id" | "en";
 }
-const { id = "output-terminal" } = Astro.props;
+const { id = "output-terminal", language = "id" } = Astro.props;
+const t = siteTranslation[language].pythonPlayground;
 ---
 
 <div
-  class="flex flex-col border-4 border-white shadow-neo-lime-8 bg-surface-card h-full flex-1 min-w-0"
+  id="terminal-panel"
+  class="flex h-full min-h-0 min-w-0 flex-1 flex-col border-4 border-white bg-surface-card shadow-neo-lime-8"
 >
   <div
     class="bg-white text-black font-black px-4 py-2 border-b-4 border-white uppercase flex justify-between items-center shrink-0"
   >
-    <span id="terminal-title">Terminal</span>
+    <span id="terminal-title">{t.terminalTitle}</span>
     <div class="flex gap-2" aria-hidden="true">
       <span class="w-3 h-3 rounded-full border-2 border-black bg-brand-cyan"></span>
       <span class="w-3 h-3 rounded-full border-2 border-black bg-brand-lime"></span>
     </div>
   </div>
 
-  <div class="flex-1 p-4 overflow-y-auto relative" id="terminal-container">
+  <div class="relative min-h-0 flex-1 overflow-y-auto p-4" id="terminal-container">
     <pre
       id={id}
       role="log"
-      aria-label="Output terminal Python"
+      aria-label={t.terminalAriaLabel}
       aria-live="polite"
       aria-relevant="additions text"
       class="w-full text-brand-lime font-mono whitespace-pre-wrap leading-relaxed text-sm md:text-base selection:bg-white selection:text-black m-0 pb-8"

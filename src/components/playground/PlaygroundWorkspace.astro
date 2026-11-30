@@ -1,0 +1,365 @@
+---
+import CodeEditor from "./CodeEditor.astro";
+import Terminal from "./Terminal.astro";
+import { siteTranslation } from "../../config/site";
+
+export interface Props {
+  language?: "id" | "en";
+}
+
+const { language = "id" } = Astro.props;
+const t = siteTranslation[language].pythonPlayground;
+---
+
+<div
+  id="playground-workspace"
+  class="playground-workspace"
+  aria-label={t.workspaceLabel}
+  data-i18n={JSON.stringify(t)}
+>
+  <div
+    id="mobile-workspace-tabs"
+    class="mobile-workspace-tabs"
+    role="group"
+    aria-label={t.mobileTabsLabel}
+  >
+    <button
+      id="mobile-editor-tab"
+      type="button"
+      class="mobile-workspace-tab is-active"
+      aria-pressed="true"
+    >
+      {t.editorTab}
+    </button>
+    <button
+      id="mobile-terminal-tab"
+      type="button"
+      class="mobile-workspace-tab"
+      aria-pressed="false"
+    >
+      {t.terminalTab}
+    </button>
+  </div>
+
+  <aside
+    id="file-explorer"
+    aria-label={t.fileExplorerLabel}
+    class="playground-explorer absolute inset-y-0 left-0 z-30 hidden shrink-0 flex flex-col border-4 border-white bg-surface-card shadow-neo-cyan-8 lg:relative lg:z-auto lg:flex lg:w-full"
+  >
+    <div
+      class="playground-explorer-header flex shrink-0 flex-wrap items-center justify-between gap-2 border-b-4 border-white bg-surface-panel px-2 py-2"
+    >
+      <h2 class="min-w-0 font-mono text-xs font-black uppercase tracking-widest text-white">
+        {t.filesHeading}
+      </h2>
+      <div class="playground-explorer-actions flex min-w-0 items-center justify-end gap-1">
+        <button
+          id="import-project-btn"
+          type="button"
+          aria-label={t.importProjectAriaLabel}
+          title={t.importProjectTitle}
+          class="inline-flex h-8 w-8 min-h-8 min-w-8 shrink-0 items-center justify-center border-2 border-white bg-surface-card p-1 text-white transition-colors hover:border-brand-cyan hover:bg-brand-cyan hover:text-black active:translate-x-px active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-lime"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 16V4m0 0 4 4m-4-4-4 4M4 20h16"></path>
+          </svg>
+        </button>
+        <button
+          id="export-project-btn"
+          type="button"
+          aria-label={t.exportProjectAriaLabel}
+          title={t.exportProjectTitle}
+          class="inline-flex h-8 w-8 min-h-8 min-w-8 shrink-0 items-center justify-center border-2 border-white bg-surface-card p-1 text-white transition-colors hover:border-brand-lime hover:bg-brand-lime hover:text-black active:translate-x-px active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-lime"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 4v12m0 0 4-4m-4 4-4-4M4 20h16"></path>
+          </svg>
+        </button>
+        <button
+          id="add-tab-btn"
+          type="button"
+          aria-label={t.addFileAriaLabel}
+          title={t.addFileTitle}
+          class="inline-flex h-8 w-8 min-h-8 min-w-8 shrink-0 items-center justify-center border-2 border-white bg-brand-lime p-1 text-lg font-black leading-none text-black transition-colors hover:bg-white active:translate-x-px active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-lime"
+        >
+          +
+        </button>
+        <button
+          id="close-file-explorer"
+          type="button"
+          aria-label={t.closeExplorerAriaLabel}
+          title={t.closeExplorerTitle}
+          class="inline-flex h-8 w-8 min-h-8 min-w-8 shrink-0 items-center justify-center border-2 border-white bg-surface-card p-1 font-black text-white transition-colors hover:bg-brand-cyan hover:text-black active:translate-x-px active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-lime lg:hidden"
+        >
+          ×
+        </button>
+      </div>
+    </div>
+
+    <p
+      id="project-transfer-status"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      class="hidden shrink-0 border-b-2 border-neutral-800 px-2 py-1 font-mono text-[10px] text-copy-muted"
+    ></p>
+    <div
+      id="tabs-container"
+      class="flex min-h-0 flex-1 flex-col overflow-y-auto"
+      role="list"
+      aria-label={t.fileListAriaLabel}
+    ></div>
+  </aside>
+
+  <input
+    id="project-import-input"
+    type="file"
+    accept=".zip,application/zip"
+    class="sr-only"
+    tabindex="-1"
+    aria-label={t.importProjectFileLabel}
+  />
+
+  <div
+    id="resize-explorer"
+    class="playground-resizer"
+    role="separator"
+    aria-orientation="vertical"
+    aria-label={t.resizeExplorerAriaLabel}
+    aria-valuemin="160"
+    aria-valuemax="360"
+    aria-valuenow="208"
+    tabindex="0"
+    title={t.resizeExplorerTitle}
+  ></div>
+
+  <CodeEditor language={language} />
+
+  <div
+    id="resize-editor-terminal"
+    class="playground-resizer"
+    role="separator"
+    aria-orientation="vertical"
+    aria-label={t.resizeEditorTerminalAriaLabel}
+    aria-valuemin="420"
+    aria-valuenow="0"
+    tabindex="0"
+    title={t.resizeEditorTerminalTitle}
+  ></div>
+
+  <Terminal language={language} />
+
+  <div
+    id="file-explorer-backdrop"
+    aria-hidden="true"
+    class="playground-explorer-backdrop hidden lg:hidden"
+  ></div>
+</div>
+
+<style is:global>
+  .playground-workspace {
+    --explorer-width: 208px;
+    --editor-width: 1.45fr;
+    box-sizing: border-box;
+    position: relative;
+    display: grid;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    grid-template-columns:
+      var(--explorer-width)
+      12px
+      minmax(420px, var(--editor-width))
+      12px
+      minmax(320px, 1fr);
+    align-items: stretch;
+    overflow: hidden;
+    padding: 12px 16px 20px;
+    background: var(--color-surface-page);
+  }
+
+  .playground-explorer {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    container-name: file-explorer;
+    container-type: inline-size;
+  }
+
+  /* Keep the explorer toolbar inside narrow resizable sidebar widths. */
+  @container file-explorer (max-width: 230px) {
+    .playground-explorer-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: stretch;
+      gap: 6px;
+    }
+
+    .playground-explorer-actions {
+      grid-column: 1;
+      justify-content: flex-end;
+    }
+  }
+
+  .playground-resizer {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    min-width: 12px;
+    align-items: center;
+    justify-content: center;
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+    outline-offset: -2px;
+  }
+
+  .playground-resizer::before {
+    width: 3px;
+    height: 52px;
+    background: var(--color-border-muted);
+    content: "";
+    transition: width 140ms ease, background-color 140ms ease;
+  }
+
+  .playground-resizer:hover::before,
+  .playground-resizer:focus-visible::before,
+  .playground-resizer:active::before,
+  .playground-resizer.is-dragging::before {
+    width: 5px;
+    background: var(--color-brand-cyan);
+  }
+
+  .playground-explorer-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    background: rgb(0 0 0 / 0.72);
+  }
+
+  #tabs-container button:active {
+    transform: translate(1px, 1px);
+  }
+
+  .mobile-workspace-tabs {
+    display: none;
+  }
+
+  .mobile-workspace-tab {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 2.75rem;
+    flex: 1 1 0;
+    border: 2px solid white;
+    background: var(--color-surface-card);
+    padding: 0.625rem 0.75rem;
+    color: white;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+
+  .mobile-workspace-tab.is-active {
+    background: var(--color-brand-lime);
+    color: #000;
+  }
+
+  .mobile-workspace-tab:not(.is-active):hover {
+    background: var(--color-brand-cyan);
+    color: #000;
+  }
+
+  .mobile-workspace-tab.is-active:hover {
+    background: #fff;
+    color: #000;
+  }
+
+  .mobile-workspace-tab:active {
+    transform: translate(1px, 1px);
+  }
+
+  .mobile-workspace-tab:focus-visible {
+    outline: 3px solid var(--color-brand-cyan);
+    outline-offset: 2px;
+  }
+
+  .mobile-pane-hidden {
+    display: none !important;
+  }
+
+  #code-editor-panel,
+  #terminal-panel {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+  }
+
+  @media (max-width: 1023px) {
+    .playground-workspace {
+      min-height: max(520px, calc(100svh - 160px));
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 10px;
+      overflow: visible;
+      padding: 8px 10px 14px;
+    }
+
+    .mobile-workspace-tabs {
+      display: flex;
+      grid-column: 1;
+      grid-row: 1;
+      gap: 6px;
+    }
+
+    #code-editor-panel,
+    #terminal-panel {
+      grid-column: 1;
+      grid-row: 2;
+      min-height: 0;
+    }
+
+    #code-editor-panel:not(.mobile-pane-hidden),
+    #terminal-panel:not(.mobile-pane-hidden) {
+      display: flex;
+    }
+
+    .playground-explorer {
+      position: absolute;
+      top: 8px;
+      bottom: auto;
+      left: 8px;
+      z-index: 40;
+      width: min(320px, calc(100% - 16px));
+      height: min(68svh, calc(100% - 16px));
+      box-shadow: var(--shadow-neo-cyan-8);
+    }
+
+    .playground-resizer {
+      display: none;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .playground-workspace {
+      min-height: max(500px, calc(100svh - 145px));
+      gap: 8px;
+      padding: 6px 6px 12px;
+    }
+
+    .mobile-workspace-tabs {
+      gap: 4px;
+    }
+
+    .playground-explorer {
+      top: 6px;
+      left: 6px;
+      width: min(320px, calc(100% - 12px));
+      height: min(68svh, calc(100% - 12px));
+    }
+  }
+</style>
