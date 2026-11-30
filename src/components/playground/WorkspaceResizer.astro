@@ -1,0 +1,34 @@
+---
+export interface Props {
+  id: string;
+  ariaLabel: string;
+  title: string;
+  orientation?: "vertical" | "horizontal";
+  valueMin?: number;
+  valueMax?: number;
+  valueNow?: number;
+}
+
+const {
+  id,
+  ariaLabel,
+  title,
+  orientation = "vertical",
+  valueMin,
+  valueMax,
+  valueNow,
+} = Astro.props;
+---
+
+<div
+  id={id}
+  class="playground-resizer"
+  role="separator"
+  aria-orientation={orientation}
+  aria-label={ariaLabel}
+  aria-valuemin={valueMin}
+  aria-valuemax={valueMax}
+  aria-valuenow={valueNow}
+  tabindex="0"
+  title={title}
+></div>

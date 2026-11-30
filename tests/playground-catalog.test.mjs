@@ -6,11 +6,33 @@ import test from "node:test";
 import { playgroundCatalog } from "../src/config/playgrounds.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const languages = ["id", "en"];
+const localizedFields = ["title", "description", "category", "interfaceLanguage", "cta"];
 
-test("playground catalog has unique entries, valid routes and bilingual metadata", () => {
+function isSafeLocalRoute(route) {
+  if (typeof route !== "string" || !route.startsWith("/") || route.startsWith("//") || !route.endsWith("/")) {
+    return false;
+  }
+
+  if (/[\\?#\u0000-\u001f]/.test(route)) return false;
+
+  return !route.split("/").some((segment) => segment === "." || segment === "..");
+}
+
+function routeExists(route) {
+  const relativeRoute = route.replace(/^\/+|\/+$/g, "");
+  const candidates = [
+    path.join(root, "src/pages", `${relativeRoute}.astro`),
+    path.join(root, "src/pages", relativeRoute, "index.astro"),
+  ];
+
+  return candidates.some((candidate) => existsSync(candidate));
+}
+
+test("playground catalog has unique entries, localized routes, and bilingual metadata", () => {
   const errors = [];
   const ids = new Set();
-  const routes = new Set();
+  const routesByLanguage = { id: new Set(), en: new Set() };
 
   if (!Array.isArray(playgroundCatalog) || playgroundCatalog.length === 0) {
     errors.push("Playground catalog must contain at least one registered tool.");
@@ -30,26 +52,33 @@ test("playground catalog has unique entries, valid routes and bilingual metadata
       ids.add(item.id);
     }
 
-    if (typeof item.href !== "string" || !item.href.startsWith("/") || !item.href.endsWith("/")) {
-      errors.push(`${item.id ?? "unknown"}: href must be an absolute local route ending with a slash.`);
-    } else if (routes.has(item.href)) {
-      errors.push(`Duplicate playground route: ${item.href}`);
-    } else {
-      routes.add(item.href);
-      const relativeRoute = item.href.replace(/^\/+|\/+$/g, "");
-      const candidates = [
-        path.join(root, "src/pages", `${relativeRoute}.astro`),
-        path.join(root, "src/pages", relativeRoute, "index.astro"),
-      ];
-      if (!candidates.some((candidate) => existsSync(candidate))) {
-        errors.push(`${item.id}: no Astro route file found for ${item.href}.`);
+    for (const field of localizedFields) {
+      if (!item[field] || languages.some((language) => (
+        typeof item[field][language] !== "string" || !item[field][language].trim()
+      ))) {
+        errors.push(`${item.id ?? "unknown"}: ${field} must provide non-empty ID and EN values.`);
       }
     }
 
-    for (const field of ["title", "description", "category", "interfaceLanguage", "cta"]) {
-      if (!item[field] || typeof item[field].id !== "string" || !item[field].id.trim()
-        || typeof item[field].en !== "string" || !item[field].en.trim()) {
-        errors.push(`${item.id ?? "unknown"}: ${field} must provide non-empty ID and EN values.`);
+    if (!item.href || typeof item.href !== "object") {
+      errors.push(`${item.id ?? "unknown"}: href must provide an explicit route for every language.`);
+    } else {
+      for (const language of languages) {
+        const route = item.href[language];
+        if (!isSafeLocalRoute(route)) {
+          errors.push(`${item.id ?? "unknown"}: href.${language} must be a safe local route ending with a slash.`);
+          continue;
+        }
+
+        if (routesByLanguage[language].has(route)) {
+          errors.push(`Duplicate ${language.toUpperCase()} playground route: ${route}`);
+        } else {
+          routesByLanguage[language].add(route);
+        }
+
+        if (!routeExists(route)) {
+          errors.push(`${item.id}: no Astro route file found for ${language.toUpperCase()} route ${route}.`);
+        }
       }
     }
 
@@ -70,9 +99,34 @@ test("playground catalog has unique entries, valid routes and bilingual metadata
     errors.push("Indonesian and English playground directory titles must be distinct for localized page metadata.");
   }
 
+  const genericSkipLabels = [...siteConfigSource.matchAll(/^\s*playgroundSkipLink:\s*"([^"]+)"/gm)]
+    .map((match) => match[1]);
+  if (genericSkipLabels.length !== 2 || genericSkipLabels.some((label) => !label.trim())) {
+    errors.push("A non-empty generic playground skip-link label is required for ID and EN.");
+  }
+
   for (const route of ["src/pages/playgrounds/index.astro", "src/pages/en/playgrounds/index.astro"]) {
     if (!existsSync(path.join(root, route))) errors.push(`Localized directory route missing: ${route}`);
   }
 
   assert.deepEqual(errors, [], errors.join("\n"));
+});
+
+test("directory renders catalog metadata and localized paths without Python-specific branches", () => {
+  const directorySource = readFileSync(
+    path.join(root, "src/components/playgrounds/PlaygroundsDirectory.astro"),
+    "utf8",
+  );
+
+  assert.match(directorySource, /playground\.interfaceLanguage\[language\]/);
+  assert.match(directorySource, /href=\{playground\.href\[language\]\}/);
+  assert.doesNotMatch(directorySource, /playground\.id\s*===\s*["']python["']/);
+  assert.doesNotMatch(directorySource, /`\/en\$\{playground\.href\}`/);
+});
+
+test("shared playground layout uses global translation instead of Python adapter strings", () => {
+  const layoutSource = readFileSync(path.join(root, "src/layouts/PlaygroundLayout.astro"), "utf8");
+
+  assert.match(layoutSource, /siteTranslation\[language\]\.playgroundSkipLink/);
+  assert.doesNotMatch(layoutSource, /pythonPlayground/);
 });

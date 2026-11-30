@@ -8,6 +8,12 @@ import {
   createProjectArchive,
   readProjectArchive,
 } from "./python-playground-archive.mjs";
+import {
+  createPythonCodeMirrorEditorAdapter,
+} from "./playground/adapters/python/codemirror-editor-adapter.mjs";
+import {
+  createSkulptPythonRuntimeAdapter,
+} from "./playground/adapters/python/skulpt-python-runtime-adapter.mjs";
 
 document.addEventListener("DOMContentLoaded", () => {
   const vfs = Object.create(null);
@@ -224,7 +230,12 @@ document.addEventListener("DOMContentLoaded", () => {
     return;
   }
 
-  if (!window.Sk || typeof window.Sk.configure !== "function") {
+  if (
+    !window.Sk ||
+    typeof window.Sk.configure !== "function" ||
+    typeof window.Sk.importMainWithBody !== "function" ||
+    typeof window.Sk.misceval?.asyncToPromise !== "function"
+  ) {
     runBtn.disabled = true;
     runText.textContent = translate("runtimeLoadFailureButton", {}, "PYTHON FAILED TO LOAD");
     outputTerminal.textContent =
@@ -232,20 +243,13 @@ document.addEventListener("DOMContentLoaded", () => {
     return;
   }
 
-  const editor = window.CodeMirror.fromTextArea(
-    document.getElementById("code-editor"),
-    {
-      mode: "python",
-      theme: "dracula",
-      lineNumbers: true,
-      indentUnit: 4,
-      matchBrackets: true,
-      lineWrapping: true,
-      fixedGutter: false,
-    },
-  );
-  editor.setSize("100%", "100%");
-  editor.setValue(vfs[activeTab]);
+  const editor = createPythonCodeMirrorEditorAdapter({
+    CodeMirror: window.CodeMirror,
+  }).mount({
+    textarea: document.getElementById("code-editor"),
+    initialValue: vfs[activeTab],
+    onChange: scheduleAutosave,
+  });
 
   let autosaveTimer = null;
   let autosaveDirty = false;
@@ -277,7 +281,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 500);
   }
 
-  editor.on("change", scheduleAutosave);
   window.addEventListener("pagehide", flushAutosave);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") flushAutosave();
@@ -1104,16 +1107,6 @@ document.addEventListener("DOMContentLoaded", () => {
     outputLimitShown = false;
   }
 
-  function skulptRead(path) {
-    const builtinFiles = window.Sk.builtinFiles?.files;
-    if (!builtinFiles || builtinFiles[path] === undefined) {
-      const filename = path.replace(/^\.\//, "");
-      if (Object.hasOwn(vfs, filename)) return vfs[filename];
-      throw new Error(translate("fileNotFoundError", { filename }, "File not found: '{filename}'"));
-    }
-    return builtinFiles[path];
-  }
-
   function skulptInput(promptText) {
     return new Promise((resolve) => {
       printToTerminal(promptText);
@@ -1145,6 +1138,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  const pythonRuntime = createSkulptPythonRuntimeAdapter({
+    Skulpt: window.Sk,
+    getFiles: () => vfs,
+    requestInput: skulptInput,
+    translate,
+    executionLimitMs: MAX_EXECUTION_MS,
+    yieldIntervalMs: YIELD_INTERVAL_MS,
+  });
+
   runBtn.addEventListener("click", async () => {
     if (isMobileFileExplorer()) showMobileWorkspaceView("terminal");
     vfs[activeTab] = editor.getValue();
@@ -1155,33 +1157,19 @@ document.addEventListener("DOMContentLoaded", () => {
     runText.textContent = translate("runningButton", {}, "RUNNING");
     resetTerminal();
 
-    window.Sk.configure({
-      output: printToTerminal,
-      read: skulptRead,
-      inputfun: skulptInput,
-      inputfunTakesPrompt: true,
-      execLimit: MAX_EXECUTION_MS,
-      yieldLimit: YIELD_INTERVAL_MS,
-    });
-
     try {
-      await window.Sk.misceval.asyncToPromise(() =>
-        window.Sk.importMainWithBody("<stdin>", false, vfs["main.py"], true),
-      );
-    } catch (error) {
-      const rawError = error?.toString?.() ?? translate("unknownError", {}, "Unknown error");
-      const isTimeLimitError =
-        error?.tp$name === "TimeLimitError" ||
-        /TimeLimitError|Program exceeded run time limit/i.test(rawError);
-      const errorMessage = isTimeLimitError
-        ? `\n${translate("programStoppedMessage", { seconds: MAX_EXECUTION_MS / 1000 }, "[PROGRAM STOPPED] The {seconds}-second execution limit was reached.")}\n${rawError}\n`
-        : `\n${translate("errorPrefix", {}, "[ERROR]")}: ${rawError}\n`;
-
-      if (outputLimitShown) {
-        appendTerminalText(errorMessage);
-        terminalContainer.scrollTop = terminalContainer.scrollHeight;
-      } else {
-        printToTerminal(errorMessage);
+      const result = await pythonRuntime.execute({
+        source: vfs["main.py"],
+        output: printToTerminal,
+      });
+      if (result.status === "error") {
+        const errorMessage = result.message;
+        if (outputLimitShown) {
+          appendTerminalText(errorMessage);
+          terminalContainer.scrollTop = terminalContainer.scrollHeight;
+        } else {
+          printToTerminal(errorMessage);
+        }
       }
     } finally {
       runBtn.disabled = false;

@@ -65,11 +65,11 @@ const t = siteTranslation[language];
               ))}
             </ul>
             <p class="mb-5 font-mono text-xs text-copy-muted">
-              {playground.id === "python" ? t.pythonPlayground.directoryInterfaceLabel : playground.interfaceLanguage[language]}
+              {playground.interfaceLanguage[language]}
             </p>
 
             <a
-              href={language === "en" ? `/en${playground.href}` : playground.href}
+              href={playground.href[language]}
               data-astro-prefetch="hover"
               class="ui-button ui-button--primary"
             >

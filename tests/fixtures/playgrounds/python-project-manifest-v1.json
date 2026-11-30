@@ -1,0 +1,21 @@
+{
+  "format": "jurnal-it-python-playground",
+  "version": 1,
+  "exportedAt": "2026-11-30T00:00:00.000Z",
+  "mainFile": "main.py",
+  "activeFile": "helper.py",
+  "files": [
+    {
+      "name": "helper.py",
+      "path": "files/helper.py",
+      "size": 40,
+      "crc32": "b04b563f"
+    },
+    {
+      "name": "main.py",
+      "path": "files/main.py",
+      "size": 44,
+      "crc32": "4feb17b2"
+    }
+  ]
+}

@@ -1,31 +1,13 @@
-export const PYTHON_PLAYGROUND_STORAGE_KEY =
-  "jurnal-it:python-playground:workspace:v1";
+import {
+  PYTHON_PLAYGROUND_STORAGE_KEY,
+  decodePythonWorkspace,
+  encodePythonWorkspace,
+} from "./playground/adapters/python/python-workspace-codec.mjs";
 
-const WORKSPACE_VERSION = 1;
-const PYTHON_FILENAME_PATTERN = /^[a-z0-9_]+\.py$/;
+export { PYTHON_PLAYGROUND_STORAGE_KEY };
 
 function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
-function isValidWorkspace(value) {
-  if (!isRecord(value) || value.version !== WORKSPACE_VERSION) return false;
-  if (!isRecord(value.files) || typeof value.activeFile !== "string") {
-    return false;
-  }
-  if (typeof value.savedAt !== "string" || Number.isNaN(Date.parse(value.savedAt))) {
-    return false;
-  }
-
-  const entries = Object.entries(value.files);
-  if (!entries.some(([filename]) => filename === "main.py")) return false;
-  if (!entries.every(([filename, contents]) =>
-    PYTHON_FILENAME_PATTERN.test(filename) && typeof contents === "string"
-  )) {
-    return false;
-  }
-
-  return Object.hasOwn(value.files, value.activeFile);
 }
 
 /**
@@ -49,33 +31,29 @@ export function readSavedWorkspace(
 
   if (serialized === null) return { status: "empty" };
 
-  let workspace;
-  try {
-    workspace = JSON.parse(serialized);
-  } catch {
-    return { status: "invalid" };
-  }
+  const decoded = decodePythonWorkspace(serialized);
+  if (decoded.status !== "restored") return { status: "invalid" };
 
-  if (!isValidWorkspace(workspace)) return { status: "invalid" };
-
-  // Copy into a null-prototype object so filenames cannot affect object prototypes.
   const files = Object.create(null);
-  for (const [filename, contents] of Object.entries(workspace.files)) {
+  for (const [filename, contents] of Object.entries(decoded.workspace.files)) {
     files[filename] = contents;
   }
 
   return {
     status: "restored",
     workspace: {
-      version: WORKSPACE_VERSION,
-      savedAt: workspace.savedAt,
-      activeFile: workspace.activeFile,
+      version: decoded.legacyVersion,
+      savedAt: decoded.savedAt,
+      activeFile: decoded.workspace.activeFile,
       files,
     },
   };
 }
 
-/** Save source files and the active filename. Terminal output is intentionally excluded. */
+/**
+ * Save Python source files using the unchanged localStorage v1 format.
+ * Existing malformed or unknown-version data is never silently overwritten.
+ */
 export function writeSavedWorkspace(
   storage,
   files,
@@ -85,32 +63,51 @@ export function writeSavedWorkspace(
     now = new Date(),
   } = {},
 ) {
-  if (!storage || typeof storage.setItem !== "function") {
+  if (
+    !storage ||
+    typeof storage.getItem !== "function" ||
+    typeof storage.setItem !== "function"
+  ) {
     return { status: "unavailable" };
   }
 
-  const savedAt = now instanceof Date ? now.toISOString() : String(now);
-  const safeFiles = Object.create(null);
-
-  if (!isRecord(files)) return { status: "invalid" };
-  for (const [filename, contents] of Object.entries(files)) {
-    safeFiles[filename] = contents;
+  let existing;
+  try {
+    existing = storage.getItem(key);
+  } catch {
+    return { status: "unavailable" };
   }
 
-  const workspace = {
-    version: WORKSPACE_VERSION,
-    savedAt,
-    activeFile,
-    files: safeFiles,
-  };
+  if (existing !== null) {
+    const current = decodePythonWorkspace(existing);
+    if (current.status !== "restored") {
+      return { status: "invalid" };
+    }
+  }
 
-  if (!isValidWorkspace(workspace)) return { status: "invalid" };
+  if (!isRecord(files)) return { status: "invalid" };
+
+  const savedAt = now instanceof Date ? now.toISOString() : String(now);
+  let serialized;
+  try {
+    serialized = encodePythonWorkspace(
+      {
+        schemaVersion: 1,
+        playgroundId: "python",
+        files,
+        activeFile,
+        updatedAt: savedAt,
+      },
+      { now: savedAt },
+    );
+  } catch {
+    return { status: "invalid" };
+  }
 
   try {
-    storage.setItem(key, JSON.stringify(workspace));
+    storage.setItem(key, serialized);
     return { status: "saved", savedAt };
   } catch {
-    // localStorage writes are atomic: a quota failure leaves the previous save intact.
     return { status: "failed" };
   }
 }

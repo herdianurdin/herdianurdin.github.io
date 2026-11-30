@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "savedAt": "2026-11-30T00:00:00.000Z",
+  "activeFile": "helper.py",
+  "files": {
+    "main.py": "from helper import greeting\nprint(greeting)\n",
+    "helper.py": "greeting = 'Halo dari proyek lama 🚀'\n"
+  }
+}
