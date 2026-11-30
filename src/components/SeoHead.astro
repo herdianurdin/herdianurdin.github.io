@@ -2,7 +2,10 @@
 import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import defaultOgImage from "../assets/images/og-default.webp";
-import { siteConfig, siteTranslation } from "../config/site";
+import { siteConfig } from "../config/site";
+import { siteTranslation } from "../i18n";
+import { adsenseConfig } from "../config/integrations/adsense";
+import { localeSettings } from "../i18n/locales";
 
 export interface Props {
   title: string;
@@ -51,7 +54,8 @@ const socialImageUrl = typeof imageSource === "string"
       Astro.site,
     );
 const ogSiteName = t.siteTitle;
-const ogLocale = language === "id" ? "id_ID" : "en_US";
+const locale = localeSettings[language];
+const ogLocale = locale.openGraphLocale;
 
 // Prevent content strings from prematurely closing an embedded JSON-LD script.
 function serializeJsonLd(value: unknown): string {
@@ -94,11 +98,11 @@ if (isArticle) {
   hasAlternate = true;
 }
 
-const alternateLang = language === "id" ? "en" : "id";
+const alternateLang = locale.alternateLocale;
 const alternateURL = hasAlternate
   ? new URL(alternatePath, Astro.site)
   : null;
-const alternateLocale = language === "id" ? "en_US" : "id_ID";
+const alternateLocale = localeSettings[alternateLang].openGraphLocale;
 
 const xDefaultURL = language === "id" && hasAlternate && alternateURL
   ? alternateURL
@@ -180,7 +184,7 @@ const breadcrumbSchema = isArticle
   : null;
 
 const isLegalPage = /^\/(en\/)?(privacy-policy|disclaimer|terms-of-service|about|editorial-policy)$/.test(currentPath);
-const shouldShowAds = siteConfig.googleAdsenseId && !isLegalPage;
+const shouldShowAds = adsenseConfig.enabled && Boolean(adsenseConfig.publisherId) && !isLegalPage;
 ---
 
 <meta charset="utf-8" />
@@ -244,14 +248,14 @@ const shouldShowAds = siteConfig.googleAdsenseId && !isLegalPage;
 
 {shouldShowAds && (
   <>
-    <meta name="google-adsense-account" content={siteConfig.googleAdsenseId} />
-    <script is:inline define:vars={{ adId: siteConfig.googleAdsenseId }}>
+    <meta name="google-adsense-account" content={adsenseConfig.publisherId} />
+    <script is:inline define:vars={{ adId: adsenseConfig.publisherId, scriptUrl: adsenseConfig.scriptUrl, loadDelayMs: adsenseConfig.loadDelayMs }}>
       let adsLoaded = false;
       const loadAdsense = () => {
         if (adsLoaded) return;
         adsLoaded = true;
         const script = document.createElement("script");
-        script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adId}`;
+        script.src = `${scriptUrl}?client=${adId}`;
         script.async = true;
         script.crossOrigin = "anonymous";
         document.head.appendChild(script);
@@ -259,7 +263,7 @@ const shouldShowAds = siteConfig.googleAdsenseId && !isLegalPage;
       window.addEventListener("scroll", loadAdsense, { once: true, passive: true });
       window.addEventListener("mousemove", loadAdsense, { once: true, passive: true });
       window.addEventListener("touchstart", loadAdsense, { once: true, passive: true });
-      setTimeout(loadAdsense, 5000);
+      setTimeout(loadAdsense, loadDelayMs);
     </script>
   </>
 )}

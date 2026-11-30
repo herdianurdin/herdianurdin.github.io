@@ -1,12 +1,12 @@
 ---
-import { siteTranslation } from "../../config/site";
+import { messages } from "../../i18n";
 
 export interface Props {
   id?: string;
   language?: "id" | "en";
 }
 const { id = "output-terminal", language = "id" } = Astro.props;
-const t = siteTranslation[language].pythonPlayground;
+const t = messages[language].features.pythonPlayground;
 ---
 
 <div

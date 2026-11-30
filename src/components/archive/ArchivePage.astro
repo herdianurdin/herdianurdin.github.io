@@ -5,7 +5,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import ArticleCard from "../ui/ArticleCard.astro";
 import PaginationNav from "../ui/PaginationNav.astro";
 import ArchiveSearch from "./ArchiveSearch.astro";
-import { siteTranslation } from "../../config/site";
+import { messages } from "../../i18n";
 
 type ArchiveCollectionPage =
   | Page<CollectionEntry<"id">>
@@ -17,7 +17,7 @@ export interface Props {
 }
 
 const { page, language } = Astro.props;
-const t = siteTranslation[language];
+const t = messages[language].archive;
 ---
 
 <BaseLayout

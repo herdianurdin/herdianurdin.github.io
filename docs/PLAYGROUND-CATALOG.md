@@ -75,8 +75,8 @@ Direktori menggunakan `playground.href[language]` secara langsung. Dengan demiki
 
 Ada dua cakupan terjemahan yang berbeda:
 
-1. `siteTranslation[language]` menyimpan teks situs dan teks umum yang dibutuhkan lintas Playground, termasuk judul/deskripsi direktori dan `playgroundSkipLink` untuk shell halaman Playground.
-2. `siteTranslation[language].pythonPlayground` menyimpan teks yang hanya dibutuhkan adapter Python, seperti label editor Python, file `.py`, Skulpt, terminal Python, dan panduan Python.
+1. `messages[language].playgrounds` menyimpan teks direktori dan shell Playground yang bersifat global, termasuk judul/deskripsi direktori dan `playgroundSkipLink`.
+2. `messages[language].features.pythonPlayground` menyimpan teks yang hanya dibutuhkan adapter Python, seperti label editor Python, file `.py`, Skulpt, terminal Python, dan panduan Python.
 
 `PlaygroundLayout.astro` tidak boleh membaca namespace Python. Sebaliknya, komponen yang memang khusus Python tetap boleh membaca `pythonPlayground`; jangan memindahkan istilah runtime atau pesan Python ke kamus global hanya demi menyamakan struktur.
 

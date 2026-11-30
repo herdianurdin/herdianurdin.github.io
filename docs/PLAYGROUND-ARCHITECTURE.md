@@ -67,7 +67,7 @@ Audit dilakukan terhadap branch `main` pada commit yang tercantum di metadata do
 | `python-playground-storage.mjs` | Hanya menerima `.py` dan mewajibkan `main.py` | Pertahankan sebagai codec/adapter legacy Python; core memakai workspace generik |
 | `python-playground-archive.mjs` | Manifest, nama file, dan reserved names khusus Python | Tetap dimiliki adapter Python sampai ada kebutuhan serializer lain |
 | `PlaygroundWorkspace.astro` | Explorer, editor, dan terminal diwajibkan satu layout | Shell/layout menjadi komposisi slot/panel opsional |
-| `PlaygroundLayout.astro` | Sebelumnya mengambil `siteTranslation[language].pythonPlayground` hanya untuk skip link | Menggunakan `siteTranslation[language].playgroundSkipLink` yang bersifat global |
+| `PlaygroundLayout.astro` | Sebelumnya mengambil `siteTranslation[language].pythonPlayground` hanya untuk skip link | Menggunakan `messages[language].playgrounds.playgroundSkipLink` yang bersifat global |
 | Komponen Playground | Komponen adapter Python membaca namespace Python; layout shared sebelumnya ikut membacanya | Layout shared memakai teks global; komponen khusus Python tetap memakai namespace adapter |
 | `playgrounds.mjs` + direktori | Route katalog sebelumnya hanya menyimpan path ID dan direktori membentuk route EN dengan prefix serta kondisi khusus ID `python` | Katalog menyimpan metadata bilingual dan route ID/EN eksplisit; direktori tidak memiliki cabang berdasarkan ID tool |
 | `Toolbar.astro` | Tidak ditemukan referensi pemakaian pada source tree yang diaudit | Verifikasi ulang sebelum dihapus; bukan bagian dari ekstraksi core |
@@ -559,7 +559,7 @@ Aturan:
 Cakupan terjemahan yang sudah diterapkan dibagi menjadi:
 
 1. **Teks situs/global:** navigasi dan metadata direktori, termasuk `playgroundSkipLink` yang dipakai `PlaygroundLayout.astro`.
-2. **Adapter UI:** starter code, panduan Python, runtime error Python, input prompt Python, dan istilah spesifik adapter lainnya. Saat ini string khusus Python tetap berada di `siteTranslation[language].pythonPlayground`.
+2. **Adapter UI:** starter code, panduan Python, runtime error Python, input prompt Python, dan istilah spesifik adapter lainnya. String khusus Python kini berada di `messages[language].features.pythonPlayground`.
 
 `PlaygroundLayout.astro` dan komponen direktori tidak membaca namespace `pythonPlayground`. Komponen yang memang khusus Python tetap boleh menggunakannya; jangan memindahkan istilah runtime Python ke teks global. Kontrak field dan route katalog dijelaskan di `PLAYGROUND-CATALOG.md`.
 

@@ -150,7 +150,7 @@ Layout khusus Python Playground dengan viewport `h-dvh`, skip link menuju headin
 
 ### ArticleCard dan ArchivePage
 
-`ArticleCard` digunakan di homepage dan arsip. `ArchivePage` mengelola presentasi halaman arsip dengan pagination berbahasa sesuai collection. Jumlah artikel per halaman berasal dari `siteConfig.maxPosts` (saat ini 4).
+`ArticleCard` digunakan di homepage dan arsip. `ArchivePage` mengelola presentasi halaman arsip dengan pagination berbahasa sesuai collection. Jumlah artikel per halaman berasal dari `contentConfig.postsPerPage` di `src/config/content.ts` (saat ini 4).
 
 ## 9. SEO, RSS, dan sitemap
 

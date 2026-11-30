@@ -1,24 +1,18 @@
 ---
-import { siteConfig, siteTranslation } from "../../config/site";
+import { messages } from "../../i18n";
+import { giscusConfig } from "../../config/integrations/giscus";
 
 export interface Props {
   language: "id" | "en";
 }
 
 const { language } = Astro.props;
-const t = siteTranslation[language];
-const { repo, repoId, category, categoryId } = siteConfig.giscus;
-const giscusLang = language === "id" ? "id" : "en";
-
-const buttonText = language === "id"
-  ? "💬 Tampilkan Komentar (GitHub)"
-  : "💬 Load Comments (GitHub)";
-const loadingText = language === "id"
-  ? "Memuat komentar..."
-  : "Loading comments...";
-const retryText = language === "id"
-  ? "Gagal memuat komentar. Coba lagi."
-  : "Failed to load comments. Try again.";
+const t = messages[language].comments;
+const { repo, repoId, category, categoryId, scriptUrl, locales } = giscusConfig;
+const giscusLang = locales[language];
+const buttonText = t.commentLoadButton;
+const loadingText = t.commentLoading;
+const retryText = t.commentLoadRetry;
 ---
 
 <section
@@ -47,7 +41,7 @@ const retryText = language === "id"
 
 <script
   is:inline
-  define:vars={{ giscusLang, repo, repoId, category, categoryId, loadingText, retryText }}
+  define:vars={{ giscusLang, repo, repoId, category, categoryId, loadingText, retryText, scriptUrl }}
 >
   document.addEventListener("DOMContentLoaded", () => {
     const btn = document.getElementById("load-giscus-btn");
@@ -68,7 +62,7 @@ const retryText = language === "id"
       btn.textContent = loadingText;
 
       const script = document.createElement("script");
-      script.src = "https://giscus.app/client.js";
+      script.src = scriptUrl;
       script.setAttribute("data-repo", repo);
       script.setAttribute("data-repo-id", repoId);
       script.setAttribute("data-category", category);

@@ -3,14 +3,14 @@ import CodeEditor from "./CodeEditor.astro";
 import Terminal from "./Terminal.astro";
 import PlaygroundShell from "./PlaygroundShell.astro";
 import WorkspaceResizer from "./WorkspaceResizer.astro";
-import { siteTranslation } from "../../config/site";
+import { messages } from "../../i18n";
 
 export interface Props {
   language?: "id" | "en";
 }
 
 const { language = "id" } = Astro.props;
-const t = siteTranslation[language].pythonPlayground;
+const t = messages[language].features.pythonPlayground;
 ---
 
 <PlaygroundShell

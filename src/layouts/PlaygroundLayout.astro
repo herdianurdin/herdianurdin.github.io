@@ -7,7 +7,7 @@ import "@fontsource/fira-code/700.css";
 import "../styles/global.css";
 
 import SeoHead from "../components/SeoHead.astro";
-import { siteTranslation } from "../config/site";
+import { messages } from "../i18n";
 
 export interface Props {
   title: string;
@@ -16,7 +16,7 @@ export interface Props {
 }
 
 const { title, description, language = "id" } = Astro.props;
-const skipLinkLabel = siteTranslation[language].playgroundSkipLink;
+const skipLinkLabel = messages[language].playgrounds.playgroundSkipLink;
 ---
 
 <html lang={language}>

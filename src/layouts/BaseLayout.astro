@@ -10,7 +10,7 @@ import "../styles/global.css";
 import SeoHead from "../components/SeoHead.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import { siteTranslation } from "../config/site";
+import { messages } from "../i18n";
 
 export interface Props {
   title: string;
@@ -27,7 +27,7 @@ const {
   headerVariant = "page",
   noindex = false,
 } = Astro.props;
-const t = siteTranslation[language];
+const t = messages[language].navigation;
 ---
 
 <html lang={language}>

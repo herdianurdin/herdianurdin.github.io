@@ -1,12 +1,14 @@
 ---
-import { siteTranslation } from "../../config/site";
+import { messages } from "../../i18n";
+import { localeSettings } from "../../i18n/locales";
+import { searchConfig } from "../../config/integrations/search";
 
 export interface Props {
   language: "id" | "en";
 }
 
 const { language } = Astro.props;
-const t = siteTranslation[language];
+const t = messages[language].search;
 ---
 
 <section
@@ -14,10 +16,16 @@ const t = siteTranslation[language];
   data-archive-search
   role="search"
   data-language={language}
+  data-date-time-locale={localeSettings[language].dateTimeLocale}
   data-searching={t.searchLoading}
   data-too-short={t.searchTooShort}
   data-no-results={t.searchNoResults}
   data-search-error={t.searchError}
+  data-search-index-url={searchConfig.indexEndpoint}
+  data-minimum-query-length={searchConfig.minimumQueryLength}
+  data-maximum-visible-results={searchConfig.maximumVisibleResults}
+  data-search-result-count={t.searchResultCount}
+  data-search-result-limit={t.searchResultLimit}
   aria-labelledby="archive-search-label"
 >
   <label
@@ -81,7 +89,15 @@ const t = siteTranslation[language];
 
     if (!input || !status || !resultList) return;
 
-    const language = root.dataset.language;
+    const language = root.dataset.language === "en" ? "en" : "id";
+    const dateTimeLocale = root.dataset.dateTimeLocale ?? "en-US";
+    const searchIndexUrl = root.dataset.searchIndexUrl ?? "/search-index.json";
+    const minimumQueryLength = Number(root.dataset.minimumQueryLength) || 2;
+    const maximumVisibleResults = Number(root.dataset.maximumVisibleResults) || 12;
+    const searchResultCount = root.dataset.searchResultCount ?? "{count} results found";
+    const searchResultLimit = root.dataset.searchResultLimit ?? "showing top {count}";
+    const formatMessage = (template: string, values: Record<string, string | number>) =>
+      template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
     const messages = {
       searching: root.dataset.searching ?? "Searching...",
       tooShort: root.dataset.tooShort ?? "Enter at least 2 characters.",
@@ -94,7 +110,7 @@ const t = siteTranslation[language];
 
     const loadIndex = () => {
       if (!indexPromise) {
-        indexPromise = fetch("/search-index.json", { headers: { Accept: "application/json" } })
+        indexPromise = fetch(searchIndexUrl, { headers: { Accept: "application/json" } })
           .then((response) => {
             if (!response.ok) throw new Error(`Search index request failed: ${response.status}`);
             return response.json() as Promise<SearchEntry[]>;
@@ -128,7 +144,7 @@ const t = siteTranslation[language];
 
       resultList.replaceChildren();
 
-      if (query.length < 2) {
+      if (query.length < minimumQueryLength) {
         resultList.hidden = true;
         resultList.removeAttribute("aria-busy");
         if (archiveResults) archiveResults.hidden = false;
@@ -165,7 +181,7 @@ const t = siteTranslation[language];
         }
 
         const fragment = document.createDocumentFragment();
-        for (const entry of matches.slice(0, 12)) {
+        for (const entry of matches.slice(0, maximumVisibleResults)) {
           const item = document.createElement("li");
           item.className = "border-2 border-white bg-surface-page p-4";
 
@@ -180,7 +196,7 @@ const t = siteTranslation[language];
 
           const meta = document.createElement("p");
           const formattedDate = new Date(entry.pubDate).toLocaleDateString(
-            language === "id" ? "id-ID" : "en-US",
+            dateTimeLocale,
             { year: "numeric", month: "short", day: "numeric" },
           );
           const tagLabel = (entry.tags ?? []).join(" · ");
@@ -193,7 +209,7 @@ const t = siteTranslation[language];
 
         resultList.replaceChildren(fragment);
         resultList.removeAttribute("aria-busy");
-        status.textContent = `${matches.length} ${language === "id" ? "artikel ditemukan" : "articles found"}${matches.length > 12 ? ` · ${language === "id" ? "menampilkan 12 teratas" : "showing top 12"}` : ""}.`;
+        status.textContent = `${formatMessage(searchResultCount, { count: matches.length })}${matches.length > maximumVisibleResults ? ` · ${formatMessage(searchResultLimit, { count: maximumVisibleResults })}` : ""}.`;
       } catch {
         if (sequence !== requestSequence) return;
         resultList.hidden = true;

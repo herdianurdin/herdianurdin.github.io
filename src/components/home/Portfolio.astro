@@ -1,6 +1,7 @@
 ---
 // src/components/home/Portfolio.astro
-import { siteConfig, siteTranslation } from "../../config/site";
+import { siteConfig } from "../../config/site";
+import { siteTranslation } from "../../i18n";
 
 export interface Props {
   language: "id" | "en";
@@ -9,6 +10,13 @@ const { language } = Astro.props;
 
 // Ekstrak data berdasarkan properti bahasa
 const t = siteTranslation[language as keyof typeof siteTranslation];
+
+type PortfolioApp = {
+  title: string;
+  tags: [string, string];
+  desc: string;
+  link: string;
+};
 ---
 
 <section class="mb-20" aria-labelledby="portfolio-heading">
@@ -39,7 +47,7 @@ const t = siteTranslation[language as keyof typeof siteTranslation];
   {/* Grid 3 Kolom untuk Aplikasi dengan Array Map Dinamis */}
   <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
     {
-      t.portfolioApps.map((app) => (
+      t.portfolioApps.map((app: PortfolioApp) => (
         <div class="ui-card ui-card--stack ui-card--interactive ui-card--cyan ui-card--cyan-hover p-6 group">
           {/* Tag Kategori */}
           <div class="flex gap-2 mb-3 font-mono text-xs font-bold uppercase">

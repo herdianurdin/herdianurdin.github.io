@@ -92,16 +92,22 @@ test("playground catalog has unique entries, localized routes, and bilingual met
     }
   }
 
-  const siteConfigSource = readFileSync(path.join(root, "src/config/site.ts"), "utf8");
-  const localizedDirectoryTitles = [...siteConfigSource.matchAll(/playgroundsTitle:\s*"([^"]+)"/g)]
-    .map((match) => match[1]);
-  if (localizedDirectoryTitles.length !== 2 || localizedDirectoryTitles[0] === localizedDirectoryTitles[1]) {
+  const localizedPlaygroundDictionaries = ["id", "en"].map((language) => readFileSync(
+    path.join(root, `src/i18n/dictionaries/${language}/playgrounds.mjs`),
+    "utf8",
+  ));
+  const localizedDirectoryTitles = localizedPlaygroundDictionaries.map((source) => (
+    source.match(/playgroundsTitle:\s*"([^"]+)"/)?.[1]
+  ));
+  if (localizedDirectoryTitles.some((title) => !title)
+    || localizedDirectoryTitles[0] === localizedDirectoryTitles[1]) {
     errors.push("Indonesian and English playground directory titles must be distinct for localized page metadata.");
   }
 
-  const genericSkipLabels = [...siteConfigSource.matchAll(/^\s*playgroundSkipLink:\s*"([^"]+)"/gm)]
-    .map((match) => match[1]);
-  if (genericSkipLabels.length !== 2 || genericSkipLabels.some((label) => !label.trim())) {
+  const genericSkipLabels = localizedPlaygroundDictionaries.map((source) => (
+    source.match(/playgroundSkipLink:\s*"([^"]+)"/)?.[1]
+  ));
+  if (genericSkipLabels.some((label) => !label?.trim())) {
     errors.push("A non-empty generic playground skip-link label is required for ID and EN.");
   }
 
@@ -127,6 +133,6 @@ test("directory renders catalog metadata and localized paths without Python-spec
 test("shared playground layout uses global translation instead of Python adapter strings", () => {
   const layoutSource = readFileSync(path.join(root, "src/layouts/PlaygroundLayout.astro"), "utf8");
 
-  assert.match(layoutSource, /siteTranslation\[language\]\.playgroundSkipLink/);
+  assert.match(layoutSource, /messages\[language\]\.playgrounds\.playgroundSkipLink/);
   assert.doesNotMatch(layoutSource, /pythonPlayground/);
 });

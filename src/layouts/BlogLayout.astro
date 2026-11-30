@@ -7,7 +7,10 @@ import AuthorBox from "../components/article/AuthorBox.astro";
 import Giscus from "../components/article/Giscus.astro";
 import TableOfContents from "../components/article/TableOfContents.astro";
 import RelatedArticles from "../components/article/RelatedArticles.astro";
-import { siteConfig, siteTranslation } from "../config/site";
+import { siteConfig } from "../config/site";
+import { siteTranslation } from "../i18n";
+import { youtubeConfig } from "../config/integrations/youtube";
+import { localeSettings } from "../i18n/locales";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/700.css";
 import "@fontsource/inter/900.css";
@@ -18,11 +21,19 @@ import "../styles/global.css";
 const { frontmatter, headings, relatedPosts = [] } = Astro.props;
 const language = Astro.props.language as keyof typeof siteTranslation;
 const t = siteTranslation[language];
+const dateTimeLocale = localeSettings[language].dateTimeLocale;
 const profileUrl = language === "id" ? "/about/" : "/en/about/";
 const defaultCoverImageAlt = language === "id"
   ? `Sampul artikel: ${frontmatter.title}`
   : `Article cover: ${frontmatter.title}`;
 const journalUrl = language === "id" ? "/blog/" : "/en/blog/";
+const youtubeRuntime = {
+  ...youtubeConfig,
+  youtubePlayAriaLabel: t.youtubePlayAriaLabel,
+  youtubeThumbnailAlt: t.youtubeThumbnailAlt,
+  youtubePlayLabel: t.youtubePlayLabel,
+  youtubePlayerTitle: t.youtubePlayerTitle,
+};
 const translationHref = language === "id"
   ? (frontmatter.enSlug ? `/en/blog/${frontmatter.enSlug}/` : undefined)
   : (frontmatter.idSlug ? `/blog/${frontmatter.idSlug}/` : undefined);
@@ -138,7 +149,7 @@ const translationHref = language === "id"
                   <span>{language === "id" ? "Diterbitkan" : "Published"}:</span>
                   <time datetime={frontmatter.pubDate.toISOString()}>
                     {new Date(frontmatter.pubDate).toLocaleDateString(
-                      language === "id" ? "id-ID" : "en-US",
+                      dateTimeLocale,
                       { year: "numeric", month: "long", day: "numeric" },
                     )}
                   </time>
@@ -148,7 +159,7 @@ const translationHref = language === "id"
                     <span>{language === "id" ? "Diperbarui" : "Updated"}:</span>
                     <time datetime={frontmatter.updatedDate.toISOString()}>
                       {new Date(frontmatter.updatedDate).toLocaleDateString(
-                        language === "id" ? "id-ID" : "en-US",
+                        dateTimeLocale,
                         { year: "numeric", month: "long", day: "numeric" },
                       )}
                     </time>
@@ -191,7 +202,7 @@ const translationHref = language === "id"
     </main>
 
     <Footer language={language} />
-    <script is:inline>
+    <script is:inline define:vars={{ youtubeRuntime }}>
       document.addEventListener("DOMContentLoaded", () => {
         // Load YouTube only after an explicit user action.
         const ytPlaceholders = document.querySelectorAll(".youtube-defer");
@@ -210,14 +221,12 @@ const translationHref = language === "id"
           container.setAttribute("tabindex", "0");
           container.setAttribute(
             "aria-label",
-            document.documentElement.lang === "id" ? "Putar video YouTube" : "Play YouTube video",
+            youtubeRuntime.youtubePlayAriaLabel,
           );
 
           const img = document.createElement("img");
-          img.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
-          img.alt = document.documentElement.lang === "id"
-            ? "Thumbnail video YouTube"
-            : "YouTube video thumbnail";
+          img.src = `${youtubeRuntime.thumbnailBaseUrl}${videoId}/${youtubeRuntime.thumbnailFile}`;
+          img.alt = youtubeRuntime.youtubeThumbnailAlt;
           img.className =
             "w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-300";
 
@@ -228,9 +237,7 @@ const translationHref = language === "id"
           const playLabel = document.createElement("span");
           playLabel.className =
             "bg-brand-lime text-black font-black px-6 py-3 border-4 border-white shadow-neo-paper-4 text-lg md:text-xl transform group-hover:scale-105 transition-transform";
-          playLabel.textContent = document.documentElement.lang === "id"
-            ? "▶ TAMPILKAN VIDEO"
-            : "▶ PLAY VIDEO";
+          playLabel.textContent = youtubeRuntime.youtubePlayLabel;
           playBtnWrapper.appendChild(playLabel);
 
           container.replaceChildren(img, playBtnWrapper);
@@ -242,10 +249,8 @@ const translationHref = language === "id"
             const iframe = document.createElement("iframe");
             iframe.width = "100%";
             iframe.height = "100%";
-            iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`;
-            iframe.title = document.documentElement.lang === "id"
-              ? "Pemutar video YouTube"
-              : "YouTube video player";
+            iframe.src = `${youtubeRuntime.playerBaseUrl}${videoId}${youtubeRuntime.autoplayQuery}`;
+            iframe.title = youtubeRuntime.youtubePlayerTitle;
             iframe.setAttribute(
               "allow",
               "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",

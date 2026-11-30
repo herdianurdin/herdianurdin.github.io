@@ -2,55 +2,56 @@
 import PlaygroundLayout from "../../layouts/PlaygroundLayout.astro";
 import PlaygroundWorkspace from "./PlaygroundWorkspace.astro";
 import PlaygroundModals from "./PlaygroundModals.astro";
-import { siteTranslation } from "../../config/site";
+import { messages } from "../../i18n";
+import { pythonPlaygroundRuntimeAssets } from "../../config/integrations/python-playground";
 
 export interface Props {
   language: "id" | "en";
 }
 
 const { language } = Astro.props;
-const t = siteTranslation[language].pythonPlayground;
+const t = messages[language].features.pythonPlayground;
 ---
 
 <PlaygroundLayout title={t.seoTitle} description={t.seoDescription} language={language}>
   <link
     rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css"
-    integrity="sha384-zaeBlB/vwYsDRSlFajnDd7OydJ0cWk+c2OWybl3eSUf6hW2EbhlCsQPqKr3gkznT"
+    href={pythonPlaygroundRuntimeAssets.codeMirror.stylesheet.url}
+    integrity={pythonPlaygroundRuntimeAssets.codeMirror.stylesheet.integrity}
     crossorigin="anonymous"
   />
   <link
     rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css"
-    integrity="sha384-ccdJwIIg/K0Ab6aXF4MPACh7ckk61tvQFTrfkhXZEALgAETURNZIAuQLcS/aPbrM"
+    href={pythonPlaygroundRuntimeAssets.codeMirror.themeStylesheet.url}
+    integrity={pythonPlaygroundRuntimeAssets.codeMirror.themeStylesheet.integrity}
     crossorigin="anonymous"
   />
   <script
     is:inline
     defer
-    src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"
-    integrity="sha384-ZYmwuq4n2gOcNxMSiJ6jyTj+BbIrilr7p6dlq6q5nmSWKmsH9UU4K1qqjycMkfmR"
+    src={pythonPlaygroundRuntimeAssets.codeMirror.script.url}
+    integrity={pythonPlaygroundRuntimeAssets.codeMirror.script.integrity}
     crossorigin="anonymous"
   ></script>
   <script
     is:inline
     defer
-    src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"
-    integrity="sha384-Xy+2exU6lBoT4OpUOtnQb+cUpn+nlJQEHvRobWVtwz6wIsw4oNoO7xyd/l8rYgMy"
+    src={pythonPlaygroundRuntimeAssets.codeMirror.pythonMode.url}
+    integrity={pythonPlaygroundRuntimeAssets.codeMirror.pythonMode.integrity}
     crossorigin="anonymous"
   ></script>
   <script
     is:inline
     defer
-    src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"
-    integrity="sha384-xKdsXwmsmIOznHB5nMknv/xlle/iCeNcEabalNUx5oSJIBHdxM1Qfnb50Y/w1zRU"
+    src={pythonPlaygroundRuntimeAssets.skulpt.script.url}
+    integrity={pythonPlaygroundRuntimeAssets.skulpt.script.integrity}
     crossorigin="anonymous"
   ></script>
   <script
     is:inline
     defer
-    src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"
-    integrity="sha384-b3ccRbwiT8uaTe6Waa6GHLF96Yp3wDxTEVKf885pMqeZUqj4hG2zY3rwMD7WmX1g"
+    src={pythonPlaygroundRuntimeAssets.skulpt.standardLibrary.url}
+    integrity={pythonPlaygroundRuntimeAssets.skulpt.standardLibrary.integrity}
     crossorigin="anonymous"
   ></script>
 
