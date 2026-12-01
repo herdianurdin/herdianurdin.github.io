@@ -8,7 +8,7 @@ import Giscus from "../components/article/Giscus.astro";
 import TableOfContents from "../components/article/TableOfContents.astro";
 import RelatedArticles from "../components/article/RelatedArticles.astro";
 import { siteConfig } from "../config/site";
-import { siteTranslation } from "../i18n";
+import { messages } from "../i18n";
 import { youtubeConfig } from "../config/integrations/youtube";
 import { localeSettings } from "../i18n/locales";
 import "@fontsource/inter/400.css";
@@ -19,20 +19,18 @@ import "@fontsource/fira-code/700.css";
 import "../styles/global.css";
 
 const { frontmatter, headings, relatedPosts = [] } = Astro.props;
-const language = Astro.props.language as keyof typeof siteTranslation;
-const t = siteTranslation[language];
+const language = Astro.props.language as keyof typeof messages;
+const t = messages[language];
 const dateTimeLocale = localeSettings[language].dateTimeLocale;
 const profileUrl = language === "id" ? "/about/" : "/en/about/";
-const defaultCoverImageAlt = language === "id"
-  ? `Sampul artikel: ${frontmatter.title}`
-  : `Article cover: ${frontmatter.title}`;
+const defaultCoverImageAlt = t.article.defaultCoverImageAlt.replace("{title}", frontmatter.title);
 const journalUrl = language === "id" ? "/blog/" : "/en/blog/";
 const youtubeRuntime = {
   ...youtubeConfig,
-  youtubePlayAriaLabel: t.youtubePlayAriaLabel,
-  youtubeThumbnailAlt: t.youtubeThumbnailAlt,
-  youtubePlayLabel: t.youtubePlayLabel,
-  youtubePlayerTitle: t.youtubePlayerTitle,
+  youtubePlayAriaLabel: t.media.youtubePlayAriaLabel,
+  youtubeThumbnailAlt: t.media.youtubeThumbnailAlt,
+  youtubePlayLabel: t.media.youtubePlayLabel,
+  youtubePlayerTitle: t.media.youtubePlayerTitle,
 };
 const translationHref = language === "id"
   ? (frontmatter.enSlug ? `/en/blog/${frontmatter.enSlug}/` : undefined)
@@ -61,17 +59,17 @@ const translationHref = language === "id"
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:border-4 focus:border-white focus:bg-brand-lime focus:px-4 focus:py-3 focus:font-mono focus:font-black focus:text-black focus:shadow-neo-ink-4"
     >
-      {t.skipToContent}
+      {t.navigation.skipToContent}
     </a>
     <Header currentLang={language} variant="article" translationHref={translationHref} />
 
     <main id="main-content" tabindex="-1" class="site-container page-main page-main--article">
       <nav
-        aria-label={language === "id" ? "Jejak navigasi" : "Breadcrumb"}
+        aria-label={t.article.breadcrumbLabel}
         class="mb-5 font-mono text-xs font-bold uppercase tracking-wide text-copy-muted"
       >
         <ol class="flex flex-wrap items-center gap-2">
-          <li><a href={journalUrl} class="underline decoration-2 underline-offset-4 transition-colors hover:text-brand-lime">{t.journalNav}</a></li>
+          <li><a href={journalUrl} class="underline decoration-2 underline-offset-4 transition-colors hover:text-brand-lime">{t.navigation.journalNav}</a></li>
           <li aria-hidden="true">/</li>
           <li aria-current="page" class="max-w-full text-white">{frontmatter.title}</li>
         </ol>
@@ -115,7 +113,7 @@ const translationHref = language === "id"
           <div class="site-reading">
             <header class="mb-9">
               <p class="mb-4 font-mono text-xs font-black uppercase tracking-widest text-brand-cyan">
-                {language === "id" ? "JURNAL TEKNOLOGI" : "TECHNOLOGY JOURNAL"}
+                {t.article.journalEyebrow}
               </p>
               <div class="mb-6 flex flex-wrap gap-2">
                 {
@@ -137,7 +135,7 @@ const translationHref = language === "id"
 
               <div class="flex flex-col gap-3 border-t-2 border-border-muted pt-4 font-mono text-sm font-bold text-copy-muted sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
                 <span>
-                  {t.writtenBy}
+                  {t.home.writtenBy}
                   <a
                     href={profileUrl}
                     class="ml-1 text-white underline decoration-2 underline-offset-4 transition-colors hover:text-brand-lime"
@@ -146,7 +144,7 @@ const translationHref = language === "id"
                   </a>
                 </span>
                 <span class="flex flex-wrap items-center gap-1">
-                  <span>{language === "id" ? "Diterbitkan" : "Published"}:</span>
+                  <span>{t.article.publishedLabel}:</span>
                   <time datetime={frontmatter.pubDate.toISOString()}>
                     {new Date(frontmatter.pubDate).toLocaleDateString(
                       dateTimeLocale,
@@ -156,7 +154,7 @@ const translationHref = language === "id"
                 </span>
                 {frontmatter.updatedDate && (
                   <span class="flex flex-wrap items-center gap-1">
-                    <span>{language === "id" ? "Diperbarui" : "Updated"}:</span>
+                    <span>{t.article.updatedLabel}:</span>
                     <time datetime={frontmatter.updatedDate.toISOString()}>
                       {new Date(frontmatter.updatedDate).toLocaleDateString(
                         dateTimeLocale,
@@ -175,7 +173,7 @@ const translationHref = language === "id"
               {frontmatter.faq?.length > 0 && (
                 <section class="mt-12" aria-labelledby="article-faq-heading">
                   <h2 id="article-faq-heading">
-                    {language === "id" ? "Pertanyaan yang Sering Diajukan" : "Frequently Asked Questions"}
+                    {t.article.faqHeading}
                   </h2>
                   {frontmatter.faq.map((item: { q: string; a: string }) => (
                     <div class="mb-8">

@@ -12,4 +12,6 @@ export const idArchive = {
   ariaNext: "Ke halaman selanjutnya",
   emptyArchiveTitle: "Arsip Kosong",
   emptyArchiveMessage: "Tidak ada artikel yang ditemukan di halaman ini.",
+  archiveEyebrow: "JELAJAHI SEMUA ARTIKEL",
+  paginationNavigationLabel: "Navigasi halaman",
 };

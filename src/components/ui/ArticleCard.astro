@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
-import { siteTranslation } from "../../i18n";
+import { messages } from "../../i18n";
 
 export interface Props {
   post: CollectionEntry<"id"> | CollectionEntry<"en">;
@@ -10,7 +10,8 @@ export interface Props {
 }
 
 const { post, language, headingLevel = 3 } = Astro.props;
-const siteConfigs = siteTranslation[language];
+const t = messages[language].home;
+const articleT = messages[language].article;
 const postUrl = language === "id"
   ? `/blog/${post.id}/`
   : `/en/blog/${post.id}/`;
@@ -100,10 +101,10 @@ const formattedDate = post.data.pubDate.toLocaleDateString(
     <a
       href={postUrl}
       class="mt-auto inline-flex min-h-11 w-fit items-center border-b-2 border-brand-lime py-1 font-mono text-sm font-black uppercase text-brand-lime transition-colors hover:border-brand-cyan hover:text-brand-cyan focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-brand-lime"
-      aria-label={`${language === "id" ? "Baca artikel lengkap tentang" : "Read full article about"} ${post.data.title}`}
+      aria-label={articleT.readArticleAriaLabel.replace("{title}", post.data.title)}
       data-astro-prefetch="hover"
     >
-      {siteConfigs.readArticle}
+      {t.readArticle}
     </a>
   </div>
 </article>

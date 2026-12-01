@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { messages } from "../../i18n";
+import { messages, playgroundMessages } from "../../i18n";
+import { localizedRoutes } from "../../i18n/routes";
 import { playgroundCatalog } from "../../config/playgrounds.mjs";
 
 export interface Props {
@@ -20,7 +21,7 @@ const t = messages[language].playgrounds;
   <main id="main-content" tabindex="-1" class="site-container page-main page-main--directory">
     <header class="mb-10 border-b-4 border-white pb-8">
       <p class="mb-3 font-mono text-xs font-black uppercase tracking-widest text-brand-cyan">
-        {language === "id" ? "LABORATORIUM INTERAKTIF" : "INTERACTIVE LABS"}
+        {t.directoryEyebrow}
       </p>
       <h1 class="mb-4 text-4xl font-black uppercase tracking-tight text-white md:text-5xl">
         {t.playgroundsTitle}
@@ -39,44 +40,56 @@ const t = messages[language].playgrounds;
       </div>
 
       <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {playgroundCatalog.map((playground) => (
-          <article class="ui-card ui-card--stack ui-card--cyan p-6">
-            <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <span class="border-2 border-black bg-brand-lime px-2 py-1 font-mono text-xs font-black uppercase text-black">
-                {playground.category[language]}
-              </span>
-              <span class="inline-flex min-h-7 items-center border-2 border-brand-lime px-2 py-1 font-mono text-[0.65rem] font-black uppercase text-brand-lime">
-                {t.playgroundAvailable}
-              </span>
-            </div>
+        {playgroundCatalog.map((playground) => {
+          const playgroundKey = playground.id as keyof typeof localizedRoutes.playgrounds;
+          const copy = playgroundMessages[language][playgroundKey];
+          const routes = localizedRoutes.playgrounds[playgroundKey];
 
-            <h3 class="mb-3 text-2xl font-black leading-tight text-white">
-              {playground.title[language]}
-            </h3>
-            <p class="mb-6 flex-grow leading-relaxed text-neutral-300">
-              {playground.description[language]}
-            </p>
+          if (!copy || !routes) {
+            throw new Error(`Missing localized Playground copy or route for "${playground.id}".`);
+          }
 
-            <ul class="mb-5 flex flex-wrap gap-2" aria-label={t.playgroundTechnologies}>
-              {playground.technologies.map((technology) => (
-                <li class="border border-border-muted bg-surface-panel px-2 py-1 font-mono text-[0.7rem] font-bold text-copy-muted">
-                  {technology}
-                </li>
-              ))}
-            </ul>
-            <p class="mb-5 font-mono text-xs text-copy-muted">
-              {playground.interfaceLanguage[language]}
-            </p>
+          const href = routes[language];
 
-            <a
-              href={playground.href[language]}
-              data-astro-prefetch="hover"
-              class="ui-button ui-button--primary"
-            >
-              {playground.cta[language]} <span aria-hidden="true" class="ml-2">→</span>
-            </a>
-          </article>
-        ))}
+          return (
+            <article class="ui-card ui-card--stack ui-card--cyan p-6">
+              <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <span class="border-2 border-black bg-brand-lime px-2 py-1 font-mono text-xs font-black uppercase text-black">
+                  {copy.category}
+                </span>
+                <span class="inline-flex min-h-7 items-center border-2 border-brand-lime px-2 py-1 font-mono text-[0.65rem] font-black uppercase text-brand-lime">
+                  {t.playgroundAvailable}
+                </span>
+              </div>
+
+              <h3 class="mb-3 text-2xl font-black leading-tight text-white">
+                {copy.title}
+              </h3>
+              <p class="mb-6 flex-grow leading-relaxed text-neutral-300">
+                {copy.description}
+              </p>
+
+              <ul class="mb-5 flex flex-wrap gap-2" aria-label={t.playgroundTechnologies}>
+                {playground.technologies.map((technology) => (
+                  <li class="border border-border-muted bg-surface-panel px-2 py-1 font-mono text-[0.7rem] font-bold text-copy-muted">
+                    {technology}
+                  </li>
+                ))}
+              </ul>
+              <p class="mb-5 font-mono text-xs text-copy-muted">
+                {copy.interfaceLanguage}
+              </p>
+
+              <a
+                href={href}
+                data-astro-prefetch="hover"
+                class="ui-button ui-button--primary"
+              >
+                {copy.cta} <span aria-hidden="true" class="ml-2">→</span>
+              </a>
+            </article>
+          );
+        })}
       </div>
     </section>
   </main>

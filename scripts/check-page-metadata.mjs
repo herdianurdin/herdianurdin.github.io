@@ -3,9 +3,10 @@
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
+import { siteUrl as configuredSiteUrl } from "../src/config/site-runtime.mjs";
 
 const distDir = path.resolve(process.env.DIST_DIR ?? "dist");
-const siteUrl = new URL(process.env.SITE_URL ?? "https://herdianurdin.my.id");
+const siteUrl = new URL(configuredSiteUrl);
 const errors = [];
 const seenTitles = new Map();
 const seenDescriptions = new Map();

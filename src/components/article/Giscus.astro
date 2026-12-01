@@ -10,12 +10,13 @@ const { language } = Astro.props;
 const t = messages[language].comments;
 const { repo, repoId, category, categoryId, scriptUrl, locales } = giscusConfig;
 const giscusLang = locales[language];
+const giscusEnabled = giscusConfig.enabled && Boolean(repo && repoId && category && categoryId);
 const buttonText = t.commentLoadButton;
 const loadingText = t.commentLoading;
 const retryText = t.commentLoadRetry;
 ---
 
-<section
+<section hidden={!giscusEnabled}
   class="mt-16 bg-surface-panel border-4 border-white p-6 md:p-8 shadow-neo-cyan-8"
 >
   <h2
@@ -41,9 +42,10 @@ const retryText = t.commentLoadRetry;
 
 <script
   is:inline
-  define:vars={{ giscusLang, repo, repoId, category, categoryId, loadingText, retryText, scriptUrl }}
+  define:vars={{ giscusLang, repo, repoId, category, categoryId, loadingText, retryText, scriptUrl, giscusEnabled }}
 >
   document.addEventListener("DOMContentLoaded", () => {
+    if (!giscusEnabled) return;
     const btn = document.getElementById("load-giscus-btn");
     const container = document.getElementById("giscus-container");
 

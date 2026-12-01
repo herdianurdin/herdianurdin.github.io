@@ -41,4 +41,12 @@ export const idHome = {
   emptyPostTitle: "Papan Tulis Masih Bersih",
   emptyPostMessage:
     "Belum ada jurnal yang diterbitkan saat ini. Saya masih menyeduh kopi dan menyiapkan artikel yang menarik untuk Anda!",
+  authorBoxLabel: "TENTANG PENULIS",
+  authorProfileLabel: "PROFIL PENULIS",
+  profilesAndWorkLabel: "PROFIL & KARYA",
+  socialMediaLabel: "MEDIA SOSIAL",
+  profilePhotoAlt: "Foto profil {author}",
+  professionalProfilesNavLabel: "Profil profesional dan karya penulis",
+  socialLinksNavLabel: "Media sosial penulis",
+  opensInNewTab: "(membuka tab baru)",
 };

@@ -1,9 +1,10 @@
 import profileImage from "../assets/images/profile.webp";
+import { siteUrl } from "./site-runtime.mjs";
 
 // Identity, ownership, profile, and visual brand configuration.
 export const siteConfig = {
   author: "Herdi Herdianurdin",
-  url: "https://herdianurdin.my.id",
+  url: siteUrl,
   github: "https://github.com/herdianurdin",
   linkedin: "https://www.linkedin.com/in/herdianurdin",
   socials: {

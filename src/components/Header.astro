@@ -1,7 +1,8 @@
 ---
 import SiteLogo from './header/SiteLogo.astro';
 import LanguageSwitcher from './header/LanguageSwitcher.astro';
-import { siteTranslation } from '../i18n';
+import { messages } from '../i18n';
+import { localizedRoutes } from '../i18n/routes';
 
 export interface Props {
   currentLang: 'id' | 'en';
@@ -10,16 +11,18 @@ export interface Props {
 }
 
 const { currentLang, variant = 'page', translationHref } = Astro.props;
-const t = siteTranslation[currentLang];
+const t = messages[currentLang];
+const nav = t.navigation;
+const legal = t.legal;
 const currentPath = Astro.url.pathname;
-const journalUrl = currentLang === 'id' ? '/blog/' : '/en/blog/';
-const aboutUrl = currentLang === 'id' ? '/about/' : '/en/about/';
+const journalUrl = localizedRoutes.staticPages.journal[currentLang];
+const aboutUrl = localizedRoutes.staticPages.about[currentLang];
 const isJournal = /^\/(?:en\/)?blog(?:\/|$)/.test(currentPath);
 const isJournalArchive = /^\/(?:en\/)?blog(?:\/\d+)?\/?$/.test(currentPath);
-const playgroundsUrl = currentLang === 'id' ? '/playgrounds/' : '/en/playgrounds/';
-const isPlaygrounds = /^\/(?:en\/)?playgrounds(?:\/|$)/.test(currentPath) || currentPath === '/python-playground/';
+const playgroundsUrl = localizedRoutes.staticPages.playgroundDirectory[currentLang];
+const isPlaygrounds = /^\/(?:en\/)?playgrounds(?:\/|$)/.test(currentPath) || currentPath === localizedRoutes.playgrounds.python[currentLang];
 const isPlaygroundsDirectory = /^\/(?:en\/)?playgrounds\/?$/.test(currentPath);
-const isAbout = currentPath === '/about/' || currentPath === '/en/about/';
+const isAbout = currentPath === aboutUrl;
 
 const linkBase = 'inline-flex min-h-11 items-center border-2 border-transparent px-3 py-2 font-mono text-xs font-bold uppercase tracking-wide transition-colors hover:border-white hover:bg-brand-lime hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-lime';
 const activeLink = 'border-white bg-white text-black shadow-neo-lime-2';
@@ -29,15 +32,15 @@ const activeLink = 'border-white bg-white text-black shadow-neo-lime-2';
   <div class="site-container grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 py-3">
     <SiteLogo currentLang={currentLang} />
 
-    <nav class="hidden min-w-0 items-center justify-center gap-1 whitespace-nowrap lg:flex" aria-label={currentLang === 'id' ? 'Navigasi utama' : 'Main navigation'}>
+    <nav class="hidden min-w-0 items-center justify-center gap-1 whitespace-nowrap lg:flex" aria-label={nav.mainNavigationLabel}>
       <a href={journalUrl} class={`${linkBase} ${isJournal ? activeLink : 'text-neutral-300'}`} aria-current={isJournal ? (isJournalArchive ? 'page' : 'location') : undefined}>
-        {t.journalNav}
+        {nav.journalNav}
       </a>
       <a href={playgroundsUrl} class={`${linkBase} ${isPlaygrounds ? activeLink : 'text-neutral-300'}`} aria-current={isPlaygrounds ? (isPlaygroundsDirectory ? 'page' : 'location') : undefined}>
-        {t.playgroundsNav}
+        {nav.playgroundsNav}
       </a>
       <a href={aboutUrl} class={`${linkBase} ${isAbout ? activeLink : 'text-neutral-300'}`} aria-current={isAbout ? 'page' : undefined}>
-        {t.aboutMe}
+        {legal.aboutMe}
       </a>
     </nav>
 
@@ -47,24 +50,24 @@ const activeLink = 'border-white bg-white text-black shadow-neo-lime-2';
 
     <details class="group relative col-start-3 justify-self-end lg:hidden">
       <summary class="flex min-h-11 list-none cursor-pointer items-center border-2 border-white px-3 py-2 font-mono text-xs font-black uppercase text-white marker:hidden transition-colors hover:bg-brand-lime hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-lime">
-        {t.menuLabel}
+        {nav.menuLabel}
         <span aria-hidden="true" class="ml-2 transition-transform group-open:rotate-45">+</span>
       </summary>
       <div class="absolute right-0 top-full z-50 mt-3 w-[min(22rem,calc(100vw-2rem))] border-4 border-white bg-surface-card shadow-neo-cyan-6">
-        <nav class="flex flex-col p-2" aria-label={currentLang === 'id' ? 'Navigasi utama' : 'Main navigation'}>
+        <nav class="flex flex-col p-2" aria-label={nav.mainNavigationLabel}>
           <a href={journalUrl} class={`${linkBase} ${isJournal ? activeLink : 'text-neutral-300'}`} aria-current={isJournal ? (isJournalArchive ? 'page' : 'location') : undefined}>
-            {t.journalNav}
+            {nav.journalNav}
           </a>
           <a href={playgroundsUrl} class={`${linkBase} ${isPlaygrounds ? activeLink : 'text-neutral-300'}`} aria-current={isPlaygrounds ? (isPlaygroundsDirectory ? 'page' : 'location') : undefined}>
-            {t.playgroundsNav}
+            {nav.playgroundsNav}
           </a>
           <a href={aboutUrl} class={`${linkBase} ${isAbout ? activeLink : 'text-neutral-300'}`} aria-current={isAbout ? 'page' : undefined}>
-            {t.aboutMe}
+            {legal.aboutMe}
           </a>
         </nav>
           <div class="border-t-2 border-border-muted px-4 py-3">
             <p class="mb-2 font-mono text-[0.65rem] font-black uppercase tracking-widest text-copy-muted">
-              {t.languageLabel}
+              {nav.languageLabel}
             </p>
             <LanguageSwitcher currentLang={currentLang} variant={variant} translationHref={translationHref} />
           </div>
@@ -77,7 +80,7 @@ const activeLink = 'border-white bg-white text-black shadow-neo-lime-2';
       class="absolute bottom-[-4px] left-0 z-50 h-1 w-0 bg-brand-cyan transition-[width] duration-100 ease-out"
       id="reading-progress"
       role="progressbar"
-      aria-label={currentLang === "id" ? "Progres membaca" : "Reading progress"}
+      aria-label={nav.readingProgressLabel}
       aria-valuemin="0"
       aria-valuemax="100"
       aria-valuenow="0"

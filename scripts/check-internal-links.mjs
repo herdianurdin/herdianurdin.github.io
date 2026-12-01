@@ -3,10 +3,11 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
+import { siteUrl as configuredSiteUrl } from "../src/config/site-runtime.mjs";
 
 const projectRoot = path.resolve(process.argv[2] ?? process.cwd());
 const contentRoot = path.join(projectRoot, "src", "content");
-const siteOrigin = "https://herdianurdin.my.id";
+const siteOrigin = configuredSiteUrl;
 const articleRoutePrefixes = [
   { prefix: "/blog/", language: "id" },
   { prefix: "/en/blog/", language: "en" },

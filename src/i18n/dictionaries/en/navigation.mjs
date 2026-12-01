@@ -12,4 +12,6 @@ export const enNavigation = {
   switchEn: "Switch language to English",
   translationUnavailableId: "The Indonesian version of this article is not available yet",
   translationUnavailableEn: "The English version of this article is not available yet",
+  mainNavigationLabel: "Main navigation",
+  readingProgressLabel: "Reading progress",
 };

@@ -1,4 +1,5 @@
 ---
+import { messages } from "../../i18n";
 import { RELATED_ARTICLES_LIMIT } from "../../utils/related-articles.mjs";
 
 export interface RelatedArticle {
@@ -14,7 +15,7 @@ export interface Props {
 }
 
 const { posts, language } = Astro.props;
-const title = language === "id" ? "Artikel Terkait" : "Related Articles";
+const t = messages[language].article;
 // Show no more than three; fewer are shown when the collection has fewer tag matches.
 const visiblePosts = posts.slice(0, RELATED_ARTICLES_LIMIT);
 ---
@@ -24,7 +25,7 @@ const visiblePosts = posts.slice(0, RELATED_ARTICLES_LIMIT);
     <section class="mb-12" aria-labelledby="related-articles-heading">
       <div class="mb-5 flex items-center gap-4">
         <h2 id="related-articles-heading" class="text-xl font-black uppercase tracking-tight text-white md:text-2xl">
-          {title}
+          {t.relatedArticlesTitle}
         </h2>
         <div class="h-1 flex-grow bg-white" aria-hidden="true"></div>
       </div>

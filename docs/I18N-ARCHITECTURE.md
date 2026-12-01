@@ -1,6 +1,6 @@
 # Internationalization and Configuration Architecture
 
-This document defines the target boundaries for multilingual site configuration. It is being introduced in stages; the compatibility facade is temporary and will be removed only after all consumers have migrated.
+This document defines the current boundaries for multilingual site configuration. UI dictionaries are consumed through explicit locale and domain namespaces.
 
 ## Responsibilities
 
@@ -28,14 +28,16 @@ These modules contain no UI copy. Loading states, accessible labels, and error m
 
 - `messages[locale].<domain>` for namespaced access.
 - `messages[locale].features.<feature>` for feature-owned translations.
+- `playgroundMessages[locale].<id>` for localized Playground directory-card copy.
 - `getMessages(locale)` for typed access to the namespaced dictionary.
-- `siteTranslation[locale]` as a temporary flat compatibility facade for existing components.
 
-New code should prefer namespaced access. Existing consumers can migrate incrementally without changing all imports in one commit.
+All UI consumers use namespaced access. New code must select the narrowest domain or feature namespace that owns the displayed copy.
 
 ### Routes and localized content
 
-Localized UI strings and localized content routes are separate concerns. Static page pairs should be declared explicitly in an i18n route registry. Article pairs continue to use `idSlug` and `enSlug` metadata. The switcher and SEO alternate links must use those explicit mappings rather than assuming every English slug is an Indonesian slug with an `/en` prefix.
+Localized UI strings and localized content routes are separate concerns. `src/i18n/routes.ts` owns explicit URL pairs for static pages and feature pages. `getLocalizedRoute(pathname, targetLocale)` resolves only registered paths; unknown paths are not converted by guessing a locale prefix. Header, footer, brand home link, homepage calls to action, and the language switcher consume this registry. Paginated journal archives intentionally switch to the first page in the target locale because the two locale collections may contain different numbers of pages.
+
+Article pairs continue to use `idSlug` and `enSlug` metadata because their slugs may differ. The switcher and SEO alternate links must use those explicit mappings rather than assuming every English slug is an Indonesian slug with an `/en` prefix.
 
 Long-form localized content remains in the relevant localized page route or content collection. It should not be copied into UI dictionaries.
 
@@ -63,6 +65,7 @@ src/
         │   ├── home.mjs
         │   ├── search.mjs
         │   ├── archive.mjs
+        │   ├── article.mjs
         │   ├── legal.mjs
         │   ├── errors.mjs
         │   ├── playgrounds.mjs
@@ -76,4 +79,4 @@ src/
 
 ## Compatibility and removal policy
 
-`src/config/site.ts` no longer exports translations. `src/i18n/index.ts` keeps a temporary flat `siteTranslation` facade for components that have not yet migrated to namespaced dictionaries. All translation imports now originate from `src/i18n`; remove the facade after the remaining consumers use domain namespaces and a test prevents new flat-dictionary usage.
+`src/config/site.ts` does not export translations. `src/i18n/index.ts` exposes only the namespaced `messages` API, the Playground directory catalog messages, and `getMessages(locale)`. A regression test scans source files under `src/` and rejects references to the retired flat facade.

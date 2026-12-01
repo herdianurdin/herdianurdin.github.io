@@ -1,9 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
+import { siteUrl as configuredSiteUrl } from "../src/config/site-runtime.mjs";
 
 const distDir = path.resolve(process.argv[2] ?? "dist");
-const siteOrigin = "https://herdianurdin.my.id";
+const siteOrigin = configuredSiteUrl;
 const sitemapPath = path.join(distDir, "sitemap.xml");
 const errors = [];
 let pagesChecked = 0;

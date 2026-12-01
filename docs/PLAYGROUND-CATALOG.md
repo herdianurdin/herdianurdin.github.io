@@ -1,97 +1,82 @@
 # Katalog dan Route Playground
 
-Dokumen ini menjelaskan kontrak registry publik Playground setelah generalisasi Fase G.
+Dokumen ini menjelaskan batas tanggung jawab metadata fitur, terjemahan direktori, dan route lokal Playground.
 
 ## Tujuan dan batas tanggung jawab
 
-`src/config/playgrounds.mjs` adalah sumber metadata untuk direktori Playground. Registry dipakai untuk menampilkan nama, ringkasan, kategori, teknologi, bahasa antarmuka, status, dan tautan menuju tool yang benar-benar tersedia.
+Registry `src/config/playgrounds.mjs` hanya menyimpan metadata yang tidak bergantung pada bahasa: ID fitur, status publikasi, dan daftar teknologi.
 
-Registry **bukan** sistem plugin dan tidak mengimpor komponen Astro, editor, runtime, atau factory adapter. Implementasi sebuah Playground tetap dimiliki oleh page adapter dan route Astro yang eksplisit.
+Tiga jenis data dipisahkan:
 
-## Bentuk entry katalog
+| Data | Lokasi |
+|---|---|
+| ID, status, dan teknologi yang digunakan | `src/config/playgrounds.mjs` |
+| Nama, deskripsi, kategori, bahasa antarmuka, dan CTA kartu | `src/i18n/dictionaries/<locale>/features/<feature>.mjs`, di dalam properti `catalog` |
+| URL halaman per bahasa | `src/i18n/routes.ts`, di bawah `localizedRoutes.playgrounds` |
 
-Setiap entry memiliki bentuk berikut:
+Registry bukan sistem plugin dan tidak mengimpor komponen Astro, editor, runtime, atau factory adapter. Implementasi setiap Playground tetap dimiliki oleh page adapter dan route Astro yang eksplisit.
+
+## Bentuk metadata katalog
 
 ```js
 {
   id: "python",
-  title: {
-    id: "Python Playground",
-    en: "Python Playground",
-  },
-  description: {
-    id: "Deskripsi bahasa Indonesia.",
-    en: "English description.",
-  },
-  href: {
-    id: "/python-playground/",
-    en: "/en/python-playground/",
-  },
   status: "available",
-  category: {
-    id: "Pemrograman",
-    en: "Programming",
-  },
   technologies: ["Python", "CodeMirror", "Skulpt"],
-  interfaceLanguage: {
-    id: "Antarmuka: Bahasa Indonesia dan Inggris",
-    en: "Interface: Indonesian and English",
-  },
-  cta: {
-    id: "Buka Playground",
-    en: "Open Playground",
-  },
 }
 ```
 
-Kontrak field:
+`id` harus stabil, unik, dan menggunakan lowercase kebab-case. `status` saat ini hanya boleh `available`; jangan tampilkan tool yang belum benar-benar tersedia. `technologies` hanya mencantumkan teknologi yang digunakan implementasi.
 
-| Field | Aturan |
-|---|---|
-| `id` | ID stabil, huruf kecil, angka, dan tanda hubung; unik di seluruh katalog |
-| `title` | Nama tool dalam bahasa Indonesia dan Inggris |
-| `description` | Ringkasan fungsi tool dalam kedua bahasa |
-| `href` | Route lokal eksplisit untuk `id` dan `en`; jangan membentuk route Inggris dengan menambahkan prefix secara otomatis |
-| `status` | Saat ini hanya `available`; jangan tampilkan tool yang belum sungguh-sungguh tersedia |
-| `category` | Label kategori yang dilokalkan |
-| `technologies` | Daftar teknologi yang benar-benar digunakan oleh implementasi |
-| `interfaceLanguage` | Keterangan bahasa antarmuka yang dilokalkan; metadata ini milik entry, bukan kondisi di komponen berdasarkan ID |
-| `cta` | Label tautan aksi dalam kedua bahasa |
+## Terjemahan kartu
 
-Setiap nilai lokal harus berupa string non-kosong untuk `id` dan `en`. Route harus dimulai dengan satu `/`, diakhiri `/`, tidak mengandung query, hash, backslash, atau segmen traversal, dan harus memiliki file route Astro yang sesuai.
+Metadata tampilan kartu berada di dictionary milik fitur, bukan di config katalog. Contoh:
 
-## Kontrak route dan page adapter
+```js
+catalog: {
+  title: "Python Playground",
+  description: "Deskripsi fitur...",
+  category: "Programming",
+  interfaceLanguage: "Interface: Indonesian and English",
+  cta: "Open Playground",
+}
+```
 
-Route tetap eksplisit. Untuk tool yang menyediakan dua bahasa, buat route ID dan EN yang masing-masing mengimpor page adapter yang benar. Registry menunjuk ke route tersebut melalui `href.id` dan `href.en`.
+Semua field teks harus berupa string non-kosong dan memiliki pasangan dengan key yang sama pada dictionary `id` serta `en`. `tests/i18n-dictionaries.test.mjs` memeriksa kesetaraan key dan placeholder antarlocale.
 
-Direktori menggunakan `playground.href[language]` secara langsung. Dengan demikian:
+Teks umum direktori dan shell tetap berada di `messages[locale].playgrounds`. Teks khusus editor, runtime, terminal, dan panduan Python tetap berada di `messages[locale].features.pythonPlayground`.
 
-- struktur URL tidak bergantung pada pola prefix `/en`;
-- slug bahasa Inggris dapat berbeda ketika memang diperlukan;
-- route tetap dapat diperiksa Astro, validator SEO, sitemap, canonical, dan hreflang;
-- metadata katalog tidak menentukan atau memuat implementasi runtime.
+## Route lokal
 
-## Pemisahan terjemahan
+Pasangan URL didefinisikan eksplisit di `src/i18n/routes.ts`:
 
-Ada dua cakupan terjemahan yang berbeda:
+```ts
+export const localizedRoutes = {
+  playgrounds: {
+    python: {
+      id: "/python-playground/",
+      en: "/en/python-playground/",
+    },
+  },
+} as const;
+```
 
-1. `messages[language].playgrounds` menyimpan teks direktori dan shell Playground yang bersifat global, termasuk judul/deskripsi direktori dan `playgroundSkipLink`.
-2. `messages[language].features.pythonPlayground` menyimpan teks yang hanya dibutuhkan adapter Python, seperti label editor Python, file `.py`, Skulpt, terminal Python, dan panduan Python.
+Jangan membentuk route bahasa Inggris dengan menambahkan prefix `/en` secara otomatis. Route harus dimulai dengan satu `/`, diakhiri `/`, tidak mengandung query, hash, backslash, atau segmen traversal, dan harus memiliki file route Astro yang sesuai.
 
-`PlaygroundLayout.astro` tidak boleh membaca namespace Python. Sebaliknya, komponen yang memang khusus Python tetap boleh membaca `pythonPlayground`; jangan memindahkan istilah runtime atau pesan Python ke kamus global hanya demi menyamakan struktur.
+Direktori menggabungkan metadata katalog dengan copy dari dictionary dan href dari route registry. Jika sebuah ID tidak memiliki dictionary atau pasangan route, pengujian harus gagal dan proses build tidak boleh diam-diam menyembunyikan entry tersebut.
 
-## Menambahkan entry baru
+## Menambahkan Playground
 
-1. Pastikan page adapter dan route Astro untuk bahasa yang didukung sudah tersedia.
-2. Tambahkan satu entry metadata bilingual ke `src/config/playgrounds.mjs`.
-3. Isi `href.id` dan `href.en` dengan route aktual, bukan hasil tebakan/prefix otomatis.
-4. Isi `interfaceLanguage` sesuai bahasa antarmuka yang benar-benar tersedia.
-5. Pastikan `technologies` hanya mencantumkan teknologi yang digunakan.
-6. Jalankan `npm test` dan `npm run build`.
-7. Periksa kedua halaman direktori dan tautan detail pada desktop serta mobile.
+1. Buat page adapter dan file route Astro untuk setiap bahasa yang disediakan.
+2. Tambahkan pasangan URL eksplisit di `localizedRoutes.playgrounds`.
+3. Tambahkan metadata bahasa-netral ke `src/config/playgrounds.mjs`.
+4. Tambahkan properti `catalog` dengan key yang sama pada dictionary fitur `id` dan `en`.
+5. Daftarkan copy kartu berdasarkan ID di `playgroundMessages` pada `src/i18n/index.ts`.
+6. Jalankan `npm run test` dan `npm run build`.
+7. Periksa kedua halaman direktori dan tujuan tautannya pada desktop serta mobile.
 
 ## Validasi
 
-`tests/playground-catalog.test.mjs` memeriksa ID dan route unik, metadata bilingual, keberadaan route Astro untuk setiap bahasa, label skip-link global, serta tidak adanya kondisi khusus Python pada direktori atau shared layout.
+`tests/playground-catalog.test.mjs` memeriksa ID unik, metadata bahasa-netral, pasangan dictionary dan route per bahasa, keamanan bentuk URL, serta keberadaan file route Astro. Pengujian dictionary memeriksa key ID/EN dan placeholder.
 
 Perubahan pada registry tidak menggantikan pemeriksaan browser. Pastikan setiap route tujuan benar-benar menampilkan page adapter yang sesuai dan metadata SEO mengikuti bahasa route tersebut.

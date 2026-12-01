@@ -1,7 +1,7 @@
 ---
 // src/components/home/Portfolio.astro
 import { siteConfig } from "../../config/site";
-import { siteTranslation } from "../../i18n";
+import { messages } from "../../i18n";
 
 export interface Props {
   language: "id" | "en";
@@ -9,7 +9,7 @@ export interface Props {
 const { language } = Astro.props;
 
 // Ekstrak data berdasarkan properti bahasa
-const t = siteTranslation[language as keyof typeof siteTranslation];
+const t = messages[language].home;
 
 type PortfolioApp = {
   title: string;

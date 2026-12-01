@@ -12,4 +12,6 @@ export const enArchive = {
   ariaNext: "Go to next page",
   emptyArchiveTitle: "Empty Archive",
   emptyArchiveMessage: "No articles were found on this page.",
+  archiveEyebrow: "EXPLORE ALL ARTICLES",
+  paginationNavigationLabel: "Page navigation",
 };

@@ -3,8 +3,9 @@ import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import defaultOgImage from "../assets/images/og-default.webp";
 import { siteConfig } from "../config/site";
-import { siteTranslation } from "../i18n";
+import { messages } from "../i18n";
 import { adsenseConfig } from "../config/integrations/adsense";
+import { getLocalizedRoute } from "../i18n/routes";
 import { localeSettings } from "../i18n/locales";
 
 export interface Props {
@@ -37,7 +38,7 @@ const {
   noindex = false,
 } = Astro.props;
 
-const t = siteTranslation[language];
+const t = messages[language];
 const domainName = siteConfig.url.replace(/^https?:\/\//, "");
 const imageSource = image ?? defaultOgImage;
 const socialImageUrl = typeof imageSource === "string"
@@ -53,7 +54,7 @@ const socialImageUrl = typeof imageSource === "string"
       })).src,
       Astro.site,
     );
-const ogSiteName = t.siteTitle;
+const ogSiteName = t.site.siteTitle;
 const locale = localeSettings[language];
 const ogLocale = locale.openGraphLocale;
 
@@ -87,15 +88,8 @@ if (isArticle) {
     hasAlternate = true;
   }
 } else if (languageAlternate && !noindex) {
-  // Only create a static-page alternate when that translated route exists.
-  // Root is the only route that does not use a trailing slash suffix.
-  if (language === "id") {
-    alternatePath = currentPath === "/" ? "/en/" : `/en${currentPath}/`;
-  } else {
-    const idPath = currentPath.replace(/^\/en(?=\/|$)/, "") || "/";
-    alternatePath = idPath === "/" ? "/" : `${idPath}/`;
-  }
-  hasAlternate = true;
+  alternatePath = getLocalizedRoute(currentPath, locale.alternateLocale) ?? "";
+  hasAlternate = Boolean(alternatePath);
 }
 
 const alternateLang = locale.alternateLocale;
@@ -120,7 +114,7 @@ const personSchema = {
   "@type": "Person",
   "@id": authorId,
   name: siteConfig.author,
-  jobTitle: t.heroTitle,
+  jobTitle: t.home.heroTitle,
   url: authorProfileURL.toString(),
   sameAs: [
     siteConfig.github,
@@ -171,7 +165,7 @@ const breadcrumbSchema = isArticle
         {
           "@type": "ListItem",
           position: 1,
-          name: t.journalNav,
+          name: t.navigation.journalNav,
           item: new URL(language === "id" ? "/blog/" : "/en/blog/", Astro.site).toString(),
         },
         {

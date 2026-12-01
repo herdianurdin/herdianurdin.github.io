@@ -6,4 +6,5 @@ export const idPlaygrounds = {
   availablePlaygrounds: "Playgrounds Tersedia",
   playgroundAvailable: "Tersedia",
   playgroundTechnologies: "Teknologi yang digunakan",
+  directoryEyebrow: "LABORATORIUM INTERAKTIF",
 };

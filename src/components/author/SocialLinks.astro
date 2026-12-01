@@ -1,12 +1,13 @@
 ---
 import { siteConfig } from "../../config/site";
+import { messages } from "../../i18n";
 
 export interface Props {
   language?: "id" | "en";
 }
 
 const { language = "id" } = Astro.props;
-const isId = language === "id";
+const t = messages[language].home;
 const links = [
   { platform: "youtube", label: "YouTube", href: siteConfig.socials.youtube },
   { platform: "facebook", label: "Facebook", href: siteConfig.socials.facebook },
@@ -16,7 +17,7 @@ const links = [
 ---
 
 <nav
-  aria-label={isId ? "Media sosial penulis" : "Author social media"}
+  aria-label={t.socialLinksNavLabel}
   class="social-links"
 >
   {links.map((link) => (
@@ -28,7 +29,7 @@ const links = [
     >
       <span>{link.label}</span>
       <span aria-hidden="true">↗</span>
-      <span class="sr-only">{isId ? "(membuka tab baru)" : "(opens in a new tab)"}</span>
+      <span class="sr-only">{t.opensInNewTab}</span>
     </a>
   ))}
 </nav>

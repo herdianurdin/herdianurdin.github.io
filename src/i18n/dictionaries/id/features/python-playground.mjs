@@ -1,6 +1,13 @@
 /** @type {const} */
 export const idPythonPlayground = {
-    seoTitle: "Python Web Playground",
+    catalog: {
+        title: "Python Playground",
+        description: "Tempat berlatih Python langsung di browser dengan editor kode, dukungan beberapa modul, dan terminal interaktif.",
+        category: "Pemrograman",
+        interfaceLanguage: "Antarmuka: Bahasa Indonesia dan Inggris",
+        cta: "Buka Playground",
+    },
+    seoTitle: "Python Playground untuk Belajar Python",
     seoDescription: "Lingkungan praktik Python langsung di browser dengan editor kode, dukungan beberapa file, dan terminal interaktif.",
     backToPlaygrounds: "Kembali ke daftar Playgrounds",
     guideButton: "PANDUAN",

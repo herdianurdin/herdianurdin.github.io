@@ -1,5 +1,6 @@
 ---
-import { siteTranslation } from "../../i18n";
+import { messages } from "../../i18n";
+import { getLocalizedRoute } from "../../i18n/routes";
 
 export interface Props {
   currentLang: "id" | "en";
@@ -8,17 +9,10 @@ export interface Props {
 }
 
 const { currentLang, variant, translationHref } = Astro.props;
-const t = siteTranslation[currentLang];
-const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
-const withTrailingSlash = (path: string) =>
-  path === "/" ? "/" : `${path.replace(/\/+$/, "")}/`;
-const isArchivePath = /^\/(?:en\/)?blog(?:\/\d+)?$/.test(currentPath);
-const idHref = currentLang === "en"
-  ? (isArchivePath ? "/blog/" : withTrailingSlash(currentPath.replace(/^\/en(?=\/|$)/, "") || "/"))
-  : withTrailingSlash(currentPath);
-const enHref = currentLang === "id"
-  ? (isArchivePath ? "/en/blog/" : currentPath === "/" ? "/en/" : `/en${currentPath}/`)
-  : withTrailingSlash(currentPath);
+const t = messages[currentLang].navigation;
+const currentPath = Astro.url.pathname;
+const idHref = getLocalizedRoute(currentPath, "id");
+const enHref = getLocalizedRoute(currentPath, "en");
 
 const idBtnClass = currentLang === "id"
   ? "inline-flex min-h-11 items-center bg-white text-black font-bold border-2 border-white px-3 py-2 shadow-neo-lime-2"
@@ -59,22 +53,24 @@ const articleUnavailableClass = "inline-flex min-h-11 items-center border-2 bord
       )
     : (
         <div class="flex gap-1 font-mono text-xs sm:gap-2 sm:text-sm">
-          <a
-            href={idHref}
-            class={idBtnClass}
-            aria-label={t.switchId}
-            aria-current={currentLang === "id" ? "page" : undefined}
-          >
-            /ID
-          </a>
-          <a
-            href={enHref}
-            class={enBtnClass}
-            aria-label={t.switchEn}
-            aria-current={currentLang === "en" ? "page" : undefined}
-          >
-            /EN
-          </a>
+          {currentLang === "id" ? (
+            <span class={idBtnClass} aria-current="page">/ID</span>
+          ) : idHref ? (
+            <a href={idHref} class={idBtnClass} aria-label={t.switchId}>/ID</a>
+          ) : (
+            <span class={articleUnavailableClass} aria-disabled="true" title={t.translationUnavailableId}>
+              <span class="sr-only">{t.translationUnavailableId}</span>/ID
+            </span>
+          )}
+          {currentLang === "en" ? (
+            <span class={enBtnClass} aria-current="page">/EN</span>
+          ) : enHref ? (
+            <a href={enHref} class={enBtnClass} aria-label={t.switchEn}>/EN</a>
+          ) : (
+            <span class={articleUnavailableClass} aria-disabled="true" title={t.translationUnavailableEn}>
+              <span class="sr-only">{t.translationUnavailableEn}</span>/EN
+            </span>
+          )}
         </div>
       )
 }

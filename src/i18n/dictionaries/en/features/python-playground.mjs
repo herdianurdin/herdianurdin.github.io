@@ -1,6 +1,13 @@
 /** @type {const} */
 export const enPythonPlayground = {
-    seoTitle: "Python Web Playground",
+    catalog: {
+        title: "Python Playground",
+        description: "Practice Python directly in the browser with a code editor, multi-module support, and an interactive terminal.",
+        category: "Programming",
+        interfaceLanguage: "Interface: Indonesian and English",
+        cta: "Open Playground",
+    },
+    seoTitle: "Python Web Playground for Browser-Based Practice",
     seoDescription: "Practice Python directly in your browser with a code editor, multiple files, and an interactive terminal. No local installation required.",
     backToPlaygrounds: "Back to Playgrounds",
     guideButton: "GUIDE",

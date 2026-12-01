@@ -3,12 +3,11 @@
 import { access, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
+import { siteUrl as configuredSiteUrl } from "../src/config/site-runtime.mjs";
 
 const projectRoot = path.resolve(process.argv[2] ?? process.cwd());
 const distDir = path.resolve(projectRoot, process.env.DIST_DIR ?? "dist");
-const siteUrl = new URL(
-  process.env.SITE_URL ?? "https://herdianurdin.my.id",
-);
+const siteUrl = new URL(configuredSiteUrl);
 const missingLinks = [];
 const nonCanonicalLinks = new Map();
 

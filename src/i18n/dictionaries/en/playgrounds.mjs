@@ -6,4 +6,5 @@ export const enPlaygrounds = {
   availablePlaygrounds: "Available Playgrounds",
   playgroundAvailable: "Available",
   playgroundTechnologies: "Technologies used",
+  directoryEyebrow: "INTERACTIVE LABS",
 };

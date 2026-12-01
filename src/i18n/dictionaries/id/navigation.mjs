@@ -12,4 +12,6 @@ export const idNavigation = {
   switchEn: "Ganti bahasa ke Inggris",
   translationUnavailableId: "Versi bahasa Indonesia artikel ini belum tersedia",
   translationUnavailableEn: "Versi bahasa Inggris artikel ini belum tersedia",
+  mainNavigationLabel: "Navigasi utama",
+  readingProgressLabel: "Progres membaca",
 };

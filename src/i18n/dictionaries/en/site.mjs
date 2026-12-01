@@ -6,4 +6,5 @@ export const enSite = {
   editorialHeading: "Understand technology, one concept and practice at a time.",
   editorialIntro:
     "Notes on computers, programming, and software development, including foundational explanations, experiments, and experience building applications.",
+  editorialEyebrow: "TECHNOLOGY & PROGRAMMING JOURNAL",
 };

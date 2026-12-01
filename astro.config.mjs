@@ -5,9 +5,10 @@ import rehypeExternalLinks from "rehype-external-links";
 import rehypeLocalImageAttributes from "./scripts/rehype-local-image-attributes.mjs";
 import rehypeContentWrappers from "./scripts/rehype-content-wrappers.mjs";
 import { unified } from "@astrojs/markdown-remark";
+import { siteUrl } from "./src/config/site-runtime.mjs";
 
 export default defineConfig({
-  site: "https://herdianurdin.my.id",
+  site: siteUrl,
 
   // Target deployment: GitHub Pages serves pre-rendered static files.
   output: "static",

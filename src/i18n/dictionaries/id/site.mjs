@@ -6,4 +6,5 @@ export const idSite = {
   editorialHeading: "Memahami teknologi, satu konsep dan praktik dalam satu waktu.",
   editorialIntro:
     "Catatan tentang komputer, pemrograman, dan pengembangan perangkat lunak. Berisi penjelasan dasar, eksperimen, serta pengalaman membangun aplikasi.",
+  editorialEyebrow: "JURNAL TEKNOLOGI & PEMROGRAMAN",
 };

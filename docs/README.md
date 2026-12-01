@@ -12,6 +12,7 @@ Dokumentasi ini menjelaskan struktur proyek dan alur kerja pengembangan. Source 
 - Ingin memahami metadata pencarian dan social share? Baca [SEO](SEO.md).
 - Ingin memahami bahasa, terjemahan UI, dan integrasi layanan? Baca [Audit i18n](I18N-AUDIT.md) dan [Arsitektur i18n](I18N-ARCHITECTURE.md).
 - Ingin memahami proses publish? Baca [Deployment](DEPLOYMENT.md).
+- Ingin mengadaptasi proyek untuk situs baru? Ikuti [Setup Template](TEMPLATE-SETUP.md).
 - Ingin memahami hak penggunaan dan izin? Baca [Lisensi](LICENSING.md) dan `LICENSE.md` di root repository.
 
 ## Dokumen
@@ -32,6 +33,7 @@ Dokumentasi ini menjelaskan struktur proyek dan alur kerja pengembangan. Source 
 | `SEO.md` | Penulis/developer | Metadata, canonical, hreflang, JSON-LD |
 | `DEVELOPMENT.md` | Developer | Instalasi, unit test, validasi, build, debugging |
 | `DEPLOYMENT.md` | Maintainer | GitHub Actions dan GitHub Pages |
+| `TEMPLATE-SETUP.md` | Maintainer/developer | Checklist setup untuk mengadaptasi proyek menjadi situs baru |
 | `LICENSING.md` | Pemilik/developer | Penjelasan proprietary notice dan batasan repository publik |
 | `examples/` | Penulis | Template dan contoh artikel |
 

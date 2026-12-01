@@ -1,7 +1,8 @@
 ---
 // src/components/Footer.astro
 import { siteConfig } from "../config/site";
-import { siteTranslation } from "../i18n";
+import { messages } from "../i18n";
+import { localizedRoutes } from "../i18n/routes";
 
 // Menambahkan opsi properti bahasa dengan nilai bawaan 'id' agar tidak memicu galat
 // jika ada layout lama yang belum mengirimkan properti ini.
@@ -10,7 +11,8 @@ export interface Props {
 }
 const { language = "id" } = Astro.props;
 
-const t = siteTranslation[language as keyof typeof siteTranslation];
+const legal = messages[language].legal;
+const routes = localizedRoutes.staticPages;
 const currentYear = new Date().getFullYear();
 ---
 
@@ -26,39 +28,39 @@ const currentYear = new Date().getFullYear();
       class="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm font-mono text-copy-muted"
     >
       <a
-        href={language == "id" ? "/about/" : "/en/about/"}
+        href={routes.about[language]}
         class="inline-flex min-h-11 items-center hover:text-brand-lime hover:underline underline-offset-4 decoration-2 transition-colors"
       >
-        {t.aboutMe}
+        {legal.aboutMe}
       </a>
 
       <a
-        href={language == "id" ? "/privacy-policy/" : "/en/privacy-policy/"}
-        aria-label={`${t.privacyPolicy} ${siteConfig.author}`}
+        href={routes.privacyPolicy[language]}
+        aria-label={`${legal.privacyPolicy} ${siteConfig.author}`}
         class="inline-flex min-h-11 items-center hover:text-brand-lime hover:underline underline-offset-4 decoration-2 transition-colors"
       >
-        {t.privacyPolicy}
+        {legal.privacyPolicy}
       </a>
 
       <a
-        href={language == "id" ? "/disclaimer/" : "/en/disclaimer/"}
+        href={routes.disclaimer[language]}
         class="inline-flex min-h-11 items-center hover:text-brand-lime hover:underline underline-offset-4 decoration-2 transition-colors"
       >
-        {t.disclaimer}
+        {legal.disclaimer}
       </a>
 
       <a
-        href={language == "id" ? "/terms-of-service/" : "/en/terms-of-service/"}
+        href={routes.termsOfService[language]}
         class="inline-flex min-h-11 items-center hover:text-brand-lime hover:underline underline-offset-4 decoration-2 transition-colors"
       >
-        {t.termsOfService}
+        {legal.termsOfService}
       </a>
 
       <a
-        href={language == "id" ? "/editorial-policy/" : "/en/editorial-policy/"}
+        href={routes.editorialPolicy[language]}
         class="inline-flex min-h-11 items-center hover:text-brand-lime hover:underline underline-offset-4 decoration-2 transition-colors"
       >
-        {t.editorialPolicy}
+        {legal.editorialPolicy}
       </a>
     </div>
   </div>

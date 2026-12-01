@@ -8,7 +8,7 @@
 
 The project already has two complete locale dictionaries. The main issue is not missing translations inside the dictionary; it is responsibility boundaries and UI copy that bypasses the dictionary.
 
-| Finding | Current state |
+| Finding | Baseline snapshot |
 |---|---:|
 | Global dictionary keys | 73 per locale |
 | Python Playground dictionary keys | 105 per locale |
@@ -86,7 +86,7 @@ The next routing step should use an explicit localized route map for static page
 1. Keep public site IDs and integration identifiers in configuration, never in translation dictionaries.
 2. Keep user-facing labels, errors, hints, and ARIA text in locale dictionaries.
 3. Do not put article prose or legal-policy paragraphs into UI dictionaries.
-4. Keep a temporary flat `siteTranslation` facade during migration so existing imports continue to work while components move to namespaced dictionaries.
+4. Use `messages[locale].<domain>` or `messages[locale].features.<feature>` for all UI copy; do not introduce a flat merged locale dictionary.
 5. Validate ID/EN key parity and interpolation placeholders. Do not treat code samples such as Python starter code as interpolation templates.
 6. Use explicit paired routes for static pages and the existing `idSlug`/`enSlug` content metadata for articles.
 7. Preserve current default locale (`id`), URLs, page metadata, Giscus behavior, AdSense loading behavior, YouTube click-to-load behavior, and search behavior during refactoring.

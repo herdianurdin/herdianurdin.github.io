@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
@@ -91,24 +91,29 @@ test("user-facing dictionary values are non-empty and interpolation placeholders
   }
 });
 
-test("flat compatibility dictionary does not have cross-domain key collisions", () => {
-  for (const localeIndex of [0, 1]) {
-    const seen = new Set();
-    for (const [domain, dictionaries] of Object.entries(domains)) {
-      if (domain === "pythonPlayground") continue;
-      for (const key of Object.keys(dictionaries[localeIndex])) {
-        assert.ok(!seen.has(key), `duplicate flat translation key: ${key}`);
-        seen.add(key);
-      }
-    }
-    assert.ok(!seen.has("pythonPlayground"), "pythonPlayground compatibility namespace must be unique");
-  }
+function collectSourceFiles(directory) {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const filePath = path.join(directory, entry.name);
+    if (entry.isDirectory()) return collectSourceFiles(filePath);
+    return /\.(?:astro|[cm]?[jt]sx?)$/.test(entry.name) ? [filePath] : [];
+  });
+}
 
+test("i18n exposes only the namespaced dictionary API", () => {
   const indexSource = readFileSync(path.join(root, "src/i18n/index.ts"), "utf8");
   assert.match(indexSource, /export const messages = \{/);
   assert.match(indexSource, /features: \{ pythonPlayground:/);
-  assert.match(indexSource, /export const siteTranslation = \{/);
   assert.match(indexSource, /export function getMessages\(locale: Locale\)/);
+  assert.doesNotMatch(indexSource, /siteTranslation/);
+
+  for (const filePath of collectSourceFiles(path.join(root, "src"))) {
+    const source = readFileSync(filePath, "utf8");
+    assert.doesNotMatch(
+      source,
+      /siteTranslation/,
+      `${path.relative(root, filePath)} must use a namespaced dictionary`,
+    );
+  }
 });
 
 test("site identity config no longer owns integrations, content pagination, or locale dictionaries", () => {
@@ -173,4 +178,29 @@ test("core and feature components consume their namespaced dictionaries", () => 
   assert.match(shell, /messages\[language\]\.playgrounds\.playgroundSkipLink/);
   assert.match(directory, /messages\[language\]\.playgrounds/);
   assert.match(base, /messages\[language\]\.navigation/);
+});
+
+test("homepage components consume their namespaced dictionaries", () => {
+  const checks = [
+    ["src/pages/index.astro", /messages\.id\.site/, /messages\.id\.home/],
+    ["src/pages/en/index.astro", /messages\.en\.site/, /messages\.en\.home/],
+  ];
+
+  for (const [file, sitePattern, homePattern] of checks) {
+    const source = readFileSync(path.join(root, file), "utf8");
+    assert.doesNotMatch(source, /siteTranslation/, `${file} must not use the legacy facade`);
+    assert.match(source, sitePattern, `${file} must use the site namespace`);
+    assert.match(source, homePattern, `${file} must use the home namespace`);
+  }
+
+  for (const file of ["src/components/home/HeroProfile.astro", "src/components/home/Portfolio.astro"]) {
+    const source = readFileSync(path.join(root, file), "utf8");
+    assert.doesNotMatch(source, /siteTranslation/, `${file} must not use the legacy facade`);
+    assert.match(source, /messages\[language\]\.home/, `${file} must use the home namespace`);
+  }
+
+  const editorialHero = readFileSync(path.join(root, "src/components/home/EditorialHero.astro"), "utf8");
+  assert.doesNotMatch(editorialHero, /siteTranslation/);
+  assert.match(editorialHero, /t\.site\.editorialHeading/);
+  assert.match(editorialHero, /t\.navigation\.browseJournal/);
 });

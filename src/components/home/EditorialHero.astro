@@ -1,14 +1,15 @@
 ---
-import { siteTranslation } from "../../i18n";
+import { messages } from "../../i18n";
+import { localizedRoutes } from "../../i18n/routes";
 
 export interface Props {
   language: "id" | "en";
 }
 
 const { language } = Astro.props;
-const t = siteTranslation[language];
-const journalUrl = language === "id" ? "/blog/" : "/en/blog/";
-const playgroundsUrl = language === "id" ? "/playgrounds/" : "/en/playgrounds/";
+const t = messages[language];
+const journalUrl = localizedRoutes.staticPages.journal[language];
+const playgroundsUrl = localizedRoutes.staticPages.playgroundDirectory[language];
 ---
 
 <section
@@ -21,18 +22,18 @@ const playgroundsUrl = language === "id" ? "/playgrounds/" : "/en/playgrounds/";
     <div
       class="mb-5 inline-flex border-2 border-black bg-brand-cyan px-3 py-1 font-mono text-xs font-black uppercase tracking-wider text-black shadow-neo-paper-2"
     >
-      {language === "id" ? "JURNAL TEKNOLOGI & PEMROGRAMAN" : "TECHNOLOGY & PROGRAMMING JOURNAL"}
+      {t.site.editorialEyebrow}
     </div>
 
     <h1
       id="editorial-hero-heading"
       class="mb-5 max-w-4xl text-4xl font-black leading-[1.08] tracking-tight text-white md:text-6xl"
     >
-      {t.editorialHeading}
+      {t.site.editorialHeading}
     </h1>
 
     <p class="mb-8 max-w-2xl text-base leading-relaxed text-neutral-300 md:text-lg">
-      {t.editorialIntro}
+      {t.site.editorialIntro}
     </p>
 
     <div class="flex flex-col gap-4 sm:flex-row sm:flex-wrap">
@@ -40,13 +41,13 @@ const playgroundsUrl = language === "id" ? "/playgrounds/" : "/en/playgrounds/";
         href={journalUrl}
         class="ui-button ui-button--primary"
       >
-        {t.browseJournal} <span aria-hidden="true" class="ml-2">→</span>
+        {t.navigation.browseJournal} <span aria-hidden="true" class="ml-2">→</span>
       </a>
       <a
         href={playgroundsUrl}
         class="ui-button ui-button--secondary"
       >
-        {t.browsePlaygrounds}
+        {t.navigation.browsePlaygrounds}
       </a>
     </div>
   </div>

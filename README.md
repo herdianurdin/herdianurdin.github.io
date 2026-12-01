@@ -119,6 +119,7 @@ Sebelum menerbitkan, ikuti [Panduan Penulisan Artikel](docs/ARTICLES.md) dan gun
 | [SEO & metadata](docs/SEO.md) | Canonical, hreflang, social metadata, JSON-LD, sitemap, RSS |
 | [Development & scripts](docs/DEVELOPMENT.md) | Setup, scripts, validasi, build, troubleshooting |
 | [Deployment](docs/DEPLOYMENT.md) | GitHub Actions, permissions, branch, release |
+| [Setup template](docs/TEMPLATE-SETUP.md) | Mengganti identitas, domain, integrasi, konten, dan deployment untuk situs baru |
 | [Contoh artikel ID](docs/examples/sample-article.id.md) | Contoh artikel lengkap dengan isi |
 | [Contoh artikel EN](docs/examples/sample-article.en.md) | Contoh artikel Inggris dan relasi terjemahan |
 | [Contoh frontmatter minimal](docs/examples/article-template.id.md) | Template siap salin |

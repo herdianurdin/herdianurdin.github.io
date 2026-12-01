@@ -1,5 +1,6 @@
 import { getCollection } from "astro:content";
 import { siteConfig } from "../config/site";
+import { sitemapRoutes } from "../i18n/routes";
 
 type SitemapEntry = {
   loc: string;
@@ -26,24 +27,11 @@ export async function GET() {
   ]);
 
   const staticPages = [
-    "/",
-    "/about/",
-    "/privacy-policy/",
-    "/disclaimer/",
-    "/terms-of-service/",
-    "/editorial-policy/",
-    "/playgrounds/",
-    "/python-playground/",
-    "/en/",
-    "/en/about/",
-    "/en/privacy-policy/",
-    "/en/disclaimer/",
-    "/en/terms-of-service/",
-    "/en/editorial-policy/",
-    "/en/playgrounds/",
+    ...sitemapRoutes.map(({ id }) => id),
+    ...sitemapRoutes.map(({ en }) => en),
   ];
 
-  // Archive pages intentionally use noindex, so they are not listed here.
+  // Journal archive pages are intentionally noindex and excluded from sitemapRoutes.
   const entries: SitemapEntry[] = staticPages.map((path) => ({
     loc: toAbsoluteUrl(path),
   }));

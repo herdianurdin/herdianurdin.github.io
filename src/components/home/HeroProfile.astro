@@ -1,16 +1,17 @@
 ---
 import { Image } from "astro:assets";
 import { siteConfig } from "../../config/site";
-import { siteTranslation } from "../../i18n";
+import { messages } from "../../i18n";
 import SocialLinks from "../author/SocialLinks.astro";
+import { localizedRoutes } from "../../i18n/routes";
 
 export interface Props {
   language: "id" | "en";
 }
 
 const { language } = Astro.props;
-const t = siteTranslation[language];
-const profileUrl = language === "id" ? "/about/" : "/en/about/";
+const t = messages[language].home;
+const profileUrl = localizedRoutes.staticPages.about[language];
 ---
 
 <section
@@ -35,7 +36,7 @@ const profileUrl = language === "id" ? "/about/" : "/en/about/";
 
   <div class="flex min-w-0 flex-1 flex-col p-6 md:p-8">
     <p class="mb-3 font-mono text-xs font-black uppercase tracking-widest text-brand-fuchsia-readable">
-      {language === "id" ? "TENTANG PENULIS" : "ABOUT THE AUTHOR"}
+      {t.authorBoxLabel}
     </p>
     <h2 id="author-intro-heading" class="mb-2 text-3xl font-black tracking-tight text-white md:text-4xl">
       {siteConfig.author}
@@ -62,7 +63,7 @@ const profileUrl = language === "id" ? "/about/" : "/en/about/";
 
     <div class="mt-5">
       <p class="mb-3 font-mono text-[0.68rem] font-black uppercase tracking-widest text-copy-muted">
-        {language === "id" ? "MEDIA SOSIAL" : "SOCIAL MEDIA"}
+        {t.socialMediaLabel}
       </p>
       <SocialLinks language={language} />
     </div>

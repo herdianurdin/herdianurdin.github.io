@@ -1,12 +1,13 @@
 ---
 import { siteConfig } from "../../config/site";
+import { localizedRoutes } from "../../i18n/routes";
 
 export interface Props {
   currentLang: "id" | "en";
 }
 
 const { currentLang } = Astro.props;
-const homeUrl = currentLang === "id" ? "/" : "/en/";
+const homeUrl = localizedRoutes.staticPages.home[currentLang];
 ---
 
 <div class="min-w-0 font-black uppercase">

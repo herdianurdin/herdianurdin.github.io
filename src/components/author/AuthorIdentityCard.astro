@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import { siteConfig } from "../../config/site";
-import { siteTranslation } from "../../i18n";
+import { messages } from "../../i18n";
 import SocialLinks from "./SocialLinks.astro";
 
 export interface Props {
@@ -9,8 +9,7 @@ export interface Props {
 }
 
 const { language } = Astro.props;
-const t = siteTranslation[language];
-const isId = language === "id";
+const t = messages[language].home;
 ---
 
 <section
@@ -26,7 +25,7 @@ const isId = language === "id";
       widths={[128, 256, 384, 512]}
       sizes="(max-width: 640px) 7rem, 9rem"
       quality={80}
-      alt={isId ? `Foto profil ${siteConfig.author}` : `Profile photo of ${siteConfig.author}`}
+      alt={t.profilePhotoAlt.replace("{author}", siteConfig.author)}
       loading="eager"
       fetchpriority="high"
       decoding="async"
@@ -36,7 +35,7 @@ const isId = language === "id";
 
   <div class="flex min-w-0 w-full flex-col p-5 sm:p-7 md:p-8">
     <p class="mb-1.5 font-mono text-[0.68rem] font-black uppercase tracking-widest text-brand-fuchsia">
-      {isId ? "PROFIL PENULIS" : "AUTHOR PROFILE"}
+      {t.authorProfileLabel}
     </p>
     <h2
       id="author-identity-heading"
@@ -52,10 +51,10 @@ const isId = language === "id";
     <div class="mt-6 grid w-full gap-5 border-t-2 border-border-muted pt-5 sm:mt-7 sm:gap-6 sm:pt-6">
       <div class="space-y-2.5">
         <p class="font-mono text-[0.65rem] font-black uppercase tracking-widest text-copy-muted">
-          {isId ? "PROFIL & KARYA" : "PROFILES & WORK"}
+          {t.profilesAndWorkLabel}
         </p>
         <nav
-          aria-label={isId ? "Profil profesional dan karya penulis" : "Author professional profiles and work"}
+          aria-label={t.professionalProfilesNavLabel}
           class="flex w-full flex-wrap gap-2"
         >
           <a
@@ -87,7 +86,7 @@ const isId = language === "id";
 
       <div class="space-y-2.5">
         <p class="font-mono text-[0.65rem] font-black uppercase tracking-widest text-copy-muted">
-          {isId ? "MEDIA SOSIAL" : "SOCIAL MEDIA"}
+          {t.socialMediaLabel}
         </p>
         <SocialLinks language={language} />
       </div>

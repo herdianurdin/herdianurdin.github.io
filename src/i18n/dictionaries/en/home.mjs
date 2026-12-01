@@ -41,4 +41,12 @@ export const enHome = {
   emptyPostTitle: "The Whiteboard Is Still Clean",
   emptyPostMessage:
     "No journals have been published yet. I am still brewing coffee and preparing an interesting article for you!",
+  authorBoxLabel: "ABOUT THE AUTHOR",
+  authorProfileLabel: "AUTHOR PROFILE",
+  profilesAndWorkLabel: "PROFILES & WORK",
+  socialMediaLabel: "SOCIAL MEDIA",
+  profilePhotoAlt: "Profile photo of {author}",
+  professionalProfilesNavLabel: "Author professional profiles and work",
+  socialLinksNavLabel: "Author social media",
+  opensInNewTab: "(opens in a new tab)",
 };

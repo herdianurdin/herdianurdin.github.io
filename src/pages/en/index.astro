@@ -4,10 +4,11 @@ import EditorialHero from "../../components/home/EditorialHero.astro";
 import HeroProfile from "../../components/home/HeroProfile.astro";
 import Portfolio from "../../components/home/Portfolio.astro";
 import ArticleCard from "../../components/ui/ArticleCard.astro";
-import { siteTranslation } from "../../i18n";
+import { messages } from "../../i18n";
 import { getCollection } from "astro:content";
 
-const siteConfigs = siteTranslation.en;
+const siteMessages = messages.en.site;
+const homeMessages = messages.en.home;
 const allPosts = await getCollection("en", ({ data }) => data.isDraft !== true);
 
 const latestPosts = allPosts
@@ -21,8 +22,8 @@ const latestPosts = allPosts
 ---
 
 <BaseLayout
-  title={siteConfigs.siteTitle}
-  description={siteConfigs.siteDescription}
+  title={siteMessages.siteTitle}
+  description={siteMessages.siteDescription}
   language="en"
   headerVariant="home"
 >
@@ -32,7 +33,7 @@ const latestPosts = allPosts
     <section aria-labelledby="latest-journal-heading" class="mb-16">
       <div class="mb-8 flex items-center gap-4">
         <h2 id="latest-journal-heading" class="shrink-0 text-2xl font-black uppercase tracking-tight md:text-3xl">
-          {siteConfigs.latestJournal}
+          {homeMessages.latestJournal}
         </h2>
         <div class="h-1 flex-grow bg-white" aria-hidden="true"></div>
       </div>
@@ -47,17 +48,17 @@ const latestPosts = allPosts
               href="/en/blog/"
               class="ui-button ui-button--outline"
             >
-              {siteConfigs.openArchive}
+              {homeMessages.openArchive}
             </a>
           </div>
         </>
       ) : (
         <div class="flex flex-col items-center justify-center border-4 border-white bg-surface-card px-6 py-12 text-center shadow-neo-cyan-6">
           <h3 class="mb-3 text-2xl font-black uppercase tracking-tight text-white md:text-3xl">
-            {siteConfigs.emptyPostTitle}
+            {homeMessages.emptyPostTitle}
           </h3>
           <p class="max-w-lg font-mono text-sm leading-relaxed text-copy-muted">
-            {siteConfigs.emptyPostMessage}
+            {homeMessages.emptyPostMessage}
           </p>
         </div>
       )}
