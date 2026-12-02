@@ -21,16 +21,46 @@ function createSkulptMock({ execute = async () => undefined } = {}) {
   return { Skulpt, state };
 }
 
+function createSkulptException(type, message, { filename = "<stdin>", line = 1 } = {}) {
+  return {
+    tp$name: type,
+    traceback: [{ filename, lineno: line }],
+    toString() { return `${type}: ${message} on line ${line}`; },
+  };
+}
+
 const files = Object.assign(Object.create(null), {
   "main.py": "print('hello')",
   "helper.py": "value = 42",
 });
 
+const translations = {
+  errorPrefix: "[ERROR-ID]",
+  pythonSyntaxMessage: "Kesalahan sintaks Python.",
+  pythonUnclosedDelimiterMessage: "Ada tanda pembuka yang belum ditutup.",
+  pythonUnclosedDelimiterHint: "Periksa pasangan tanda kurung.",
+  pythonUnclosedStringMessage: "String belum ditutup.",
+  pythonUnclosedStringHint: "Periksa tanda kutip.",
+  pythonNameMessage: "Nama belum dikenali.",
+  pythonNameHint: "Periksa nama variabel atau fungsi.",
+  pythonErrorLocation: "Lokasi: {location}",
+  pythonErrorLine: "baris {line}",
+  pythonErrorColumn: "kolom {column}",
+  pythonUnknownMessage: "Kesalahan Python tidak dikenal.",
+  pythonUnknownHint: "Periksa kembali kode.",
+};
+
+function translate(key, values = {}, fallback = "") {
+  const template = translations[key] ?? fallback;
+  return String(template).replace(/\{(\w+)\}/g, (match, name) =>
+    Object.hasOwn(values, name) ? String(values[name]) : match,
+  );
+}
+
 test("configures Skulpt with output, Python input, file reader, and execution limits", async () => {
   const mock = createSkulptMock();
   const outputs = [];
   const inputs = [];
-  const translate = (_key, values, fallback) => fallback.replace("{filename}", values.filename ?? "");
   const runtime = createSkulptPythonRuntimeAdapter({
     Skulpt: mock.Skulpt,
     getFiles: () => files,
@@ -53,24 +83,100 @@ test("configures Skulpt with output, Python input, file reader, and execution li
   ]);
 });
 
-test("maps ordinary runtime errors and time-limit errors using existing translation keys", async () => {
-  const ordinary = createSkulptMock({ execute: () => { throw new Error("NameError: missing"); } });
-  const normalRuntime = createSkulptPythonRuntimeAdapter({
-    Skulpt: ordinary.Skulpt, getFiles: () => files, requestInput: async () => "",
-    translate: (key, _values, fallback) => key === "errorPrefix" ? "[ERROR-ID]" : fallback,
+test("normalizes typed Python exceptions and keeps the raw error for diagnostics", async () => {
+  const exception = createSkulptException("NameError", "name 'nilai' is not defined", { line: 3 });
+  const mock = createSkulptMock({ execute: () => { throw exception; } });
+  const runtime = createSkulptPythonRuntimeAdapter({
+    Skulpt: mock.Skulpt, getFiles: () => files, requestInput: async () => "", translate,
   });
-  const normalResult = await normalRuntime.execute({ source: "bad", output() {} });
-  assert.equal(normalResult.status, "error");
-  assert.equal(normalResult.kind, "runtime_error");
-  assert.match(normalResult.message, /\[ERROR-ID\]: Error: NameError: missing/);
 
-  const timeout = createSkulptMock({ execute: () => { const error = new Error("Program exceeded run time limit"); error.tp$name = "TimeLimitError"; throw error; } });
+  const result = await runtime.execute({ source: "print(nilai)", output() {} });
+  assert.equal(result.status, "error");
+  assert.equal(result.kind, "name_error");
+  assert.equal(result.errorType, "NameError");
+  assert.equal(result.location.filename, "main.py");
+  assert.equal(result.location.line, 3);
+  assert.match(result.message, /Nama belum dikenali/);
+  assert.match(result.message, /main\.py, baris 3/);
+  assert.doesNotMatch(result.message, /name 'nilai' is not defined/);
+  assert.match(result.rawError, /name 'nilai' is not defined/);
+});
+
+test("points an unfinished opening delimiter to its source position, not the EOF line", async () => {
+  const source = 'print("Say What!!"';
+  const exception = createSkulptException("SyntaxError", "EOF in multi-line statement", { line: 2 });
+  const mock = createSkulptMock({ execute: () => { throw exception; } });
+  const runtime = createSkulptPythonRuntimeAdapter({
+    Skulpt: mock.Skulpt, getFiles: () => files, requestInput: async () => "", translate,
+  });
+
+  const result = await runtime.execute({ source, output() {} });
+  assert.equal(result.kind, "syntax_error");
+  assert.deepEqual(result.location, { filename: "main.py", line: 1, column: 6 });
+  assert.match(result.message, /Ada tanda pembuka yang belum ditutup/);
+  assert.match(result.message, /main\.py, baris 1, kolom 6/);
+  assert.doesNotMatch(result.message, /EOF in multi-line statement/);
+});
+
+test("detects an unclosed string without confusing its contents for delimiters", async () => {
+  const source = "print('teks [ masih terbuka)";
+  const exception = createSkulptException("SyntaxError", "EOF in multi-line string", { line: 1 });
+  const mock = createSkulptMock({ execute: () => { throw exception; } });
+  const runtime = createSkulptPythonRuntimeAdapter({
+    Skulpt: mock.Skulpt, getFiles: () => files, requestInput: async () => "", translate,
+  });
+
+  const result = await runtime.execute({ source, output() {} });
+  assert.equal(result.kind, "syntax_error");
+  assert.equal(result.location.line, 1);
+  assert.equal(result.location.column, 7);
+  assert.match(result.message, /String belum ditutup/);
+});
+
+test("uses the traceback filename to inspect syntax errors in imported workspace files", async () => {
+  const workspaceFiles = Object.assign(Object.create(null), files, {
+    "helper.py": "def helper():\n    print('not closed'",
+  });
+  const exception = createSkulptException("SyntaxError", "EOF in multi-line statement", {
+    filename: "helper.py", line: 3,
+  });
+  const mock = createSkulptMock({ execute: () => { throw exception; } });
+  const runtime = createSkulptPythonRuntimeAdapter({
+    Skulpt: mock.Skulpt, getFiles: () => workspaceFiles, requestInput: async () => "", translate,
+  });
+
+  const result = await runtime.execute({ source: "import helper", output() {} });
+  assert.equal(result.location.filename, "helper.py");
+  assert.equal(result.location.line, 2);
+  assert.match(result.message, /helper\.py, baris 2/);
+});
+
+test("maps time-limit errors without exposing the raw English runtime message", async () => {
+  const timeout = createSkulptMock({
+    execute: () => { throw createSkulptException("TimeLimitError", "Program exceeded run time limit"); },
+  });
   const timeoutRuntime = createSkulptPythonRuntimeAdapter({
     Skulpt: timeout.Skulpt, getFiles: () => files, requestInput: async () => "",
   });
   const timeoutResult = await timeoutRuntime.execute({ source: "while True: pass", output() {} });
   assert.equal(timeoutResult.kind, "time_limit");
   assert.match(timeoutResult.message, /10-second execution limit/);
+  assert.doesNotMatch(timeoutResult.message, /Program exceeded run time limit/);
+  assert.match(timeoutResult.rawError, /Program exceeded run time limit/);
+});
+
+test("falls back to a localized generic diagnostic for unknown JavaScript-side errors", async () => {
+  const mock = createSkulptMock({ execute: () => { throw new Error("unexpected native failure"); } });
+  const runtime = createSkulptPythonRuntimeAdapter({
+    Skulpt: mock.Skulpt, getFiles: () => files, requestInput: async () => "", translate,
+  });
+  const result = await runtime.execute({ source: "print('hello')", output() {} });
+
+  assert.equal(result.kind, "runtime_error");
+  assert.equal(result.errorType, "UnknownError");
+  assert.match(result.message, /Kesalahan Python tidak dikenal/);
+  assert.doesNotMatch(result.message, /unexpected native failure/);
+  assert.match(result.rawError, /unexpected native failure/);
 });
 
 test("reports missing project files through the injected translation fallback", async () => {

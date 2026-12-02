@@ -1,0 +1,540 @@
+--- a/src/scripts/playground/adapters/python/skulpt-python-runtime-adapter.mjs
++++ b/src/scripts/playground/adapters/python/skulpt-python-runtime-adapter.mjs
+@@ -1,5 +1,26 @@
+ const DEFAULT_EXECUTION_LIMIT_MS = 10_000;
+ const DEFAULT_YIELD_INTERVAL_MS = 25;
++
++const PYTHON_ERROR_DIAGNOSTICS = Object.freeze({
++  SyntaxError: { kind: "syntax_error", messageKey: "pythonSyntaxMessage", hintKey: "pythonSyntaxHint" },
++  IndentationError: { kind: "indentation_error", messageKey: "pythonIndentationMessage", hintKey: "pythonIndentationHint" },
++  NameError: { kind: "name_error", messageKey: "pythonNameMessage", hintKey: "pythonNameHint" },
++  UnboundLocalError: { kind: "name_error", messageKey: "pythonUnboundLocalMessage", hintKey: "pythonUnboundLocalHint" },
++  TypeError: { kind: "type_error", messageKey: "pythonTypeMessage", hintKey: "pythonTypeHint" },
++  ZeroDivisionError: { kind: "zero_division_error", messageKey: "pythonZeroDivisionMessage", hintKey: "pythonZeroDivisionHint" },
++  ImportError: { kind: "import_error", messageKey: "pythonImportMessage", hintKey: "pythonImportHint" },
++  ModuleNotFoundError: { kind: "import_error", messageKey: "pythonImportMessage", hintKey: "pythonImportHint" },
++  IndexError: { kind: "index_error", messageKey: "pythonIndexMessage", hintKey: "pythonIndexHint" },
++  KeyError: { kind: "key_error", messageKey: "pythonKeyMessage", hintKey: "pythonKeyHint" },
++  AttributeError: { kind: "attribute_error", messageKey: "pythonAttributeMessage", hintKey: "pythonAttributeHint" },
++  ValueError: { kind: "value_error", messageKey: "pythonValueMessage", hintKey: "pythonValueHint" },
++  AssertionError: { kind: "assertion_error", messageKey: "pythonAssertionMessage", hintKey: "pythonAssertionHint" },
++  OverflowError: { kind: "overflow_error", messageKey: "pythonOverflowMessage", hintKey: "pythonOverflowHint" },
++  IOError: { kind: "io_error", messageKey: "pythonIOMessage", hintKey: "pythonIOHint" },
++  OSError: { kind: "io_error", messageKey: "pythonIOMessage", hintKey: "pythonIOHint" },
++  FileNotFoundError: { kind: "io_error", messageKey: "pythonIOMessage", hintKey: "pythonIOHint" },
++  RuntimeError: { kind: "runtime_error", messageKey: "pythonRuntimeMessage", hintKey: "pythonRuntimeHint" },
++});
+ 
+ export function isSkulptRuntimeCompatible(Skulpt) {
+   return Boolean(
+@@ -16,6 +37,146 @@
+     String(fallback).replace(/\{(\w+)\}/g, (match, name) =>
+       Object.hasOwn(values, name) ? String(values[name]) : match,
+     );
++}
++
++function getRawError(error, fallback) {
++  try {
++    const value = error?.toString?.();
++    return typeof value === "string" && value ? value : fallback;
++  } catch {
++    return fallback;
++  }
++}
++
++function getErrorType(error) {
++  if (typeof error?.tp$name === "string" && error.tp$name) return error.tp$name;
++  if (typeof error?.ob$type?.tp$name === "string" && error.ob$type.tp$name) {
++    return error.ob$type.tp$name;
++  }
++  return "UnknownError";
++}
++
++function getTracebackLocation(error) {
++  const frames = Array.isArray(error?.traceback) ? error.traceback : [];
++  const frame = frames.find((candidate) =>
++    candidate && (
++      (Number.isSafeInteger(candidate.lineno) && candidate.lineno > 0) ||
++      (typeof candidate.filename === "string" && candidate.filename.trim())
++    ),
++  );
++
++  if (!frame) return null;
++
++  const rawFilename = typeof frame.filename === "string" && frame.filename.trim()
++    ? frame.filename
++    : "main.py";
++  return {
++    filename: rawFilename === "<stdin>" || rawFilename === "<unknown>" ? "main.py" : rawFilename.replace(/^\.\//, ""),
++    ...(Number.isSafeInteger(frame.lineno) && frame.lineno > 0 ? { line: frame.lineno } : {}),
++  };
++}
++
++/**
++ * Locate an unfinished quote or opening delimiter without treating comments
++ * and quoted text as Python syntax. This is only used for Skulpt's EOF tokenizer
++ * errors; it is not intended to replace Python's parser.
++ */
++function findUnclosedToken(source) {
++  const delimiters = [];
++  let quote = null;
++  let tripleQuoted = false;
++  let quoteStart = -1;
++  let escaped = false;
++
++  for (let index = 0; index < source.length; index += 1) {
++    const character = source[index];
++
++    if (quote) {
++      if (escaped) {
++        escaped = false;
++        continue;
++      }
++      if (character === "\\") {
++        escaped = true;
++        continue;
++      }
++      if (tripleQuoted) {
++        if (source.startsWith(quote.repeat(3), index)) {
++          quote = null;
++          tripleQuoted = false;
++          index += 2;
++        }
++        continue;
++      }
++      if (character === quote) {
++        quote = null;
++        continue;
++      }
++      if (character === "\n" || character === "\r") {
++        return { kind: "unclosed_string", index: quoteStart };
++      }
++      continue;
++    }
++
++    if (character === "#") {
++      const newline = source.indexOf("\n", index);
++      if (newline === -1) break;
++      index = newline;
++      continue;
++    }
++
++    if (character === "'" || character === '"') {
++      quote = character;
++      tripleQuoted = source.startsWith(character.repeat(3), index);
++      quoteStart = index;
++      if (tripleQuoted) index += 2;
++      continue;
++    }
++
++    if (character === "(" || character === "[" || character === "{") {
++      delimiters.push({ character, index });
++      continue;
++    }
++
++    if (character === ")" || character === "]" || character === "}") {
++      const expected = character === ")" ? "(" : character === "]" ? "[" : "{";
++      if (delimiters.at(-1)?.character === expected) delimiters.pop();
++    }
++  }
++
++  if (quote) return { kind: "unclosed_string", index: quoteStart };
++  if (delimiters.length > 0) {
++    const opening = delimiters.at(-1);
++    return { kind: "unclosed_delimiter", index: opening.index };
++  }
++  return null;
++}
++
++function getSourcePosition(source, index) {
++  const before = source.slice(0, index);
++  const lines = before.split(/\r\n|\r|\n/);
++  return {
++    line: lines.length,
++    column: lines.at(-1).length + 1,
++  };
++}
++
++function getDiagnosticSource(filename, fallbackSource, getFiles) {
++  if (!filename || filename === "main.py") return fallbackSource;
++
++  try {
++    const files = getFiles();
++    const candidates = [filename, filename.replace(/^\.\//, ""), filename.split("/").at(-1)];
++    for (const candidate of candidates) {
++      if (candidate && files && Object.hasOwn(files, candidate) && typeof files[candidate] === "string") {
++        return files[candidate];
++      }
++    }
++  } catch {
++    // Diagnostics should never hide the original Python exception.
++  }
++
++  return fallbackSource;
+ }
+ 
+ /**
+@@ -56,19 +217,83 @@
+     throw new Error(t("fileNotFoundError", { filename }, "File not found: '{filename}'"));
+   }
+ 
+-  function mapRuntimeError(error) {
+-    const rawError = error?.toString?.() ?? t("unknownError", {}, "Unknown error");
++  function mapRuntimeError(error, source) {
++    const rawError = getRawError(error, t("unknownError", {}, "Unknown error"));
++    const errorType = getErrorType(error);
+     const isTimeLimitError =
+-      error?.tp$name === "TimeLimitError" ||
++      errorType === "TimeLimitError" ||
+       /TimeLimitError|Program exceeded run time limit/i.test(rawError);
+-    const message = isTimeLimitError
+-      ? `\n${t("programStoppedMessage", { seconds: executionLimitMs / 1000 }, "[PROGRAM STOPPED] The {seconds}-second execution limit was reached.")}\n${rawError}\n`
+-      : `\n${t("errorPrefix", {}, "[ERROR]")}: ${rawError}\n`;
++
++    if (isTimeLimitError) {
++      return {
++        status: "error",
++        kind: "time_limit",
++        errorType,
++        location: null,
++        message: `\n${t("programStoppedMessage", { seconds: executionLimitMs / 1000 }, "[PROGRAM STOPPED] The {seconds}-second execution limit was reached.")}\n`,
++        rawError,
++      };
++    }
++
++    const diagnostic = PYTHON_ERROR_DIAGNOSTICS[errorType] ?? {
++      kind: "runtime_error",
++      messageKey: "pythonUnknownMessage",
++      hintKey: "pythonUnknownHint",
++    };
++    let location = getTracebackLocation(error);
++    let messageKey = diagnostic.messageKey;
++    let hintKey = diagnostic.hintKey;
++
++    if (errorType === "SyntaxError") {
++      const isUnclosedStatement = /EOF in multi-line statement/i.test(rawError);
++      const isUnclosedString = /EOF in multi-line string/i.test(rawError);
++
++      if (isUnclosedStatement || isUnclosedString) {
++        const diagnosticSource = getDiagnosticSource(location?.filename, source, getFiles);
++        const unfinishedToken = findUnclosedToken(diagnosticSource);
++
++        if (unfinishedToken && (isUnclosedStatement || unfinishedToken.kind === "unclosed_string")) {
++          const position = getSourcePosition(diagnosticSource, unfinishedToken.index);
++          location = {
++            filename: location?.filename || "main.py",
++            ...position,
++          };
++          if (unfinishedToken.kind === "unclosed_string") {
++            messageKey = "pythonUnclosedStringMessage";
++            hintKey = "pythonUnclosedStringHint";
++          } else {
++            messageKey = "pythonUnclosedDelimiterMessage";
++            hintKey = "pythonUnclosedDelimiterHint";
++          }
++        } else if (isUnclosedStatement) {
++          messageKey = "pythonIncompleteStatementMessage";
++          hintKey = "pythonIncompleteStatementHint";
++        }
++      }
++    }
++
++    const locationParts = [];
++    if (location?.filename) locationParts.push(location.filename);
++    if (location?.line) locationParts.push(t("pythonErrorLine", { line: location.line }, "line {line}"));
++    if (location?.column) locationParts.push(t("pythonErrorColumn", { column: location.column }, "column {column}"));
++    const locationText = locationParts.length > 0 ? locationParts.join(", ") : "";
++
++    const messageParts = [
++      `\n${t("errorPrefix", {}, "[ERROR]")}: ${t(messageKey, {}, "An error occurred while running the Python program.")}`,
++    ];
++    if (locationText) {
++      messageParts.push(`\n${t("pythonErrorLocation", { location: locationText }, "Location: {location}")}`);
++    }
++    if (hintKey) {
++      messageParts.push(`\n${t(hintKey, {}, "Check the code and try again.")}`);
++    }
+ 
+     return {
+       status: "error",
+-      kind: isTimeLimitError ? "time_limit" : "runtime_error",
+-      message,
++      kind: diagnostic.kind,
++      errorType,
++      location,
++      message: `${messageParts.join("")}\n`,
+       rawError,
+     };
+   }
+@@ -104,7 +329,7 @@
+         return { status: "completed", executionId: currentExecution };
+       } catch (error) {
+         if (disposed) return { status: "disposed" };
+-        return { ...mapRuntimeError(error), executionId: currentExecution };
++        return { ...mapRuntimeError(error, source), executionId: currentExecution };
+       }
+     },
+ 
+--- a/src/i18n/dictionaries/id/features/python-playground.mjs
++++ b/src/i18n/dictionaries/id/features/python-playground.mjs
+@@ -108,6 +108,47 @@
+     fileNotFoundError: "File tidak ditemukan: '{filename}'",
+     inputAriaLabel: "Input Python: {prompt}",
+     inputAriaDefault: "Input Python",
++    pythonSyntaxMessage: "Ada kesalahan sintaks pada kode Python.",
++    pythonSyntaxHint: "Periksa penulisan perintah, tanda kurung, dan tanda kutip.",
++    pythonUnclosedDelimiterMessage: "Ada tanda pembuka yang belum memiliki pasangan penutup.",
++    pythonUnclosedDelimiterHint: "Periksa pasangan tanda kurung (), kurung siku [], atau kurung kurawal {}.",
++    pythonUnclosedStringMessage: "String belum ditutup dengan tanda kutip.",
++    pythonUnclosedStringHint: "Pastikan tanda kutip pembuka memiliki tanda kutip penutup yang sesuai.",
++    pythonIncompleteStatementMessage: "Pernyataan Python belum selesai ketika kode berakhir.",
++    pythonIncompleteStatementHint: "Periksa baris lanjutan atau ekspresi yang belum diselesaikan di akhir kode.",
++    pythonIndentationMessage: "Indentasi kode Python tidak konsisten.",
++    pythonIndentationHint: "Periksa penggunaan spasi atau tab dan samakan indentasi dalam satu blok kode.",
++    pythonNameMessage: "Nama variabel atau fungsi belum dikenali.",
++    pythonNameHint: "Periksa ejaan nama dan pastikan variabel atau fungsi sudah dibuat sebelum digunakan.",
++    pythonUnboundLocalMessage: "Variabel lokal digunakan sebelum memiliki nilai.",
++    pythonUnboundLocalHint: "Pastikan variabel diberi nilai sebelum dibaca di dalam fungsi.",
++    pythonTypeMessage: "Operasi atau pemanggilan menggunakan tipe data yang tidak sesuai.",
++    pythonTypeHint: "Periksa tipe data dan pastikan operasi yang digunakan cocok dengan nilainya.",
++    pythonZeroDivisionMessage: "Program mencoba membagi angka dengan nol.",
++    pythonZeroDivisionHint: "Periksa nilai pembagi sebelum melakukan operasi pembagian.",
++    pythonImportMessage: "Modul yang diminta tidak dapat ditemukan atau dimuat.",
++    pythonImportHint: "Periksa nama modul, pastikan file tersedia di workspace, dan cek penulisan perintah import.",
++    pythonIndexMessage: "Indeks berada di luar jangkauan data.",
++    pythonIndexHint: "Periksa panjang list atau urutan data sebelum mengambil elemennya.",
++    pythonKeyMessage: "Kunci yang diminta tidak ditemukan pada dictionary.",
++    pythonKeyHint: "Periksa ejaan kunci atau pastikan kunci tersebut sudah ada.",
++    pythonAttributeMessage: "Objek tidak memiliki atribut atau metode yang diminta.",
++    pythonAttributeHint: "Periksa tipe objek dan nama atribut atau metode yang digunakan.",
++    pythonValueMessage: "Nilai yang diberikan tidak sesuai dengan operasi yang dijalankan.",
++    pythonValueHint: "Periksa format dan isi nilai sebelum menggunakannya.",
++    pythonAssertionMessage: "Pemeriksaan kondisi (assert) tidak terpenuhi.",
++    pythonAssertionHint: "Periksa kembali kondisi yang harus bernilai benar.",
++    pythonOverflowMessage: "Nilai hasil perhitungan melebihi batas yang dapat ditangani.",
++    pythonOverflowHint: "Periksa rentang nilai dan sederhanakan perhitungan bila diperlukan.",
++    pythonIOMessage: "Terjadi masalah saat membaca atau mengakses file.",
++    pythonIOHint: "Periksa nama file, lokasi file, dan ketersediaan file di workspace.",
++    pythonRuntimeMessage: "Program mengalami kesalahan ketika dijalankan.",
++    pythonRuntimeHint: "Periksa alur program dan baris kode yang ditunjukkan pada lokasi error.",
++    pythonUnknownMessage: "Terjadi kesalahan yang belum dapat dikenali.",
++    pythonUnknownHint: "Periksa kembali kode. Jika masalah berlanjut, catat detail teknis error untuk diperiksa.",
++    pythonErrorLocation: "Lokasi: {location}",
++    pythonErrorLine: "baris {line}",
++    pythonErrorColumn: "kolom {column}",
+     unknownError: "Kesalahan tidak diketahui",
+     runningButton: "MENJALANKAN",
+     programStoppedMessage: "[PROGRAM DIHENTIKAN] Batas waktu eksekusi {seconds} detik tercapai.",
+--- a/src/i18n/dictionaries/en/features/python-playground.mjs
++++ b/src/i18n/dictionaries/en/features/python-playground.mjs
+@@ -108,6 +108,47 @@
+     fileNotFoundError: "File not found: '{filename}'",
+     inputAriaLabel: "Python input: {prompt}",
+     inputAriaDefault: "Python input",
++    pythonSyntaxMessage: "There is a syntax error in the Python code.",
++    pythonSyntaxHint: "Check the statement, parentheses, and quotation marks.",
++    pythonUnclosedDelimiterMessage: "An opening delimiter does not have a matching closing delimiter.",
++    pythonUnclosedDelimiterHint: "Check the matching parentheses (), square brackets [], or curly braces {}.",
++    pythonUnclosedStringMessage: "A string is missing its closing quotation mark.",
++    pythonUnclosedStringHint: "Make sure every opening quotation mark has a matching closing quotation mark.",
++    pythonIncompleteStatementMessage: "A Python statement was not finished before the code ended.",
++    pythonIncompleteStatementHint: "Check for a continued line or an expression that was left unfinished at the end of the code.",
++    pythonIndentationMessage: "The Python code has inconsistent indentation.",
++    pythonIndentationHint: "Check the use of spaces or tabs and keep indentation consistent within a code block.",
++    pythonNameMessage: "A variable or function name is not recognized.",
++    pythonNameHint: "Check the spelling and make sure the variable or function is defined before it is used.",
++    pythonUnboundLocalMessage: "A local variable is used before it has a value.",
++    pythonUnboundLocalHint: "Make sure the variable receives a value before it is read inside the function.",
++    pythonTypeMessage: "An operation or function call uses an incompatible data type.",
++    pythonTypeHint: "Check the data types and make sure the operation is suitable for the values.",
++    pythonZeroDivisionMessage: "The program tried to divide a number by zero.",
++    pythonZeroDivisionHint: "Check the divisor before performing the division.",
++    pythonImportMessage: "The requested module could not be found or loaded.",
++    pythonImportHint: "Check the module name, make sure its file exists in the workspace, and review the import statement.",
++    pythonIndexMessage: "The index is outside the range of the data.",
++    pythonIndexHint: "Check the list length or data sequence before accessing an item.",
++    pythonKeyMessage: "The requested key was not found in the dictionary.",
++    pythonKeyHint: "Check the key spelling or make sure the key exists.",
++    pythonAttributeMessage: "The object does not have the requested attribute or method.",
++    pythonAttributeHint: "Check the object's type and the attribute or method name.",
++    pythonValueMessage: "The supplied value is not suitable for the operation.",
++    pythonValueHint: "Check the value's format and contents before using it.",
++    pythonAssertionMessage: "An assertion condition was not satisfied.",
++    pythonAssertionHint: "Review the condition that is expected to evaluate to true.",
++    pythonOverflowMessage: "A calculated value exceeded the range that can be handled.",
++    pythonOverflowHint: "Check the value range and simplify the calculation if needed.",
++    pythonIOMessage: "A problem occurred while reading or accessing a file.",
++    pythonIOHint: "Check the file name, file location, and whether the file is available in the workspace.",
++    pythonRuntimeMessage: "The program encountered an error while running.",
++    pythonRuntimeHint: "Review the program flow and the code at the reported error location.",
++    pythonUnknownMessage: "An error occurred that could not be identified.",
++    pythonUnknownHint: "Review the code. If the problem continues, record the technical error details for further investigation.",
++    pythonErrorLocation: "Location: {location}",
++    pythonErrorLine: "line {line}",
++    pythonErrorColumn: "column {column}",
+     unknownError: "Unknown error",
+     runningButton: "RUNNING",
+     programStoppedMessage: "[PROGRAM STOPPED] The {seconds}-second execution limit was reached.",
+--- a/tests/python-runtime-adapter.test.mjs
++++ b/tests/python-runtime-adapter.test.mjs
+@@ -21,16 +21,46 @@
+   return { Skulpt, state };
+ }
+ 
++function createSkulptException(type, message, { filename = "<stdin>", line = 1 } = {}) {
++  return {
++    tp$name: type,
++    traceback: [{ filename, lineno: line }],
++    toString() { return `${type}: ${message} on line ${line}`; },
++  };
++}
++
+ const files = Object.assign(Object.create(null), {
+   "main.py": "print('hello')",
+   "helper.py": "value = 42",
+ });
+ 
++const translations = {
++  errorPrefix: "[ERROR-ID]",
++  pythonSyntaxMessage: "Kesalahan sintaks Python.",
++  pythonUnclosedDelimiterMessage: "Ada tanda pembuka yang belum ditutup.",
++  pythonUnclosedDelimiterHint: "Periksa pasangan tanda kurung.",
++  pythonUnclosedStringMessage: "String belum ditutup.",
++  pythonUnclosedStringHint: "Periksa tanda kutip.",
++  pythonNameMessage: "Nama belum dikenali.",
++  pythonNameHint: "Periksa nama variabel atau fungsi.",
++  pythonErrorLocation: "Lokasi: {location}",
++  pythonErrorLine: "baris {line}",
++  pythonErrorColumn: "kolom {column}",
++  pythonUnknownMessage: "Kesalahan Python tidak dikenal.",
++  pythonUnknownHint: "Periksa kembali kode.",
++};
++
++function translate(key, values = {}, fallback = "") {
++  const template = translations[key] ?? fallback;
++  return String(template).replace(/\{(\w+)\}/g, (match, name) =>
++    Object.hasOwn(values, name) ? String(values[name]) : match,
++  );
++}
++
+ test("configures Skulpt with output, Python input, file reader, and execution limits", async () => {
+   const mock = createSkulptMock();
+   const outputs = [];
+   const inputs = [];
+-  const translate = (_key, values, fallback) => fallback.replace("{filename}", values.filename ?? "");
+   const runtime = createSkulptPythonRuntimeAdapter({
+     Skulpt: mock.Skulpt,
+     getFiles: () => files,
+@@ -53,24 +83,100 @@
+   ]);
+ });
+ 
+-test("maps ordinary runtime errors and time-limit errors using existing translation keys", async () => {
+-  const ordinary = createSkulptMock({ execute: () => { throw new Error("NameError: missing"); } });
+-  const normalRuntime = createSkulptPythonRuntimeAdapter({
+-    Skulpt: ordinary.Skulpt, getFiles: () => files, requestInput: async () => "",
+-    translate: (key, _values, fallback) => key === "errorPrefix" ? "[ERROR-ID]" : fallback,
+-  });
+-  const normalResult = await normalRuntime.execute({ source: "bad", output() {} });
+-  assert.equal(normalResult.status, "error");
+-  assert.equal(normalResult.kind, "runtime_error");
+-  assert.match(normalResult.message, /\[ERROR-ID\]: Error: NameError: missing/);
+-
+-  const timeout = createSkulptMock({ execute: () => { const error = new Error("Program exceeded run time limit"); error.tp$name = "TimeLimitError"; throw error; } });
++test("normalizes typed Python exceptions and keeps the raw error for diagnostics", async () => {
++  const exception = createSkulptException("NameError", "name 'nilai' is not defined", { line: 3 });
++  const mock = createSkulptMock({ execute: () => { throw exception; } });
++  const runtime = createSkulptPythonRuntimeAdapter({
++    Skulpt: mock.Skulpt, getFiles: () => files, requestInput: async () => "", translate,
++  });
++
++  const result = await runtime.execute({ source: "print(nilai)", output() {} });
++  assert.equal(result.status, "error");
++  assert.equal(result.kind, "name_error");
++  assert.equal(result.errorType, "NameError");
++  assert.equal(result.location.filename, "main.py");
++  assert.equal(result.location.line, 3);
++  assert.match(result.message, /Nama belum dikenali/);
++  assert.match(result.message, /main\.py, baris 3/);
++  assert.doesNotMatch(result.message, /name 'nilai' is not defined/);
++  assert.match(result.rawError, /name 'nilai' is not defined/);
++});
++
++test("points an unfinished opening delimiter to its source position, not the EOF line", async () => {
++  const source = 'print("Say What!!"';
++  const exception = createSkulptException("SyntaxError", "EOF in multi-line statement", { line: 2 });
++  const mock = createSkulptMock({ execute: () => { throw exception; } });
++  const runtime = createSkulptPythonRuntimeAdapter({
++    Skulpt: mock.Skulpt, getFiles: () => files, requestInput: async () => "", translate,
++  });
++
++  const result = await runtime.execute({ source, output() {} });
++  assert.equal(result.kind, "syntax_error");
++  assert.deepEqual(result.location, { filename: "main.py", line: 1, column: 6 });
++  assert.match(result.message, /Ada tanda pembuka yang belum ditutup/);
++  assert.match(result.message, /main\.py, baris 1, kolom 6/);
++  assert.doesNotMatch(result.message, /EOF in multi-line statement/);
++});
++
++test("detects an unclosed string without confusing its contents for delimiters", async () => {
++  const source = "print('teks [ masih terbuka)";
++  const exception = createSkulptException("SyntaxError", "EOF in multi-line string", { line: 1 });
++  const mock = createSkulptMock({ execute: () => { throw exception; } });
++  const runtime = createSkulptPythonRuntimeAdapter({
++    Skulpt: mock.Skulpt, getFiles: () => files, requestInput: async () => "", translate,
++  });
++
++  const result = await runtime.execute({ source, output() {} });
++  assert.equal(result.kind, "syntax_error");
++  assert.equal(result.location.line, 1);
++  assert.equal(result.location.column, 7);
++  assert.match(result.message, /String belum ditutup/);
++});
++
++test("uses the traceback filename to inspect syntax errors in imported workspace files", async () => {
++  const workspaceFiles = Object.assign(Object.create(null), files, {
++    "helper.py": "def helper():\n    print('not closed'",
++  });
++  const exception = createSkulptException("SyntaxError", "EOF in multi-line statement", {
++    filename: "helper.py", line: 3,
++  });
++  const mock = createSkulptMock({ execute: () => { throw exception; } });
++  const runtime = createSkulptPythonRuntimeAdapter({
++    Skulpt: mock.Skulpt, getFiles: () => workspaceFiles, requestInput: async () => "", translate,
++  });
++
++  const result = await runtime.execute({ source: "import helper", output() {} });
++  assert.equal(result.location.filename, "helper.py");
++  assert.equal(result.location.line, 2);
++  assert.match(result.message, /helper\.py, baris 2/);
++});
++
++test("maps time-limit errors without exposing the raw English runtime message", async () => {
++  const timeout = createSkulptMock({
++    execute: () => { throw createSkulptException("TimeLimitError", "Program exceeded run time limit"); },
++  });
+   const timeoutRuntime = createSkulptPythonRuntimeAdapter({
+     Skulpt: timeout.Skulpt, getFiles: () => files, requestInput: async () => "",
+   });
+   const timeoutResult = await timeoutRuntime.execute({ source: "while True: pass", output() {} });
+   assert.equal(timeoutResult.kind, "time_limit");
+   assert.match(timeoutResult.message, /10-second execution limit/);
++  assert.doesNotMatch(timeoutResult.message, /Program exceeded run time limit/);
++  assert.match(timeoutResult.rawError, /Program exceeded run time limit/);
++});
++
++test("falls back to a localized generic diagnostic for unknown JavaScript-side errors", async () => {
++  const mock = createSkulptMock({ execute: () => { throw new Error("unexpected native failure"); } });
++  const runtime = createSkulptPythonRuntimeAdapter({
++    Skulpt: mock.Skulpt, getFiles: () => files, requestInput: async () => "", translate,
++  });
++  const result = await runtime.execute({ source: "print('hello')", output() {} });
++
++  assert.equal(result.kind, "runtime_error");
++  assert.equal(result.errorType, "UnknownError");
++  assert.match(result.message, /Kesalahan Python tidak dikenal/);
++  assert.doesNotMatch(result.message, /unexpected native failure/);
++  assert.match(result.rawError, /unexpected native failure/);
+ });
+ 
+ test("reports missing project files through the injected translation fallback", async () => {
