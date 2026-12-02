@@ -1,6 +1,15 @@
 const DEFAULT_EXECUTION_LIMIT_MS = 10_000;
 const DEFAULT_YIELD_INTERVAL_MS = 25;
 
+export function isSkulptRuntimeCompatible(Skulpt) {
+  return Boolean(
+    Skulpt &&
+      typeof Skulpt.configure === "function" &&
+      typeof Skulpt.importMainWithBody === "function" &&
+      typeof Skulpt.misceval?.asyncToPromise === "function",
+  );
+}
+
 function makeTranslator(translate) {
   if (typeof translate === "function") return translate;
   return (_key, values = {}, fallback = "") =>
@@ -21,9 +30,7 @@ export function createSkulptPythonRuntimeAdapter({
   executionLimitMs = DEFAULT_EXECUTION_LIMIT_MS,
   yieldIntervalMs = DEFAULT_YIELD_INTERVAL_MS,
 } = {}) {
-  if (!Skulpt || typeof Skulpt.configure !== "function" ||
-      typeof Skulpt.importMainWithBody !== "function" ||
-      typeof Skulpt.misceval?.asyncToPromise !== "function") {
+  if (!isSkulptRuntimeCompatible(Skulpt)) {
     throw new TypeError("A compatible Skulpt runtime must be provided.");
   }
   if (typeof getFiles !== "function") throw new TypeError("getFiles must be a function.");

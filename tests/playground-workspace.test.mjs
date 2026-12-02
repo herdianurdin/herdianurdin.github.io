@@ -444,6 +444,23 @@ test("Python policy protects main.py and returns it as the active-file fallback"
     "reserved_python_module_name",
   );
   assertErrorCode(
+    () => addFile(workspace, "main.py", "print('replacement')", pythonFilePolicy),
+    "reserved_python_module_name",
+  );
+  assertErrorCode(
+    () => renameFile(workspace, "helper.py", "main.py", pythonFilePolicy),
+    "reserved_python_module_name",
+  );
+  assert.deepEqual(pythonFilePolicy.validatePath("main.py"), { valid: true });
+  assert.equal(
+    pythonFilePolicy.validatePath("main.py", { operation: "add" }).code,
+    "reserved_python_module_name",
+  );
+  assert.equal(
+    pythonFilePolicy.validatePath("main.py", { operation: "rename" }).code,
+    "reserved_python_module_name",
+  );
+  assertErrorCode(
     () => addFile(workspace, "folder/helper.py", "", pythonFilePolicy),
     "invalid_python_filename",
   );

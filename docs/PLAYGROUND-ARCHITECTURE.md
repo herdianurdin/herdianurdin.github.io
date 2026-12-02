@@ -1,13 +1,13 @@
 # Arsitektur Playground Jurnal IT
 
-**Status:** Draft implementasi bertahap
-**Versi:** 0.3
-**Tanggal:** 30 November 2026
-**Basis audit:** `main` — commit `49478959a4b6b6c050b3d60d19067ea09b5079dc`
+**Status:** Implementasi inti terintegrasi — Fase A–F; verifikasi build final masih terbuka
+**Versi:** 0.4
+**Tanggal:** 2 Desember 2026
+**Basis audit:** working tree lokal setelah integrasi patch 0001–0004d, diperbarui 2 Desember 2026
 
 Dokumen ini menetapkan batas tanggung jawab dan kontrak awal untuk refaktor Playground Jurnal IT. Targetnya bukan membuat satu aplikasi universal yang memaksakan Python, Web, dan SQL memakai UI/runtime yang sama. Targetnya adalah menyediakan **core kecil yang stabil**, lalu setiap jenis Playground menyusun UI dan adapter sesuai kebutuhannya.
 
-Dokumen ini merupakan spesifikasi dan catatan implementasi bertahap. Fase A–B membangun model workspace generik dan policy Python; Fase C menambahkan codec/repository yang kompatibel dengan localStorage v1; Fase D menambahkan controller autosave; Fase E memisahkan adapter CodeMirror dan Skulpt. Fase F mulai memisahkan shell UI dan splitter dari komposisi khusus Python. Perilaku Python yang sudah ada dipertahankan melalui ID DOM dan kontrak panel yang stabil; uji visual lintas browser tetap perlu dilakukan setelah patch diterapkan.
+Dokumen ini merupakan spesifikasi dan catatan implementasi refaktor Python Playground. Fase A–F telah diintegrasikan secara bertahap: workspace core dan policy Python, kompatibilitas storage, autosave controller, adapter CodeMirror/Skulpt, serta shared UI shell. Laporan terakhir menunjukkan 114 unit test lulus dan QA browser dinyatakan aman oleh pengembang. Hasil akhir `npm run build` dan `astro check` belum dikonfirmasi dalam catatan ini, sehingga gerbang verifikasi build tetap terbuka. Fase G masih mencakup penyelarasan dokumentasi dan cleanup yang memang diperlukan.
 
 ---
 
@@ -325,6 +325,8 @@ autosave.dispose();
 
 `dispose()` harus membatalkan timer/listener milik controller. Event `pagehide` dan `visibilitychange` tetap diintegrasikan pada entrypoint browser, bukan menjadi ketergantungan domain.
 
+Pada implementasi Python saat ini, `pagehide` dan `visibilitychange` digunakan untuk melakukan flush autosave. Jangan menjalankan `editor.destroy()` atau `runtime.dispose()` secara otomatis dari handler `pagehide`: halaman dapat masuk ke Back/Forward Cache (BFCache) dan dipulihkan kembali dengan state JavaScript yang sama. Teardown editor/runtime dilakukan hanya ketika adapter benar-benar di-unmount secara eksplisit. Jika kelak digunakan navigasi client-side atau mount/unmount dinamis, lifecycle tersebut harus menangani cleanup dan pemulihan BFCache secara terpisah.
+
 ---
 
 ## 7. Kontrak editor dan runtime
@@ -356,6 +358,7 @@ Ketentuan:
 - Editor adapter boleh menentukan mode, theme, shortcut, linting, dan opsi khusus bahasa.
 - Shared editor panel mengurus layout, label, toolbar slot, dan status; bukan mode bahasa.
 - Satu adapter dapat memakai satu editor multi-mode atau lebih dari satu instance; itu keputusan adapter.
+- `destroy()` adalah operasi teardown untuk unmount eksplisit, bukan tindakan yang otomatis dijalankan pada `pagehide`. Pada halaman statis saat ini, browser mengelola pelepasan konteks ketika navigasi penuh benar-benar meninggalkan halaman.
 
 ### 7.2 Runtime adapter
 
@@ -377,6 +380,7 @@ const runtime = {
 Keputusan penting:
 
 - Python adapter memiliki input prompt, output terminal, error mapping, import resolution, execution timeout, dan cancellation sesuai kemampuan runtime.
+- Adapter Skulpt saat ini menyediakan `dispose()`, tetapi itu bukan pembatalan eksekusi yang sedang berjalan. `cancel()` tetap mengembalikan status `unsupported` karena adapter/runtime yang digunakan belum menyediakan mekanisme pembatalan terdokumentasi.
 - Web adapter mengelola preview/console dan isolasi iframe.
 - SQL adapter mengelola query request dan result rows/schema.
 - Core tidak memiliki `printToTerminal`, `Sk.configure`, `importMainWithBody`, browser iframe, ataupun SQL database API.
@@ -659,7 +663,7 @@ Inisialisasi harus:
 - eksplisit per route;
 - idempotent atau hanya dipanggil sekali;
 - memvalidasi elemen/host yang dibutuhkan adapter;
-- memiliki cleanup untuk observer, listener, timer, editor instance, dan runtime;
+- menyediakan cleanup untuk observer, listener, timer, editor instance, dan runtime ketika adapter di-unmount secara eksplisit; jangan memanggil teardown tersebut secara membabi buta pada `pagehide` karena pertimbangan BFCache;
 - gagal dengan pesan status yang dapat dipahami bila library runtime/editor gagal dimuat.
 
 ---
@@ -674,7 +678,7 @@ Refaktor menggunakan pendekatan *strangler*: implementasi lama tetap berjalan se
 - Tambahkan test untuk operasi yang belum teruji sebelum memindahkan kodenya.
 - Simpan fixture representatif untuk format autosave dan ZIP lama.
 
-Status pekerjaan: fixture localStorage v1 dan ZIP v1 serta tes kontrak kompatibilitas sudah disiapkan sebagai patch. Tes terhadap modul lama perlu dijalankan di checkout repository setelah patch diterapkan.
+**Status: terintegrasi.** Characterization test dan fixture kompatibilitas menjadi bagian rangkaian pengujian. Laporan pengujian terbaru dari pengembang: 114 unit test lulus. Angka tersebut adalah hasil suite keseluruhan, bukan jumlah test khusus fase A.
 
 ### Tahap B — Workspace model dan file operations
 
@@ -684,29 +688,35 @@ Status pekerjaan: fixture localStorage v1 dan ZIP v1 serta tes kontrak kompatibi
 - `python-playground.js` sementara tetap menjadi entrypoint dan consumer core baru.
 - Test perilaku lama vs hasil operasi baru.
 
-Status pekerjaan: model workspace generik, operasi file murni, Python file policy, dan 14 tes unit sudah disiapkan sebagai patch terpisah. Keempat belas tes core berjalan lulus dalam lingkungan Node terisolasi; controller lama belum dialihkan.
+**Status: selesai.** Workspace model, operasi file generik, dan Python file policy sudah diintegrasikan ke controller Python. Operasi create, rename, dan delete menggunakan operasi workspace yang terpisah; test core menjadi bagian suite keseluruhan.
 
 ### Tahap C — Storage compatibility
 
-- Buat codec Python untuk format lama.
-- Ubah storage flow agar menggunakan repository contract.
-- Pertahankan key dan bentuk data lama.
-- Tambahkan round-trip tests terhadap data fixture.
-- Uji quota/access failure dan malformed data.
+- [x] Buat codec Python untuk format lama.
+- [x] Ubah storage flow agar menggunakan repository contract.
+- [x] Pertahankan key dan bentuk data lama.
+- [x] Tambahkan round-trip tests terhadap data fixture.
+- [x] Uji quota/access failure dan malformed data.
+
+**Status: selesai.** Codec Python dan localStorage repository generik sudah terintegrasi. Key serta bentuk payload legacy tetap dipertahankan; data invalid atau versi yang tidak dikenal tidak ditimpa secara otomatis.
 
 ### Tahap D — Autosave controller
 
-- Pindahkan debounce/flush/status lifecycle dari controller DOM.
-- Scheduler dapat diinjeksi agar test tidak bergantung pada timer real.
-- Event browser tetap berada di entrypoint.
-- Verifikasi `pagehide`, `visibilitychange`, dan perubahan file aktif.
+- [x] Pindahkan debounce/flush/status lifecycle dari controller DOM.
+- [x] Scheduler dapat diinjeksi agar test tidak bergantung pada timer real.
+- [x] Event browser tetap berada di entrypoint.
+- [x] Verifikasi `pagehide`, `visibilitychange`, dan perubahan file aktif.
+
+**Status: selesai.** Autosave controller sudah terintegrasi dan flush tetap dipanggil dari event browser. `pagehide` digunakan untuk menyimpan perubahan terakhir, bukan untuk menghancurkan editor/runtime.
 
 ### Tahap E — Python editor dan runtime adapter
 
-- Pindahkan konfigurasi CodeMirror ke adapter Python.
-- Pindahkan Skulpt configure/read/input/execute/error mapping ke runtime Python.
-- Pastikan import antarmodul, prompt input, output limit, dan timeout tidak berubah.
-- Core tidak boleh mengenali objek `window.Sk` atau `window.CodeMirror`.
+- [x] Pindahkan konfigurasi CodeMirror ke adapter Python.
+- [x] Pindahkan Skulpt configure/read/input/execute/error mapping ke runtime Python.
+- [x] Pastikan import antarmodul, prompt input, output limit, dan timeout tidak berubah.
+- [x] Core tidak boleh mengenali objek `window.Sk` atau `window.CodeMirror`.
+
+**Status: selesai.** Adapter CodeMirror dan Skulpt sudah dipisahkan dari controller halaman. Pemeriksaan kompatibilitas runtime Skulpt juga dipusatkan pada adapter. Pembatalan eksekusi masih belum didukung oleh runtime yang digunakan dan harus tetap dinyatakan secara eksplisit.
 
 ### Tahap F — Shared UI composition
 
@@ -714,16 +724,19 @@ Status pekerjaan: model workspace generik, operasi file murni, Python file polic
 - [x] Ekstrak markup splitter ke `WorkspaceResizer.astro`.
 - [x] Refaktor komposisi Python agar menggunakan named slots.
 - [x] Pertahankan ID DOM lama dan tambahkan kontrak `data-workspace-panel`.
-- [ ] Jalankan build Astro dan QA visual desktop/mobile setelah patch diterapkan pada checkout lokal.
+- [ ] Catat hasil final `npm run build` dan `astro check` setelah seluruh patch terintegrasi.
+- [x] QA manual/browser desktop dan mobile dinyatakan aman oleh pengembang pada 2 Desember 2026.
 - [ ] Ekstrak panel frame/Explorer generik hanya setelah ada kebutuhan bersama yang terbukti.
 
 ### Tahap G — Registry, i18n, dokumentasi, cleanup
 
-- Hilangkan kondisi khusus Python dari direktori.
-- Pindahkan terjemahan common dari namespace Python.
-- Verifikasi route ID/EN, SEO, dan metadata.
-- Hapus komponen legacy hanya setelah pencarian pemakaian membuktikan aman.
-- Perbarui dokumentasi arsitektur dan panduan menambah Playground.
+- [x] Hilangkan kondisi khusus Python dari direktori.
+- [x] Pindahkan terjemahan common dari namespace Python.
+- [x] Verifikasi route ID/EN, SEO, dan metadata pada level konfigurasi/katalog.
+- [ ] Hapus komponen legacy hanya setelah pencarian pemakaian membuktikan aman.
+- [ ] Perbarui dokumentasi arsitektur dan panduan menambah Playground.
+
+**Status: sebagian selesai.** Registry bilingual, route eksplisit, dan pemisahan teks global dari namespace khusus Python sudah diterapkan. Cleanup komponen legacy dan penyelarasan dokumentasi masih perlu ditinjau; jangan menghapus file hanya berdasarkan nama atau asumsi.
 
 ---
 
@@ -782,6 +795,8 @@ Setiap fase harus memenuhi:
 4. Python Playground diuji manual pada area yang terdampak.
 5. Diff ditinjau agar tidak mengikutsertakan perubahan yang tidak relevan.
 
+**Catatan verifikasi per 2 Desember 2026:** 114 unit test dilaporkan lulus dan QA browser dinyatakan aman oleh pengembang. Hasil final `npm run build` dan `astro check` belum diberikan secara eksplisit dalam catatan proyek ini. Karena itu, refaktor belum diberi status *Definition of Done* penuh sampai dua pemeriksaan tersebut dikonfirmasi.
+
 ### 14.6 Definition of Done refaktor
 
 - Perilaku Python tidak mengalami regresi.
@@ -814,26 +829,25 @@ Setiap fase harus memenuhi:
 
 ## 16. Urutan pekerjaan berikutnya
 
-Setelah draft ini disetujui, implementasi dimulai dengan urutan:
+Fokus berikutnya bukan menambah abstraksi atau memecah controller Python lagi. Prioritas yang tersisa:
 
-1. Membuat characterization tests dan fixture format penyimpanan/ZIP Python lama.
-2. Mengimplementasikan `workspace-model.mjs` dan `workspace-files.mjs` sebagai modul murni.
-3. Mengimplementasikan `python-file-policy.mjs` untuk merepresentasikan aturan Python saat ini.
-4. Mengintegrasikan operasi file baru ke controller Python tanpa mengubah UI.
-5. Menjalankan seluruh test dan QA Python sebelum mengekstrak storage/autosave.
+1. Jalankan dan catat hasil final `npm run build`.
+2. Jalankan dan catat hasil final `astro check`, pastikan tidak ada diagnostic baru.
+3. Tinjau pemakaian komponen legacy sebelum menghapus apa pun.
+4. Setelah seluruh gate lulus, ubah status dokumen dari implementasi inti terintegrasi menjadi refaktor selesai.
 
-**Tidak ada file runtime, komponen UI, atau route yang perlu diubah sebelum kontrak domain dan fixture kompatibilitas siap.**
+Web Playground dan SQL Playground tetap berada di luar cakupan ini. Masing-masing memerlukan desain adapter, runtime, dan QA tersendiri sebelum implementasi.
 
 ---
 
 ## 17. Referensi source saat audit
 
-- [Katalog Playground](https://github.com/herdianurdin/herdianurdin.github.io/blob/49478959a4b6b6c050b3d60d19067ea09b5079dc/src/config/playgrounds.mjs)
-- [Python Playground Page](https://github.com/herdianurdin/herdianurdin.github.io/blob/49478959a4b6b6c050b3d60d19067ea09b5079dc/src/components/playground/PythonPlaygroundPage.astro)
-- [Workspace UI](https://github.com/herdianurdin/herdianurdin.github.io/blob/49478959a4b6b6c050b3d60d19067ea09b5079dc/src/components/playground/PlaygroundWorkspace.astro)
-- [Python Controller](https://github.com/herdianurdin/herdianurdin.github.io/blob/49478959a4b6b6c050b3d60d19067ea09b5079dc/src/scripts/python-playground.js)
-- [Python Storage](https://github.com/herdianurdin/herdianurdin.github.io/blob/49478959a4b6b6c050b3d60d19067ea09b5079dc/src/scripts/python-playground-storage.mjs)
-- [Python Archive](https://github.com/herdianurdin/herdianurdin.github.io/blob/49478959a4b6b6c050b3d60d19067ea09b5079dc/src/scripts/python-playground-archive.mjs)
-- [Playground Layout](https://github.com/herdianurdin/herdianurdin.github.io/blob/49478959a4b6b6c050b3d60d19067ea09b5079dc/src/layouts/PlaygroundLayout.astro)
-- [Playground Directory](https://github.com/herdianurdin/herdianurdin.github.io/blob/49478959a4b6b6c050b3d60d19067ea09b5079dc/src/components/playgrounds/PlaygroundsDirectory.astro)
-- [Architecture documentation](https://github.com/herdianurdin/herdianurdin.github.io/blob/49478959a4b6b6c050b3d60d19067ea09b5079dc/docs/ARCHITECTURE.md)
+- [Katalog Playground](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/src/config/playgrounds.mjs)
+- [Python Playground Page](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/src/components/playground/PythonPlaygroundPage.astro)
+- [Workspace UI](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/src/components/playground/PlaygroundWorkspace.astro)
+- [Python Controller](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/src/scripts/python-playground.js)
+- [Python Storage](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/src/scripts/python-playground-storage.mjs)
+- [Python Archive](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/src/scripts/python-playground-archive.mjs)
+- [Playground Layout](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/src/layouts/PlaygroundLayout.astro)
+- [Playground Directory](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/src/components/playgrounds/PlaygroundsDirectory.astro)
+- [Architecture documentation](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/docs/ARCHITECTURE.md)

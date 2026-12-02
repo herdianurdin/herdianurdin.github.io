@@ -99,7 +99,12 @@ export function createAutosaveController({
   async function persistSnapshot(snapshotRevision) {
     let workspace;
     try {
-      workspace = await getWorkspace();
+      workspace = getWorkspace();
+      // Keep synchronous snapshot readers synchronous. This matters for
+      // pagehide/visibility flushes backed by synchronous localStorage writes.
+      if (workspace && typeof workspace.then === "function") {
+        workspace = await workspace;
+      }
     } catch {
       const result = {
         status: "invalid",

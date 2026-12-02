@@ -117,6 +117,49 @@ test("manual flush cancels the timer and persists immediately", async () => {
   assert.equal(saveCount, 1);
 });
 
+test("synchronous workspace readers and repositories persist before flush yields", async () => {
+  const events = [];
+  const controller = createAutosaveController({
+    getWorkspace: () => {
+      events.push("snapshot");
+      return makeWorkspace("print('pagehide')");
+    },
+    repository: {
+      save: (workspace) => {
+        events.push(`save:${workspace.files["main.py"]}`);
+        return { status: "saved" };
+      },
+    },
+    scheduler: createFakeScheduler(),
+  });
+
+  controller.schedule();
+  const pendingFlush = controller.flush();
+
+  // localStorage repositories write synchronously. Do not insert a microtask
+  // between snapshot creation and invoking save during page lifecycle events.
+  assert.deepEqual(events, ["snapshot", "save:print('pagehide')"]);
+  assert.equal((await pendingFlush).status, "saved");
+});
+
+test("supports an asynchronous workspace reader", async () => {
+  let saveCount = 0;
+  const controller = createAutosaveController({
+    getWorkspace: async () => makeWorkspace("print('async snapshot')"),
+    repository: {
+      save: async () => {
+        saveCount += 1;
+        return { status: "saved" };
+      },
+    },
+    scheduler: createFakeScheduler(),
+  });
+
+  controller.schedule();
+  assert.equal((await controller.flush()).status, "saved");
+  assert.equal(saveCount, 1);
+});
+
 test("flush without pending changes does not write again", async () => {
   let saveCount = 0;
   const controller = createAutosaveController({

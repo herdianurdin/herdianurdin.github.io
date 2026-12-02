@@ -22,7 +22,7 @@ const PYTHON_FILENAME_PATTERN = /^[a-z0-9_]+\.py$/;
 export const pythonFilePolicy = Object.freeze({
   id: "python",
 
-  validatePath(filePath) {
+  validatePath(filePath, { operation } = {}) {
     if (
       typeof filePath !== "string" ||
       !PYTHON_FILENAME_PATTERN.test(filePath)
@@ -36,8 +36,14 @@ export const pythonFilePolicy = Object.freeze({
 
     const moduleName = filePath.slice(0, -3);
 
-    // main.py is the required entry point, not a user-created helper module.
-    if (moduleName !== "main" && RESERVED_MODULE_NAMES.has(moduleName)) {
+    // main.py is a required entry point. It may be restored, but not created
+    // or reached by renaming a helper module.
+    const reservedEntryMutation =
+      moduleName === "main" && ["add", "rename"].includes(operation);
+    if (
+      reservedEntryMutation ||
+      (moduleName !== "main" && RESERVED_MODULE_NAMES.has(moduleName))
+    ) {
       return {
         valid: false,
         code: "reserved_python_module_name",

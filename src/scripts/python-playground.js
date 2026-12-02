@@ -1,4 +1,19 @@
 // src/scripts/python-playground.js
+import { createWorkspace } from "./playground/core/workspace-model.mjs";
+import {
+  addFile,
+  deleteFile,
+  renameFile,
+  setActiveFile,
+} from "./playground/core/workspace-files.mjs";
+import { pythonFilePolicy } from "./playground/adapters/python/python-file-policy.mjs";
+
+import { createAutosaveController } from "./playground/core/autosave-controller.mjs";
+import { createLocalStorageWorkspaceRepository } from "./playground/core/storage/local-storage-workspace-repository.mjs";
+import {
+  PYTHON_PLAYGROUND_STORAGE_KEY,
+  pythonWorkspaceCodec,
+} from "./playground/adapters/python/python-workspace-codec.mjs";
 import {
   readSavedWorkspace,
   writeSavedWorkspace,
@@ -8,17 +23,41 @@ import {
   createProjectArchive,
   readProjectArchive,
 } from "./python-playground-archive.mjs";
-import {
-  createPythonCodeMirrorEditorAdapter,
-} from "./playground/adapters/python/codemirror-editor-adapter.mjs";
+import { createPythonCodeMirrorEditorAdapter } from "./playground/adapters/python/codemirror-editor-adapter.mjs";
 import {
   createSkulptPythonRuntimeAdapter,
+  isSkulptRuntimeCompatible,
 } from "./playground/adapters/python/skulpt-python-runtime-adapter.mjs";
 
 document.addEventListener("DOMContentLoaded", () => {
   const vfs = Object.create(null);
 
   let activeTab = "main.py";
+
+  function getWorkspaceSnapshot() {
+    const files = Object.assign(Object.create(null), vfs);
+    files[activeTab] = editor.getValue();
+
+    return createWorkspace(
+      {
+        schemaVersion: 1,
+        playgroundId: "python",
+        files,
+        activeFile: activeTab,
+        updatedAt: new Date().toISOString(),
+      },
+      pythonFilePolicy,
+    );
+  }
+
+  function applyWorkspaceSnapshot(nextWorkspace) {
+    for (const filename of Object.keys(vfs)) delete vfs[filename];
+    for (const [filename, contents] of Object.entries(nextWorkspace.files)) {
+      vfs[filename] = contents;
+    }
+
+    activeTab = nextWorkspace.activeFile;
+  }
 
   const reservedNames = [
     "math",
@@ -72,7 +111,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const exportProjectBtn = document.getElementById("export-project-btn");
   const importProjectBtn = document.getElementById("import-project-btn");
   const projectImportInput = document.getElementById("project-import-input");
-  const projectTransferStatus = document.getElementById("project-transfer-status");
+  const projectTransferStatus = document.getElementById(
+    "project-transfer-status",
+  );
 
   const fileModal = document.getElementById("file-modal");
   const modalInput = document.getElementById("modal-input");
@@ -87,11 +128,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const deleteConfirm = document.getElementById("delete-confirm");
 
   const importProjectModal = document.getElementById("import-project-modal");
-  const importProjectSummary = document.getElementById("import-project-summary");
-  const importProjectFileList = document.getElementById("import-project-file-list");
-  const importProjectFeedback = document.getElementById("import-project-feedback");
+  const importProjectSummary = document.getElementById(
+    "import-project-summary",
+  );
+  const importProjectFileList = document.getElementById(
+    "import-project-file-list",
+  );
+  const importProjectFeedback = document.getElementById(
+    "import-project-feedback",
+  );
   const importProjectCancel = document.getElementById("import-project-cancel");
-  const importProjectConfirm = document.getElementById("import-project-confirm");
+  const importProjectConfirm = document.getElementById(
+    "import-project-confirm",
+  );
 
   const guideModal = document.getElementById("modal-guide");
   const guideOpenBtn = document.getElementById("guide-open-btn");
@@ -170,7 +219,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const restoredState = readSavedWorkspace(browserStorage);
   if (restoredState.status === "restored") {
-    for (const [filename, contents] of Object.entries(restoredState.workspace.files)) {
+    for (const [filename, contents] of Object.entries(
+      restoredState.workspace.files,
+    )) {
       vfs[filename] = contents;
     }
     activeTab = restoredState.workspace.activeFile;
@@ -193,15 +244,16 @@ document.addEventListener("DOMContentLoaded", () => {
       invalid: "saveStatusInvalid",
     };
     const key = statusKeys[state] || statusKeys.ready;
-    const fallback = {
-      ready: "Autosave ready",
-      restored: "Session restored",
-      saving: "Saving...",
-      saved: "Saved locally",
-      failed: "Save failed",
-      unavailable: "Autosave unavailable",
-      invalid: "Saved data could not be read",
-    }[state] || "Autosave ready";
+    const fallback =
+      {
+        ready: "Autosave ready",
+        restored: "Session restored",
+        saving: "Saving...",
+        saved: "Saved locally",
+        failed: "Save failed",
+        unavailable: "Autosave unavailable",
+        invalid: "Saved data could not be read",
+      }[state] || "Autosave ready";
 
     saveStatus.dataset.state = state;
     saveStatusText.textContent = translate(key, {}, fallback);
@@ -224,22 +276,31 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (typeof window.CodeMirror !== "function") {
     runBtn.disabled = true;
-    runText.textContent = translate("editorLoadFailureButton", {}, "EDITOR FAILED TO LOAD");
-    outputTerminal.textContent =
-      translate("editorLoadFailure", {}, "The code editor could not be loaded. Check your connection and reload the page.");
+    runText.textContent = translate(
+      "editorLoadFailureButton",
+      {},
+      "EDITOR FAILED TO LOAD",
+    );
+    outputTerminal.textContent = translate(
+      "editorLoadFailure",
+      {},
+      "The code editor could not be loaded. Check your connection and reload the page.",
+    );
     return;
   }
 
-  if (
-    !window.Sk ||
-    typeof window.Sk.configure !== "function" ||
-    typeof window.Sk.importMainWithBody !== "function" ||
-    typeof window.Sk.misceval?.asyncToPromise !== "function"
-  ) {
+  if (!isSkulptRuntimeCompatible(window.Sk)) {
     runBtn.disabled = true;
-    runText.textContent = translate("runtimeLoadFailureButton", {}, "PYTHON FAILED TO LOAD");
-    outputTerminal.textContent =
-      translate("runtimeLoadFailure", {}, "The Python runtime could not be loaded. Check your connection and reload the page.");
+    runText.textContent = translate(
+      "runtimeLoadFailureButton",
+      {},
+      "PYTHON FAILED TO LOAD",
+    );
+    outputTerminal.textContent = translate(
+      "runtimeLoadFailure",
+      {},
+      "The Python runtime could not be loaded. Check your connection and reload the page.",
+    );
     return;
   }
 
@@ -251,34 +312,40 @@ document.addEventListener("DOMContentLoaded", () => {
     onChange: scheduleAutosave,
   });
 
-  let autosaveTimer = null;
-  let autosaveDirty = false;
   let suppressAutosave = false;
 
-  function flushAutosave() {
-    if (!autosaveDirty) return true;
+  const workspaceRepository = createLocalStorageWorkspaceRepository({
+    storage: browserStorage,
+    key: PYTHON_PLAYGROUND_STORAGE_KEY,
+    codec: pythonWorkspaceCodec,
+  });
 
-    if (autosaveTimer !== null) {
-      window.clearTimeout(autosaveTimer);
-      autosaveTimer = null;
-    }
+  const autosaveController = createAutosaveController({
+    getWorkspace: () => {
+      vfs[activeTab] = editor.getValue();
+      return {
+        schemaVersion: 1,
+        playgroundId: "python",
+        files: Object.assign(Object.create(null), vfs),
+        activeFile: activeTab,
+        updatedAt: new Date().toISOString(),
+      };
+    },
+    repository: workspaceRepository,
+    delayMs: 500,
+    onStatus: ({ status }) => {
+      setSaveStatus(status === "blocked" ? "invalid" : status);
+    },
+  });
 
-    vfs[activeTab] = editor.getValue();
-    const result = writeSavedWorkspace(browserStorage, vfs, activeTab);
-    setSaveStatus(result.status);
-    autosaveDirty = result.status !== "saved";
-    return result.status === "saved";
+  async function flushAutosave() {
+    const result = await autosaveController.flush();
+    return result.status === "saved" || result.status === "idle";
   }
 
   function scheduleAutosave() {
     if (suppressAutosave) return;
-    autosaveDirty = true;
-    setSaveStatus("saving");
-    if (autosaveTimer !== null) window.clearTimeout(autosaveTimer);
-    autosaveTimer = window.setTimeout(() => {
-      autosaveTimer = null;
-      flushAutosave();
-    }, 500);
+    autosaveController.schedule();
   }
 
   window.addEventListener("pagehide", flushAutosave);
@@ -293,7 +360,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const cmTextarea = document.querySelector(".CodeMirror textarea");
   if (cmTextarea) {
-    cmTextarea.setAttribute("aria-label", translate("editorAriaLabel", {}, "Python code editor"));
+    cmTextarea.setAttribute(
+      "aria-label",
+      translate("editorAriaLabel", {}, "Python code editor"),
+    );
   }
 
   function showDialog(dialog) {
@@ -340,8 +410,16 @@ document.addEventListener("DOMContentLoaded", () => {
       selectBtn.setAttribute(
         "aria-label",
         isActive
-          ? translate("activeFileAriaLabel", { filename }, "{filename}, active file")
-          : translate("openFileAriaLabel", { filename }, "Open file {filename}"),
+          ? translate(
+              "activeFileAriaLabel",
+              { filename },
+              "{filename}, active file",
+            )
+          : translate(
+              "openFileAriaLabel",
+              { filename },
+              "Open file {filename}",
+            ),
       );
       selectBtn.dataset.tab = filename;
       selectBtn.addEventListener("click", () => switchTab(filename));
@@ -363,7 +441,14 @@ document.addEventListener("DOMContentLoaded", () => {
         ].join(" ");
         renameBtn.dataset.rename = filename;
         renameBtn.title = translate("renameFileTitle", {}, "Rename file");
-        renameBtn.setAttribute("aria-label", translate("renameFileAriaLabel", { filename }, "Rename file {filename}"));
+        renameBtn.setAttribute(
+          "aria-label",
+          translate(
+            "renameFileAriaLabel",
+            { filename },
+            "Rename file {filename}",
+          ),
+        );
         renameBtn.addEventListener("click", () =>
           openModal("rename", filename),
         );
@@ -380,7 +465,14 @@ document.addEventListener("DOMContentLoaded", () => {
         ].join(" ");
         deleteBtn.dataset.delete = filename;
         deleteBtn.title = translate("deleteFileTitle", {}, "Delete file");
-        deleteBtn.setAttribute("aria-label", translate("deleteFileAriaLabel", { filename }, "Delete file {filename}"));
+        deleteBtn.setAttribute(
+          "aria-label",
+          translate(
+            "deleteFileAriaLabel",
+            { filename },
+            "Delete file {filename}",
+          ),
+        );
         deleteBtn.addEventListener("click", () => openDeleteModal(filename));
         fileRow.appendChild(deleteBtn);
       }
@@ -644,7 +736,9 @@ document.addEventListener("DOMContentLoaded", () => {
     filenameLabel.textContent = filename;
 
     deleteModalText.replaceChildren(
-      document.createTextNode(translate("deletePrefix", {}, "Are you sure you want to delete ")),
+      document.createTextNode(
+        translate("deletePrefix", {}, "Are you sure you want to delete "),
+      ),
       document.createElement("br"),
       filenameLabel,
       document.createTextNode(translate("deleteSuffix", {}, "?")),
@@ -673,11 +767,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   deleteConfirm.addEventListener("click", () => {
     if (fileToDelete && fileToDelete !== "main.py") {
-      delete vfs[fileToDelete];
-      if (activeTab === fileToDelete) {
-        activeTab = "main.py";
-        editor.setValue(vfs[activeTab]);
-      }
+      const previousActiveTab = activeTab;
+      const nextWorkspace = deleteFile(
+        getWorkspaceSnapshot(),
+        fileToDelete,
+        pythonFilePolicy,
+      );
+      applyWorkspaceSnapshot(nextWorkspace);
+
+      if (activeTab !== previousActiveTab) editor.setValue(vfs[activeTab]);
+
       renderTabs();
       scheduleAutosave();
     }
@@ -698,7 +797,11 @@ document.addEventListener("DOMContentLoaded", () => {
     modalInput.removeAttribute("aria-invalid");
 
     if (mode === "add") {
-      modalTitle.textContent = translate("modalTitleAdd", {}, "Create New File");
+      modalTitle.textContent = translate(
+        "modalTitleAdd",
+        {},
+        "Create New File",
+      );
       modalInput.value = "";
     } else {
       modalTitle.textContent = translate("modalTitleRename", {}, "Rename File");
@@ -740,19 +843,37 @@ document.addEventListener("DOMContentLoaded", () => {
     let name = modalInput.value.trim().toLowerCase();
 
     if (!name) {
-      showError(translate("fileNameRequiredError", {}, "The file name cannot be empty."));
+      showError(
+        translate(
+          "fileNameRequiredError",
+          {},
+          "The file name cannot be empty.",
+        ),
+      );
       return;
     }
 
     name = name.replace(/\.py$/, "");
 
     if (!/^[a-z0-9_]+$/.test(name)) {
-      showError(translate("invalidFileNameError", {}, "Use lowercase letters, numbers, and underscores (_)."));
+      showError(
+        translate(
+          "invalidFileNameError",
+          {},
+          "Use lowercase letters, numbers, and underscores (_).",
+        ),
+      );
       return;
     }
 
     if (reservedNames.includes(name)) {
-      showError(translate("reservedNameError", { name }, "The name '{name}' conflicts with a Python standard library module."));
+      showError(
+        translate(
+          "reservedNameError",
+          { name },
+          "The name '{name}' conflicts with a Python standard library module.",
+        ),
+      );
       return;
     }
 
@@ -764,30 +885,56 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (vfs[name] !== undefined) {
-      showError(translate("fileExistsError", { name }, "A module named '{name}' already exists."));
+      showError(
+        translate(
+          "fileExistsError",
+          { name },
+          "A module named '{name}' already exists.",
+        ),
+      );
       return;
     }
 
     if (modalMode === "add") {
-      vfs[activeTab] = editor.getValue();
-      vfs[name] = translate("moduleComment", { filename: name }, "# Module: {filename}\n\n");
-      activeTab = name;
+      const workspaceWithFile = addFile(
+        getWorkspaceSnapshot(),
+        name,
+        translate(
+          "moduleComment",
+          { filename: name },
+          "# Module: {filename}\n\n",
+        ),
+        pythonFilePolicy,
+      );
+      const nextWorkspace = setActiveFile(
+        workspaceWithFile,
+        name,
+        pythonFilePolicy,
+      );
+      applyWorkspaceSnapshot(nextWorkspace);
       editor.setValue(vfs[activeTab]);
     } else {
-      if (activeTab === fileToRename) {
-        vfs[fileToRename] = editor.getValue();
-      }
-
-      const oldContents = vfs[fileToRename];
-      if (oldContents === undefined) {
-        showError(translate("moduleNotFoundError", {}, "The module to rename could not be found."));
+      const previousActiveTab = activeTab;
+      const currentWorkspace = getWorkspaceSnapshot();
+      if (!Object.hasOwn(currentWorkspace.files, fileToRename)) {
+        showError(
+          translate(
+            "moduleNotFoundError",
+            {},
+            "The module to rename could not be found.",
+          ),
+        );
         return;
       }
 
-      vfs[name] = oldContents;
-      delete vfs[fileToRename];
-      if (activeTab === fileToRename) {
-        activeTab = name;
+      const nextWorkspace = renameFile(
+        currentWorkspace,
+        fileToRename,
+        name,
+        pythonFilePolicy,
+      );
+      applyWorkspaceSnapshot(nextWorkspace);
+      if (activeTab !== previousActiveTab) {
         editor.setValue(vfs[activeTab]);
       }
     }
@@ -818,7 +965,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function setProjectTransferStatus(message, state = "success") {
     projectTransferStatus.textContent = message;
-    projectTransferStatus.classList.remove("hidden", "text-brand-danger", "text-brand-lime");
+    projectTransferStatus.classList.remove(
+      "hidden",
+      "text-brand-danger",
+      "text-brand-lime",
+    );
     projectTransferStatus.classList.add(
       state === "error" ? "text-brand-danger" : "text-brand-lime",
     );
@@ -869,11 +1020,8 @@ document.addEventListener("DOMContentLoaded", () => {
   function openImportProjectError(filename, error) {
     pendingImportedProject = null;
     pendingImportFilename = "";
-    importProjectSummary.textContent = filename || translate(
-      "importProjectTitle",
-      {},
-      "Import Project",
-    );
+    importProjectSummary.textContent =
+      filename || translate("importProjectTitle", {}, "Import Project");
     importProjectFileList.replaceChildren();
     importProjectFileList.classList.add("hidden");
     importProjectFeedback.textContent = projectArchiveErrorMessage(error);
@@ -889,7 +1037,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     importProjectSummary.textContent = translate(
       "importProjectPreviewSummary",
-      { filename, count: project.fileCount, size: formatProjectSize(project.totalBytes) },
+      {
+        filename,
+        count: project.fileCount,
+        size: formatProjectSize(project.totalBytes),
+      },
       "{filename} · {count} Python files · {size}",
     );
 
@@ -997,14 +1149,19 @@ document.addEventListener("DOMContentLoaded", () => {
       const project = await readProjectArchive(archiveBytes);
       openImportProjectPreview(selectedFile.name, project);
     } catch (error) {
-      console.error("Python Playground: project import validation failed.", error);
+      console.error(
+        "Python Playground: project import validation failed.",
+        error,
+      );
       openImportProjectError(selectedFile.name, error);
     } finally {
       importProjectBtn.disabled = false;
     }
   });
 
-  importProjectCancel.addEventListener("click", () => closeImportProjectModal());
+  importProjectCancel.addEventListener("click", () =>
+    closeImportProjectModal(),
+  );
   importProjectModal.addEventListener("cancel", (event) => {
     event.preventDefault();
     closeImportProjectModal();
@@ -1033,11 +1190,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    if (autosaveTimer !== null) {
-      window.clearTimeout(autosaveTimer);
-      autosaveTimer = null;
-    }
-
     for (const filename of Object.keys(vfs)) delete vfs[filename];
     for (const [filename, contents] of Object.entries(project.files)) {
       vfs[filename] = contents;
@@ -1047,7 +1199,6 @@ document.addEventListener("DOMContentLoaded", () => {
     suppressAutosave = true;
     editor.setValue(vfs[activeTab]);
     suppressAutosave = false;
-    autosaveDirty = false;
 
     renderTabs();
     setSaveStatus("saved");
@@ -1094,7 +1245,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (acceptedText.length < text.length && !outputLimitShown) {
       outputLimitShown = true;
       appendTerminalText(
-        translate("outputLimitMessage", {}, "\n[Output stopped after reaching the 100,000-character display limit.]\n"),
+        translate(
+          "outputLimitMessage",
+          {},
+          "\n[Output stopped after reaching the 100,000-character display limit.]\n",
+        ),
       );
     }
 
@@ -1116,7 +1271,11 @@ document.addEventListener("DOMContentLoaded", () => {
       inputEl.setAttribute(
         "aria-label",
         promptText
-          ? translate("inputAriaLabel", { prompt: promptText }, "Python input: {prompt}")
+          ? translate(
+              "inputAriaLabel",
+              { prompt: promptText },
+              "Python input: {prompt}",
+            )
           : translate("inputAriaDefault", {}, "Python input"),
       );
       inputEl.autocomplete = "off";
