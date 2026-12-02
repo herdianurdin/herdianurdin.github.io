@@ -11,8 +11,10 @@ Domain publik: `https://herdianurdin.my.id`.
 Workflow berjalan pada:
 
 - `pull_request` ke branch `main`: menjalankan test, validasi konten, pemeriksaan tipe Astro, build, dan verifikasi hasil build. Workflow **tidak** mengunggah artifact Pages dan **tidak** melakukan deployment.
-- `push` ke branch `main`: menjalankan pipeline penuh, mengunggah artifact Pages, lalu melakukan deployment.
+- `push` ke branch `main`: menjalankan pipeline penuh, mengunggah artifact Pages, lalu melakukan deployment. Push yang hanya mengubah `README.md`, `LICENSE.md`, atau file di `docs/` tidak memicu workflow.
 - `workflow_dispatch`: menjalankan pipeline secara manual. Deployment hanya dilakukan bila workflow dijalankan pada branch `main`.
+
+Pada trigger `push`, filter `paths-ignore` mengecualikan `README.md`, `LICENSE.md`, dan `docs/**`. Filter ini hanya melewati workflow jika seluruh file yang berubah termasuk pola tersebut. Jika satu commit juga mengubah file di luar pola itu—misalnya kode, konfigurasi, aset, atau konten di `src/content/`—workflow tetap berjalan. Filter ini tidak diterapkan pada `pull_request` atau `workflow_dispatch`: pull request ke `main` tetap menjalankan pemeriksaan, sedangkan pemicu manual tetap tersedia.
 
 Pull request dipakai sebagai gerbang pemeriksaan sebelum perubahan digabungkan ke `main`. Workflow tidak menggunakan event `pull_request_target`, sehingga tidak menjalankan kode PR dengan konteks privilege dari event tersebut.
 
