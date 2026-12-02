@@ -53,7 +53,9 @@ document.addEventListener("visibilitychange", () => {
 });
 ```
 
-Entry point juga harus memanggil `autosave.dispose()` ketika instance workspace benar-benar dilepas. Fase ini belum mengganti autosave dalam `python-playground.js`; migrasi consumer dilakukan setelah controller dan adapter diverifikasi di tahap integrasi terpisah.
+Entry point Python (`python-playground.js`) saat ini sudah menggunakan `createAutosaveController`. Perubahan editor/workspace menjadwalkan penyimpanan melalui `schedule()`, sedangkan handler `pagehide` dan `visibilitychange` memanggil `flush()` untuk mencoba menyimpan perubahan terakhir. Dengan demikian, migrasi consumer bukan pekerjaan yang tertunda.
+
+`dispose()` digunakan ketika instance workspace benar-benar dilepas, misalnya pada unmount eksplisit dalam navigasi client-side. Jangan memanggilnya dari handler `pagehide` atau `visibilitychange`: halaman dapat dipulihkan melalui Back/Forward Cache (BFCache), sehingga instance JavaScript mungkin tetap digunakan. Pada halaman statis saat ini, event lifecycle melakukan flush; teardown editor/runtime tidak dilakukan dari handler tersebut.
 
 ## Pengujian
 

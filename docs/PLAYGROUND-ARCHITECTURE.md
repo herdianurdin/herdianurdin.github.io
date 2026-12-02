@@ -1,13 +1,13 @@
 # Arsitektur Playground Jurnal IT
 
-**Status:** Implementasi inti terintegrasi — Fase A–F; verifikasi build final masih terbuka
+**Status:** Implementasi inti terintegrasi — Fase A–F; build final dilaporkan lulus; cleanup dan panduan lanjutan masih terbuka
 **Versi:** 0.4
 **Tanggal:** 2 Desember 2026
 **Basis audit:** working tree lokal setelah integrasi patch 0001–0004d, diperbarui 2 Desember 2026
 
 Dokumen ini menetapkan batas tanggung jawab dan kontrak awal untuk refaktor Playground Jurnal IT. Targetnya bukan membuat satu aplikasi universal yang memaksakan Python, Web, dan SQL memakai UI/runtime yang sama. Targetnya adalah menyediakan **core kecil yang stabil**, lalu setiap jenis Playground menyusun UI dan adapter sesuai kebutuhannya.
 
-Dokumen ini merupakan spesifikasi dan catatan implementasi refaktor Python Playground. Fase A–F telah diintegrasikan secara bertahap: workspace core dan policy Python, kompatibilitas storage, autosave controller, adapter CodeMirror/Skulpt, serta shared UI shell. Laporan terakhir menunjukkan 114 unit test lulus dan QA browser dinyatakan aman oleh pengembang. Hasil akhir `npm run build` dan `astro check` belum dikonfirmasi dalam catatan ini, sehingga gerbang verifikasi build tetap terbuka. Fase G masih mencakup penyelarasan dokumentasi dan cleanup yang memang diperlukan.
+Dokumen ini merupakan spesifikasi dan catatan implementasi refaktor Python Playground. Fase A–F telah diintegrasikan secara bertahap: workspace core dan policy Python, kompatibilitas storage, autosave controller, adapter CodeMirror/Skulpt, serta shared UI shell. Setelah itu, P1 menambahkan diagnostik error Python yang terlokalisasi untuk bahasa Indonesia dan Inggris; audit integrasi P2 tidak menemukan defect integrasi yang terbukti pada alur runtime/workspace yang ditinjau. Per 2 Desember 2026, pengembang melaporkan 119 unit test lulus, `npm run build` berhasil, dan QA browser desktop/mobile dinyatakan aman. Laporan tersebut merupakan hasil verifikasi pengembang, bukan pengujian yang dijalankan oleh pembaca dokumen ini. Fase G masih mencakup cleanup komponen legacy dan penyelesaian panduan untuk menambah Playground.
 
 ---
 
@@ -678,7 +678,7 @@ Refaktor menggunakan pendekatan *strangler*: implementasi lama tetap berjalan se
 - Tambahkan test untuk operasi yang belum teruji sebelum memindahkan kodenya.
 - Simpan fixture representatif untuk format autosave dan ZIP lama.
 
-**Status: terintegrasi.** Characterization test dan fixture kompatibilitas menjadi bagian rangkaian pengujian. Laporan pengujian terbaru dari pengembang: 114 unit test lulus. Angka tersebut adalah hasil suite keseluruhan, bukan jumlah test khusus fase A.
+**Status: terintegrasi.** Characterization test dan fixture kompatibilitas menjadi bagian rangkaian pengujian. Laporan pengujian terbaru dari pengembang per 2 Desember 2026: 119 unit test lulus. Angka tersebut adalah hasil suite keseluruhan, bukan jumlah test khusus fase A.
 
 ### Tahap B — Workspace model dan file operations
 
@@ -716,7 +716,7 @@ Refaktor menggunakan pendekatan *strangler*: implementasi lama tetap berjalan se
 - [x] Pastikan import antarmodul, prompt input, output limit, dan timeout tidak berubah.
 - [x] Core tidak boleh mengenali objek `window.Sk` atau `window.CodeMirror`.
 
-**Status: selesai.** Adapter CodeMirror dan Skulpt sudah dipisahkan dari controller halaman. Pemeriksaan kompatibilitas runtime Skulpt juga dipusatkan pada adapter. Pembatalan eksekusi masih belum didukung oleh runtime yang digunakan dan harus tetap dinyatakan secara eksplisit.
+**Status: selesai.** Adapter CodeMirror dan Skulpt sudah dipisahkan dari controller halaman. Pemeriksaan kompatibilitas runtime Skulpt juga dipusatkan pada adapter. P1 kemudian menambahkan pemetaan jenis error, lokasi sumber saat tersedia, dan pesan diagnostik terlokalisasi untuk ID/EN; uji browser yang dilaporkan pengembang mengonfirmasi pesan pada kedua bahasa dan eksekusi dapat dijalankan kembali setelah error. Pembatalan eksekusi masih belum didukung oleh runtime yang digunakan dan harus tetap dinyatakan secara eksplisit.
 
 ### Tahap F — Shared UI composition
 
@@ -724,7 +724,7 @@ Refaktor menggunakan pendekatan *strangler*: implementasi lama tetap berjalan se
 - [x] Ekstrak markup splitter ke `WorkspaceResizer.astro`.
 - [x] Refaktor komposisi Python agar menggunakan named slots.
 - [x] Pertahankan ID DOM lama dan tambahkan kontrak `data-workspace-panel`.
-- [ ] Catat hasil final `npm run build` dan `astro check` setelah seluruh patch terintegrasi.
+- [x] Catat hasil final `npm run build` setelah seluruh patch terintegrasi; pengembang melaporkan berhasil pada 2 Desember 2026 (script build mencakup `astro check`).
 - [x] QA manual/browser desktop dan mobile dinyatakan aman oleh pengembang pada 2 Desember 2026.
 - [ ] Ekstrak panel frame/Explorer generik hanya setelah ada kebutuhan bersama yang terbukti.
 
@@ -734,9 +734,10 @@ Refaktor menggunakan pendekatan *strangler*: implementasi lama tetap berjalan se
 - [x] Pindahkan terjemahan common dari namespace Python.
 - [x] Verifikasi route ID/EN, SEO, dan metadata pada level konfigurasi/katalog.
 - [ ] Hapus komponen legacy hanya setelah pencarian pemakaian membuktikan aman.
-- [ ] Perbarui dokumentasi arsitektur dan panduan menambah Playground.
+- [x] Selaraskan dokumentasi arsitektur, autosave, dan adapter Python dengan implementasi aktual (P3).
+- [ ] Lengkapi panduan langkah demi langkah untuk menambah Playground.
 
-**Status: sebagian selesai.** Registry bilingual, route eksplisit, dan pemisahan teks global dari namespace khusus Python sudah diterapkan. Cleanup komponen legacy dan penyelarasan dokumentasi masih perlu ditinjau; jangan menghapus file hanya berdasarkan nama atau asumsi.
+**Status: sebagian selesai.** Registry bilingual, route eksplisit, dan pemisahan teks global dari namespace khusus Python sudah diterapkan. Penyelarasan tiga dokumen implementasi (arsitektur, autosave, dan adapter Python) telah dilakukan pada P3. Cleanup komponen legacy dan panduan langkah demi langkah untuk menambah Playground masih terbuka; jangan menghapus file hanya berdasarkan nama atau asumsi.
 
 ---
 
@@ -795,7 +796,7 @@ Setiap fase harus memenuhi:
 4. Python Playground diuji manual pada area yang terdampak.
 5. Diff ditinjau agar tidak mengikutsertakan perubahan yang tidak relevan.
 
-**Catatan verifikasi per 2 Desember 2026:** 114 unit test dilaporkan lulus dan QA browser dinyatakan aman oleh pengembang. Hasil final `npm run build` dan `astro check` belum diberikan secara eksplisit dalam catatan proyek ini. Karena itu, refaktor belum diberi status *Definition of Done* penuh sampai dua pemeriksaan tersebut dikonfirmasi.
+**Catatan verifikasi per 2 Desember 2026:** pengembang melaporkan 119 unit test lulus, `npm run build` berhasil, dan QA browser desktop/mobile dinyatakan aman. Pada konfigurasi proyek yang diaudit, `npm run build` menjalankan validasi, `astro check`, `astro build`, dan verifikasi akhir. Status ini dicatat berdasarkan laporan pengembang; hasil command tidak dijalankan ulang sebagai bagian dari penyuntingan dokumentasi ini. Refaktor belum diberi status *Definition of Done* penuh karena cleanup komponen legacy dan panduan menambah Playground masih terbuka.
 
 ### 14.6 Definition of Done refaktor
 
@@ -829,12 +830,11 @@ Setiap fase harus memenuhi:
 
 ## 16. Urutan pekerjaan berikutnya
 
-Fokus berikutnya bukan menambah abstraksi atau memecah controller Python lagi. Prioritas yang tersisa:
+Fokus berikutnya bukan menambah abstraksi atau memecah controller Python lagi. Build dan test sudah dilaporkan lulus oleh pengembang; prioritas yang tersisa:
 
-1. Jalankan dan catat hasil final `npm run build`.
-2. Jalankan dan catat hasil final `astro check`, pastikan tidak ada diagnostic baru.
-3. Tinjau pemakaian komponen legacy sebelum menghapus apa pun.
-4. Setelah seluruh gate lulus, ubah status dokumen dari implementasi inti terintegrasi menjadi refaktor selesai.
+1. Tinjau pemakaian komponen legacy sebelum menghapus apa pun.
+2. Lengkapi panduan langkah demi langkah untuk menambah Playground.
+3. Setelah cleanup, dokumentasi, dan seluruh gate acceptance selesai, evaluasi kembali apakah status refaktor dapat diubah menjadi selesai.
 
 Web Playground dan SQL Playground tetap berada di luar cakupan ini. Masing-masing memerlukan desain adapter, runtime, dan QA tersendiri sebelum implementasi.
 

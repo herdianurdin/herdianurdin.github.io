@@ -27,11 +27,17 @@ Opsi default mengikuti implementasi sebelumnya: Python mode, Dracula theme, line
 
 ## Runtime Skulpt
 
-Adapter menerima `Skulpt`, pembaca file workspace, callback input DOM, dan translator melalui dependency injection. `execute({ source, output })` mengonfigurasi Skulpt, menjalankan `main.py`, serta mengembalikan status `completed` atau error terstruktur dengan pesan yang mengikuti key terjemahan lama.
+Adapter menerima `Skulpt`, pembaca file workspace, callback input DOM, dan translator melalui dependency injection. `execute({ source, output })` mengonfigurasi Skulpt, menjalankan `main.py`, serta mengembalikan status `completed` atau error terstruktur. Error memuat informasi diagnostik seperti tipe error, kategori, lokasi sumber bila tersedia, dan error asli untuk kebutuhan debugging. Pesan yang ditampilkan kepada pengguna dipetakan ke key terjemahan adapter Python untuk bahasa Indonesia dan Inggris; bukan lagi sekadar memakai pesan generik dari key lama.
 
 `read()` tetap memprioritaskan file built-in Skulpt dan menggunakan file workspace untuk modul proyek. `inputfunTakesPrompt`, batas eksekusi 10 detik, dan yield interval 25 ms dipertahankan.
 
 Skulpt 1.2.0 yang digunakan proyek tidak menyediakan cancellation handle terdokumentasi untuk pemanggilan `asyncToPromise`. Karena itu `cancel()` mengembalikan status `unsupported`; adapter tidak berpura-pura menghentikan kode. Batas waktu eksekusi tetap menjadi pengaman yang tersedia.
+
+## Runtime diagnostics
+
+Diagnostik P1 memetakan error Python yang umum ke pesan terjemahan yang lebih spesifik, termasuk kategori seperti `SyntaxError`, `IndentationError`, `NameError`, `UnboundLocalError`, `TypeError`, `ZeroDivisionError`, `ImportError`, `ModuleNotFoundError`, `IndexError`, `KeyError`, `AttributeError`, `ValueError`, `AssertionError`, dan beberapa error runtime/I/O. Daftar tersebut merupakan kategori yang ditangani adapter, bukan jaminan bahwa setiap error dari seluruh library pihak ketiga memiliki pesan khusus.
+
+Jika traceback Skulpt menyediakan informasi yang cukup, adapter menyertakan lokasi baris sumber pada diagnostik. Untuk beberapa kasus sintaks yang belum selesai, adapter juga memakai pemeriksaan ringan terhadap string atau delimiter yang belum ditutup untuk memberi petunjuk yang lebih membantu. Pemeriksaan ini bersifat heuristik, bukan parser Python penuh. Error yang tidak dikenali tetap memperoleh pesan fallback terlokalisasi.
 
 ## Perilaku yang harus dipertahankan
 
@@ -39,7 +45,7 @@ Skulpt 1.2.0 yang digunakan proyek tidak menyediakan cancellation handle terdoku
 - Built-in file Skulpt tetap dapat dibaca.
 - `input()` tetap menampilkan prompt dan menunggu jawaban pengguna.
 - Output tetap dikirim ke presenter terminal sehingga batas tampilan 100.000 karakter tetap berlaku.
-- Error biasa dan timeout tetap memakai pesan terjemahan `errorPrefix` dan `programStoppedMessage`.
+- Error Python ditampilkan melalui diagnostik terlokalisasi berdasarkan jenis/kategori error dan lokasi sumber bila tersedia; timeout tetap memiliki pesan berhenti program yang sesuai.
 - Adapter tidak mengubah kebijakan file, localStorage, ZIP, modal, explorer, autosave, atau layout.
 
 ## Pengujian
@@ -49,4 +55,4 @@ node --test tests/python-editor-adapter.test.mjs tests/python-runtime-adapter.te
 npm test
 ```
 
-Tes adapter menggunakan mock CodeMirror dan Skulpt. Tes tersebut memverifikasi kontrak API dan wiring, bukan eksekusi browser/CDN aktual. Uji manual dua bahasa, input, import modul, output panjang, timeout, serta tampilan desktop/mobile tetap diperlukan.
+Tes adapter menggunakan mock CodeMirror dan Skulpt. Tes tersebut memverifikasi kontrak API dan wiring, bukan eksekusi browser/CDN aktual. Uji manual dua bahasa, input, import modul, output panjang, timeout, serta tampilan desktop/mobile tetap diperlukan. Pada 2 Desember 2026, pengembang melaporkan QA browser untuk pesan diagnostik ID/EN dan pemulihan eksekusi setelah error telah berhasil.
