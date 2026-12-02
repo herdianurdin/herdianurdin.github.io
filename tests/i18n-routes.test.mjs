@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
@@ -7,6 +7,15 @@ import test from "node:test";
 import { getLocalizedRoute, localizedRoutes } from "../src/i18n/routes.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+function routeFileExists(route) {
+  const relativeRoute = route.replace(/^\/+|\/+$/g, "");
+  const candidates = [
+    path.join(root, "src/pages", `${relativeRoute}.astro`),
+    path.join(root, "src/pages", relativeRoute, "index.astro"),
+  ];
+  return candidates.some((candidate) => existsSync(candidate));
+}
 
 const staticRouteFiles = {
   home: { id: "src/pages/index.astro", en: "src/pages/en/index.astro" },
@@ -33,14 +42,23 @@ test("static localized routes have matching ID and EN pairs with canonical paths
     }
   }
 
-  for (const routes of Object.values(localizedRoutes.playgrounds)) {
-    allPaths.push(routes.id, routes.en);
+  for (const [id, routes] of Object.entries(localizedRoutes.playgrounds)) {
+    assert.deepEqual(Object.keys(routes).sort(), ["en", "id"], `${id} must define both locales`);
+
+    for (const [locale, route] of Object.entries(routes)) {
+      assert.ok(route.startsWith("/") && !route.startsWith("//"), `${id}.${locale} must be a local absolute path`);
+      assert.ok(route.endsWith("/"), `${id}.${locale} must end with /`);
+      assert.doesNotMatch(route, /[?#\\]/, `${id}.${locale} must not contain query, hash, or backslash`);
+      assert.doesNotMatch(route, /[\u0000-\u001f]/, `${id}.${locale} must not contain control characters`);
+      assert.ok(!route.split("/").some((segment) => segment === "." || segment === ".."), `${id}.${locale} must not traverse directories`);
+      allPaths.push(route);
+    }
   }
 
   assert.equal(new Set(allPaths).size, allPaths.length, "localized route paths must be unique");
 });
 
-test("every static route pair points to an existing Astro page", () => {
+test("every static and Playground route pair points to an existing Astro page", () => {
   assert.deepEqual(
     Object.keys(localizedRoutes.staticPages).sort(),
     Object.keys(staticRouteFiles).sort(),
@@ -53,8 +71,11 @@ test("every static route pair points to an existing Astro page", () => {
     }
   }
 
-  assert.ok(existsSync(path.join(root, "src/pages/python-playground.astro")));
-  assert.ok(existsSync(path.join(root, "src/pages/en/python-playground.astro")));
+  for (const [id, routes] of Object.entries(localizedRoutes.playgrounds)) {
+    for (const [locale, route] of Object.entries(routes)) {
+      assert.ok(routeFileExists(route), `${id}.${locale} route file is missing for ${route}`);
+    }
+  }
 });
 
 test("known static paths resolve to their explicit localized counterparts", () => {
@@ -67,6 +88,13 @@ test("known static paths resolve to their explicit localized counterparts", () =
     assert.equal(getLocalizedRoute(routes.id, "en"), routes.en);
     assert.equal(getLocalizedRoute(routes.en, "id"), routes.id);
   }
+});
+
+test("header active state recognizes every route registered for a Playground", () => {
+  const source = readFileSync(path.join(root, "src/components/Header.astro"), "utf8");
+
+  assert.match(source, /Object\.values\(localizedRoutes\.playgrounds\)\.some/);
+  assert.doesNotMatch(source, /localizedRoutes\.playgrounds\.python/);
 });
 
 test("paginated archives switch to the first page and unknown paths are not guessed", () => {

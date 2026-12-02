@@ -20,7 +20,10 @@ const aboutUrl = localizedRoutes.staticPages.about[currentLang];
 const isJournal = /^\/(?:en\/)?blog(?:\/|$)/.test(currentPath);
 const isJournalArchive = /^\/(?:en\/)?blog(?:\/\d+)?\/?$/.test(currentPath);
 const playgroundsUrl = localizedRoutes.staticPages.playgroundDirectory[currentLang];
-const isPlaygrounds = /^\/(?:en\/)?playgrounds(?:\/|$)/.test(currentPath) || currentPath === localizedRoutes.playgrounds.python[currentLang];
+const isPlaygroundTool = Object.values(localizedRoutes.playgrounds).some(
+  (routes) => currentPath === routes[currentLang],
+);
+const isPlaygrounds = /^\/(?:en\/)?playgrounds(?:\/|$)/.test(currentPath) || isPlaygroundTool;
 const isPlaygroundsDirectory = /^\/(?:en\/)?playgrounds\/?$/.test(currentPath);
 const isAbout = currentPath === aboutUrl;
 

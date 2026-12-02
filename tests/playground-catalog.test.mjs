@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import test from "node:test";
 import { playgroundCatalog } from "../src/config/playgrounds.mjs";
 import { localizedRoutes } from "../src/i18n/routes.ts";
@@ -18,14 +18,34 @@ test("Python Playground SEO titles are non-empty and distinct across locales", (
 });
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const i18nIndexPath = path.join(root, "src/i18n/index.ts");
+const i18nIndexSource = readFileSync(i18nIndexPath, "utf8");
 const languages = ["id", "en"];
 const localizedFields = ["title", "description", "category", "interfaceLanguage", "cta"];
-const cardMessages = {
-  python: {
-    id: idPythonPlayground.catalog,
-    en: enPythonPlayground.catalog,
-  },
-};
+function getPlaygroundMessageEntries(locale) {
+  const registryMatch = i18nIndexSource.match(
+    /export const playgroundMessages = \{\s*id:\s*\{([\s\S]*?)\},\s*en:\s*\{([\s\S]*?)\},\s*\} as const;/,
+  );
+  if (!registryMatch) return null;
+
+  const section = locale === "id" ? registryMatch[1] : registryMatch[2];
+  return Object.fromEntries(
+    [...section.matchAll(/^\s*([a-z0-9]+(?:-[a-z0-9]+)*)\s*:\s*([A-Za-z_$][\w$]*)\.catalog,\s*$/gm)]
+      .map((match) => [match[1], match[2]]),
+  );
+}
+
+async function loadFeatureCatalog(exportName) {
+  const escapedName = exportName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const importMatch = i18nIndexSource.match(
+    new RegExp(`^import\\s*\\{\\s*${escapedName}\\s*\\}\\s*from\\s*["']([^"']+)["'];?\\s*$`, "m"),
+  );
+  assert.ok(importMatch, `missing dictionary import for ${exportName} in src/i18n/index.ts`);
+
+  const dictionaryPath = path.resolve(path.dirname(i18nIndexPath), importMatch[1]);
+  const dictionaryModule = await import(pathToFileURL(dictionaryPath).href);
+  return dictionaryModule[exportName]?.catalog;
+}
 
 function isSafeLocalRoute(route) {
   if (typeof route !== "string" || !route.startsWith("/") || route.startsWith("//") || !route.endsWith("/")) {
@@ -47,10 +67,29 @@ function routeExists(route) {
   return candidates.some((candidate) => existsSync(candidate));
 }
 
-test("playground catalog contains unique language-neutral feature metadata", () => {
+test("playground catalog contains unique language-neutral feature metadata", async () => {
   const errors = [];
   const ids = new Set();
   const routesByLanguage = { id: new Set(), en: new Set() };
+  const messageEntries = {
+    id: getPlaygroundMessageEntries("id"),
+    en: getPlaygroundMessageEntries("en"),
+  };
+  const cardMessages = { id: Object.create(null), en: Object.create(null) };
+
+  for (const language of languages) {
+    if (!messageEntries[language]) {
+      errors.push(`playgroundMessages.${language} registry is missing or malformed in src/i18n/index.ts.`);
+      continue;
+    }
+
+    for (const [id, exportName] of Object.entries(messageEntries[language])) {
+      cardMessages[language][id] = await loadFeatureCatalog(exportName);
+      if (!cardMessages[language][id]) {
+        errors.push(`${id}: ${language.toUpperCase()} feature dictionary has no catalog export.`);
+      }
+    }
+  }
 
   if (!Array.isArray(playgroundCatalog) || playgroundCatalog.length === 0) {
     errors.push("Playground catalog must contain at least one registered tool.");
@@ -86,13 +125,17 @@ test("playground catalog contains unique language-neutral feature metadata", () 
     }
 
     const routes = localizedRoutes.playgrounds[item.id];
-    const copies = cardMessages[item.id];
+    const copies = {
+      id: cardMessages.id[item.id],
+      en: cardMessages.en[item.id],
+    };
     if (!routes) errors.push(`${item.id}: localized routes are missing from src/i18n/routes.ts.`);
-    if (!copies) errors.push(`${item.id}: localized card copy is missing from its feature dictionaries.`);
-    if (!routes || !copies) continue;
+    if (!copies.id || !copies.en) errors.push(`${item.id}: localized card copy is missing from playgroundMessages.`);
+    if (!routes || !copies.id || !copies.en) continue;
 
     for (const language of languages) {
       const route = routes[language];
+      const copy = copies[language];
       if (!isSafeLocalRoute(route)) {
         errors.push(`${item.id}: route.${language} must be a safe local route ending with a slash.`);
         continue;
@@ -109,10 +152,21 @@ test("playground catalog contains unique language-neutral feature metadata", () 
       }
 
       for (const field of localizedFields) {
-        if (typeof copies[language]?.[field] !== "string" || !copies[language][field].trim()) {
+        if (typeof copy?.[field] !== "string" || !copy[field].trim()) {
           errors.push(`${item.id}: ${field} must be a non-empty ${language.toUpperCase()} dictionary value.`);
         }
       }
+    }
+  }
+
+  const catalogIds = [...ids].sort();
+  for (const [label, registeredIds] of [
+    ["routes", Object.keys(localizedRoutes.playgrounds)],
+    ["ID card copy", Object.keys(cardMessages.id)],
+    ["EN card copy", Object.keys(cardMessages.en)],
+  ]) {
+    if (JSON.stringify([...registeredIds].sort()) !== JSON.stringify(catalogIds)) {
+      errors.push(`Playground catalog IDs must match ${label}.`);
     }
   }
 
@@ -132,8 +186,6 @@ test("directory reads localized copy and routes outside the language-neutral cat
 
   const i18nSource = readFileSync(path.join(root, "src/i18n/index.ts"), "utf8");
   assert.match(i18nSource, /export const playgroundMessages = \{/);
-  assert.match(i18nSource, /python:\s*idPythonPlayground\.catalog/);
-  assert.match(i18nSource, /python:\s*enPythonPlayground\.catalog/);
 });
 
 test("shared playground layout uses global translation instead of Python adapter strings", () => {

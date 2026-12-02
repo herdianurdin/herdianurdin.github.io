@@ -64,12 +64,18 @@ Key: `jurnal-it:python-playground:workspace:v1`.
 
 Codec menormalkan `savedAt` menjadi timestamp ISO pada model generik, tetapi tetap menerima string tanggal lama yang kompatibel dengan `Date.parse`. Saat disimpan, bentuk v1 dan nama key tetap dipakai. Tidak ada migrasi versi atau penghapusan key lama.
 
-### API legacy
+### Integrasi Python saat ini
 
-`src/scripts/python-playground-storage.mjs` masih menyediakan `readSavedWorkspace()` dan `writeSavedWorkspace()` sinkron karena controller `python-playground.js` yang aktif belum dimigrasikan pada fase ini.
+`src/scripts/python-playground-storage.mjs` masih dipakai sebagai facade kompatibilitas sinkron, tetapi controller Python tidak sepenuhnya menggunakan alur legacy:
 
-Penulis legacy kini memeriksa data saat ini sebelum menulis. Bila payload malformed atau menggunakan versi yang lebih baru, fungsi mengembalikan `{ status: "invalid" }` dan mempertahankan data semula. Status ini sengaja tetap dipetakan ke `invalid` agar kompatibel dengan UI lama.
+- **Pemulihan awal:** `python-playground.js` memanggil `readSavedWorkspace()` untuk membaca dan memulihkan workspace v1 saat halaman dimulai.
+- **Autosave:** controller membuat `createLocalStorageWorkspaceRepository()` dengan key dan `pythonWorkspaceCodec`, lalu menyerahkannya ke `createAutosaveController()`. Perubahan editor/workspace disimpan melalui `schedule()` dan `flush()`.
+- **Import ZIP:** setelah arsip divalidasi dan pengguna mengonfirmasi, controller masih memanggil `writeSavedWorkspace()` secara sinkron. Workspace aktif baru diganti setelah status penyimpanan `saved`.
 
-## Batas fase
+Dengan demikian, repository generik sudah terhubung ke autosave, tetapi facade legacy belum bisa dihapus. `readSavedWorkspace()` masih menjadi jalur pemulihan awal dan `writeSavedWorkspace()` masih digunakan oleh alur import ZIP.
 
-Fase C belum menghubungkan repository generik ke controller UI. Autosave aktif masih memanggil API legacy. Belum ada perubahan pada editor CodeMirror, runtime Skulpt, terminal, komponen Astro, route, maupun format ZIP project archive.
+`writeSavedWorkspace()` melakukan preflight terhadap payload saat ini sebelum menulis. Bila payload malformed atau menggunakan versi yang tidak dikenal, fungsi mengembalikan `{ status: "invalid" }` dan mempertahankan data semula. Status tersebut sengaja dipertahankan agar kompatibel dengan UI lama.
+
+## Batas migrasi berikutnya
+
+Jangan menghapus facade legacy atau mengubah key/format v1 hanya untuk merapikan struktur. Migrasi lanjutan perlu memindahkan jalur import ZIP ke repository/codec yang sama tanpa mengubah jaminan bahwa workspace aktif tidak diganti sebelum penyimpanan berhasil. Setelah itu, pemulihan awal dan import dapat ditinjau apakah masih memerlukan wrapper sinkron. Pastikan pengujian kompatibilitas, malformed/future-version, quota/access failure, dan import ZIP tetap lulus.

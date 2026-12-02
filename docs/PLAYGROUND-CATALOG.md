@@ -63,17 +63,18 @@ export const localizedRoutes = {
 
 Jangan membentuk route bahasa Inggris dengan menambahkan prefix `/en` secara otomatis. Route harus dimulai dengan satu `/`, diakhiri `/`, tidak mengandung query, hash, backslash, atau segmen traversal, dan harus memiliki file route Astro yang sesuai.
 
-Direktori menggabungkan metadata katalog dengan copy dari dictionary dan href dari route registry. Jika sebuah ID tidak memiliki dictionary atau pasangan route, pengujian harus gagal dan proses build tidak boleh diam-diam menyembunyikan entry tersebut.
+Direktori menggabungkan metadata katalog dengan copy dari dictionary dan href dari route registry. Jika sebuah ID tidak memiliki dictionary atau pasangan route, pengujian harus gagal dan proses build tidak boleh diam-diam menyembunyikan entry tersebut. Header membaca seluruh route dari registry untuk menentukan menu Playground yang aktif, sedangkan `sitemapRoutes` memasukkan seluruh pasangan route tool yang terdaftar.
 
 ## Menambahkan Playground
 
-1. Buat page adapter dan file route Astro untuk setiap bahasa yang disediakan.
-2. Tambahkan pasangan URL eksplisit di `localizedRoutes.playgrounds`.
-3. Tambahkan metadata bahasa-netral ke `src/config/playgrounds.mjs`.
-4. Tambahkan properti `catalog` dengan key yang sama pada dictionary fitur `id` dan `en`.
-5. Daftarkan copy kartu berdasarkan ID di `playgroundMessages` pada `src/i18n/index.ts`.
-6. Jalankan `npm run test` dan `npm run build`.
-7. Periksa kedua halaman direktori dan tujuan tautannya pada desktop serta mobile.
+Gunakan [Panduan Menambah Playground](PLAYGROUND-ADDING.md) untuk urutan implementasi lengkap, termasuk dictionary, registry, route Astro, page adapter, komposisi UI, test, SEO, dan QA. Ringkasan registrasi katalog tetap:
+
+1. Tambahkan metadata bahasa-netral ke `src/config/playgrounds.mjs`.
+2. Tambahkan pasangan route ID/EN di `localizedRoutes.playgrounds` pada `src/i18n/routes.ts`.
+3. Tambahkan dictionary fitur ID/EN serta copy `catalog`.
+4. Daftarkan dictionary pada `messages[locale].features` dan copy kartu pada `playgroundMessages[locale]` di `src/i18n/index.ts`.
+5. Buat route Astro ID/EN dan page adapter yang benar-benar bekerja.
+6. Jalankan test serta build, lalu periksa direktori dan route di desktop/mobile.
 
 ## Validasi
 

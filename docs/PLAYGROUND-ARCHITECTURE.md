@@ -69,8 +69,8 @@ Audit dilakukan terhadap branch `main` pada commit yang tercantum di metadata do
 | `PlaygroundWorkspace.astro` | Explorer, editor, dan terminal diwajibkan satu layout | Shell/layout menjadi komposisi slot/panel opsional |
 | `PlaygroundLayout.astro` | Sebelumnya mengambil `siteTranslation[language].pythonPlayground` hanya untuk skip link | Menggunakan `messages[language].playgrounds.playgroundSkipLink` yang bersifat global |
 | Komponen Playground | Komponen adapter Python membaca namespace Python; layout shared sebelumnya ikut membacanya | Layout shared memakai teks global; komponen khusus Python tetap memakai namespace adapter |
-| `playgrounds.mjs` + direktori | Route katalog sebelumnya hanya menyimpan path ID dan direktori membentuk route EN dengan prefix serta kondisi khusus ID `python` | Katalog menyimpan metadata bilingual dan route ID/EN eksplisit; direktori tidak memiliki cabang berdasarkan ID tool |
-| `Toolbar.astro` | Tidak ditemukan referensi pemakaian pada source tree yang diaudit | Verifikasi ulang sebelum dihapus; bukan bagian dari ekstraksi core |
+| `playgrounds.mjs` + direktori | Route katalog sebelumnya hanya menyimpan path ID dan direktori membentuk route EN dengan prefix serta kondisi khusus ID `python` | Katalog menyimpan metadata netral bahasa; dictionary fitur menyimpan copy bilingual; route registry menyimpan pasangan ID/EN; direktori tidak memiliki cabang berdasarkan ID tool |
+| `Toolbar.astro` | Komponen lama tidak dirujuk; tombol Run dan status penyimpanan sekarang berada di `CodeEditor.astro` | Dihapus pada cleanup Fase G setelah pencarian import dan referensi tidak menemukan pemakai |
 
 ### 2.3 Perilaku yang wajib dipertahankan
 
@@ -451,7 +451,7 @@ Ketentuan:
 
 ### 9.1 Shell berbasis komposisi
 
-`PlaygroundLayout.astro` menangani kerangka dokumen/SEO/font/global styles/skip link. Pemisahan namespace i18n dari layout masih termasuk pekerjaan Fase G.
+`PlaygroundLayout.astro` menangani kerangka dokumen/SEO/font/global styles/skip link. Skip link memakai namespace global `messages[language].playgrounds`; komponen layout tidak bergantung pada namespace fitur Python.
 
 `PlaygroundShell.astro` sekarang menjadi kerangka workspace responsif dan hanya mengetahui susunan panel. Shell tidak mengimpor konfigurasi Python, CodeMirror, atau Skulpt. Komposisi saat ini menggunakan slot:
 
@@ -528,35 +528,26 @@ Dengan demikian, shell belum mengklaim menyediakan state machine aksesibilitas l
 
 ### 10.1 Registry hanya metadata katalog
 
-`src/config/playgrounds.mjs` tetap menjadi sumber metadata direktori. Bentuk konseptual:
+`src/config/playgrounds.mjs` tetap menjadi sumber metadata katalog yang tidak bergantung pada bahasa. Bentuk aktualnya:
 
 ```js
 {
   id: "python",
-  title: { id: "Python Playground", en: "Python Playground" },
-  description: { id: "...", en: "..." },
-  href: {
-    id: "/python-playground/",
-    en: "/en/python-playground/",
-  },
   status: "available",
-  category: { id: "Pemrograman", en: "Programming" },
   technologies: ["Python", "CodeMirror", "Skulpt"],
-  interfaceLanguage: { id: "...", en: "..." },
-  cta: { id: "...", en: "..." },
 }
 ```
 
+Copy kartu berada pada dictionary fitur ID/EN di properti `catalog`; route lokal berada pada `localizedRoutes.playgrounds` di `src/i18n/routes.ts`. Lihat `PLAYGROUND-CATALOG.md` untuk pemetaan ketiga sumber tersebut.
+
 Aturan:
 
-- Setiap entry menggunakan field dan bentuk localized value yang konsisten.
-- Tidak ada cabang `if (playground.id === "python")` di komponen direktori.
-- Registry tidak memuat import runtime, factory, atau Astro component.
+- `id` stabil, unik, dan menggunakan lowercase kebab-case.
 - `status` hanya menampilkan tool yang benar-benar tersedia kepada publik.
-- `href.id` dan `href.en` berisi route lokal eksplisit; jangan membentuk route bahasa Inggris dengan menambahkan prefix secara otomatis.
-- Setiap route lokal harus tervalidasi oleh test dan memiliki file route Astro.
-- `interfaceLanguage` menjelaskan dukungan bahasa UI sebagai metadata entry; komponen direktori tidak boleh membuat kondisi berdasarkan ID tool.
-- Metadata katalog tidak digunakan sebagai pengganti konfigurasi runtime.
+- `technologies` hanya mencantumkan teknologi yang digunakan implementasi.
+- Nama, deskripsi, kategori, bahasa antarmuka, dan CTA berada pada properti `catalog` di dictionary fitur ID/EN.
+- URL ID/EN berada pada `localizedRoutes.playgrounds` di `src/i18n/routes.ts`; setiap route lokal harus aman dan memiliki file route Astro yang sesuai.
+- Registry tidak memuat import runtime, factory, komponen Astro, atau teks terjemahan.
 
 ### 10.2 Pemisahan terjemahan
 
@@ -733,11 +724,12 @@ Refaktor menggunakan pendekatan *strangler*: implementasi lama tetap berjalan se
 - [x] Hilangkan kondisi khusus Python dari direktori.
 - [x] Pindahkan terjemahan common dari namespace Python.
 - [x] Verifikasi route ID/EN, SEO, dan metadata pada level konfigurasi/katalog.
-- [ ] Hapus komponen legacy hanya setelah pencarian pemakaian membuktikan aman.
-- [x] Selaraskan dokumentasi arsitektur, autosave, dan adapter Python dengan implementasi aktual (P3).
-- [ ] Lengkapi panduan langkah demi langkah untuk menambah Playground.
+- [x] Audit pemakaian komponen Playground dan hapus `Toolbar.astro` yang terbukti tidak memiliki pemakai.
+- [x] Selaraskan dokumentasi arsitektur, autosave, adapter Python, dan storage dengan implementasi aktual.
+- [x] Tambahkan panduan langkah demi langkah untuk menambah Playground.
+- [ ] Jalankan `npm test` dan `npm run build` setelah perubahan Fase G ini.
 
-**Status: sebagian selesai.** Registry bilingual, route eksplisit, dan pemisahan teks global dari namespace khusus Python sudah diterapkan. Penyelarasan tiga dokumen implementasi (arsitektur, autosave, dan adapter Python) telah dilakukan pada P3. Cleanup komponen legacy dan panduan langkah demi langkah untuk menambah Playground masih terbuka; jangan menghapus file hanya berdasarkan nama atau asumsi.
+**Status: implementasi Fase G diperbarui; gerbang verifikasi masih terbuka.** Registrasi route kini menjadi sumber untuk menu aktif dan sitemap. Audit komponen menemukan `Toolbar.astro` sebagai satu-satunya komponen Playground tanpa referensi pemakaian; tombol Run dan status sudah dimiliki `CodeEditor.astro`, sehingga file tersebut dihapus. Panduan `PLAYGROUND-ADDING.md` ditambahkan dan dokumentasi storage diselaraskan dengan alur integrasi campuran yang aktif. Jalankan test dan build sebelum menutup fase.
 
 ---
 
@@ -830,11 +822,11 @@ Setiap fase harus memenuhi:
 
 ## 16. Urutan pekerjaan berikutnya
 
-Fokus berikutnya bukan menambah abstraksi atau memecah controller Python lagi. Build dan test sudah dilaporkan lulus oleh pengembang; prioritas yang tersisa:
+Fokus berikutnya bukan menambah abstraksi atau memecah controller Python lagi. Perubahan Fase G sudah disiapkan; prioritas berikutnya:
 
-1. Tinjau pemakaian komponen legacy sebelum menghapus apa pun.
-2. Lengkapi panduan langkah demi langkah untuk menambah Playground.
-3. Setelah cleanup, dokumentasi, dan seluruh gate acceptance selesai, evaluasi kembali apakah status refaktor dapat diubah menjadi selesai.
+1. Jalankan `npm test` dan `npm run build` pada working tree setelah patch ini diterapkan.
+2. Periksa menu aktif untuk route Playground dan sitemap hasil build.
+3. Jika seluruh gate lulus, evaluasi kembali acceptance criteria sebelum mengubah status refaktor menjadi selesai.
 
 Web Playground dan SQL Playground tetap berada di luar cakupan ini. Masing-masing memerlukan desain adapter, runtime, dan QA tersendiri sebelum implementasi.
 

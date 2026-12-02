@@ -16,7 +16,7 @@ test("global navigation links use the explicit localized route registry", () => 
       /localizedRoutes\.staticPages\.journal\[currentLang\]/,
       /localizedRoutes\.staticPages\.about\[currentLang\]/,
       /localizedRoutes\.staticPages\.playgroundDirectory\[currentLang\]/,
-      /localizedRoutes\.playgrounds\.python\[currentLang\]/,
+      /Object\.values\(localizedRoutes\.playgrounds\)\.some/,
     ]],
     ["src/components/Footer.astro", [
       /routes\.about\[language\]/,

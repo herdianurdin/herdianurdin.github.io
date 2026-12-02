@@ -59,7 +59,7 @@ export const sitemapRoutes = [
   localizedRoutes.staticPages.termsOfService,
   localizedRoutes.staticPages.editorialPolicy,
   localizedRoutes.staticPages.playgroundDirectory,
-  localizedRoutes.playgrounds.python,
+  ...Object.values(localizedRoutes.playgrounds),
 ] as const;
 
 const localizedRoutePairs = [

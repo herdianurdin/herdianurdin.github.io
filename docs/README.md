@@ -8,7 +8,7 @@ Dokumentasi ini menjelaskan struktur proyek dan alur kerja pengembangan. Source 
 - Ingin menulis artikel? Ikuti [Panduan Artikel](ARTICLES.md), lalu salin [template](examples/article-template.id.md).
 - Ingin mengubah warna, font, shadow, atau komponen? Baca [Design System](DESIGN_SYSTEM.md).
 - Ingin menguji atau menjalankan proyek? Baca [Development](DEVELOPMENT.md).
-- Ingin mengembangkan atau menambah Playground? Baca [Arsitektur Playground](PLAYGROUND-ARCHITECTURE.md), [Katalog dan Route Playground](PLAYGROUND-CATALOG.md), [Penyimpanan Workspace Playground](PLAYGROUND-STORAGE.md), [Autosave Playground](PLAYGROUND-AUTOSAVE.md), [Adapter Python](PLAYGROUND-PYTHON-ADAPTERS.md), dan [Komposisi UI Playground](PLAYGROUND-UI-COMPOSITION.md).
+- Ingin menambah tool Playground? Mulai dari [Panduan Menambah Playground](PLAYGROUND-ADDING.md), lalu baca [Arsitektur Playground](PLAYGROUND-ARCHITECTURE.md), [Katalog dan Route Playground](PLAYGROUND-CATALOG.md), [Penyimpanan Workspace Playground](PLAYGROUND-STORAGE.md), [Autosave Playground](PLAYGROUND-AUTOSAVE.md), [Adapter Python](PLAYGROUND-PYTHON-ADAPTERS.md), dan [Komposisi UI Playground](PLAYGROUND-UI-COMPOSITION.md).
 - Ingin memahami metadata pencarian dan social share? Baca [SEO](SEO.md).
 - Ingin memahami bahasa, terjemahan UI, dan integrasi layanan? Baca [Audit i18n](I18N-AUDIT.md) dan [Arsitektur i18n](I18N-ARCHITECTURE.md).
 - Ingin memahami proses publish? Baca [Deployment](DEPLOYMENT.md).
@@ -22,6 +22,7 @@ Dokumentasi ini menjelaskan struktur proyek dan alur kerja pengembangan. Source 
 | `ARCHITECTURE.md` | Developer | Struktur repo dan alur rendering |
 | `I18N-AUDIT.md` | Developer | Inventaris konfigurasi, dictionary, integrasi, dan string UI multibahasa |
 | `I18N-ARCHITECTURE.md` | Developer | Batas tanggung jawab konfigurasi situs, integrasi, locale, dictionary, dan route bahasa |
+| `PLAYGROUND-ADDING.md` | Developer | Langkah implementasi, registrasi, route, i18n, pengujian, dan QA untuk Playground baru |
 | `PLAYGROUND-ARCHITECTURE.md` | Developer | Kontrak core, adapter, storage, runtime, UI, dan tahapan refaktor Playground |
 | `PLAYGROUND-CATALOG.md` | Developer | Field katalog bilingual, route per bahasa, page adapter, dan pemisahan terjemahan global/adapter |
 | `PLAYGROUND-STORAGE.md` | Developer | Codec Python v1, repository localStorage, status, dan perlindungan data tersimpan |

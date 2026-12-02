@@ -39,7 +39,7 @@ test("sitemap route pairs include indexable pages but exclude noindex archives",
     localizedRoutes.staticPages.termsOfService,
     localizedRoutes.staticPages.editorialPolicy,
     localizedRoutes.staticPages.playgroundDirectory,
-    localizedRoutes.playgrounds.python,
+    ...Object.values(localizedRoutes.playgrounds),
   ];
 
   assert.deepEqual(sitemapRoutes, expectedRoutes);
@@ -50,8 +50,10 @@ test("sitemap route pairs include indexable pages but exclude noindex archives",
   ];
 
   assert.equal(new Set(paths).size, paths.length, "sitemap route paths must be unique");
-  assert.ok(paths.includes("/python-playground/"));
-  assert.ok(paths.includes("/en/python-playground/"));
+  for (const routes of Object.values(localizedRoutes.playgrounds)) {
+    assert.ok(paths.includes(routes.id), `missing ID Playground route from sitemap: ${routes.id}`);
+    assert.ok(paths.includes(routes.en), `missing EN Playground route from sitemap: ${routes.en}`);
+  }
   assert.ok(!paths.includes("/blog/"));
   assert.ok(!paths.includes("/en/blog/"));
 });
@@ -63,4 +65,7 @@ test("sitemap generator consumes the shared registry instead of hardcoded paths"
   assert.match(source, /sitemapRoutes\.map\(\(\{ id \}\) => id\)/);
   assert.match(source, /sitemapRoutes\.map\(\(\{ en \}\) => en\)/);
   assert.doesNotMatch(source, /"\/en\/python-playground\/"/);
+
+  const routesSource = readSource("src/i18n/routes.ts");
+  assert.match(routesSource, /\.\.\.Object\.values\(localizedRoutes\.playgrounds\)/);
 });
