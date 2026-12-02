@@ -14,10 +14,7 @@ import {
   PYTHON_PLAYGROUND_STORAGE_KEY,
   pythonWorkspaceCodec,
 } from "./playground/adapters/python/python-workspace-codec.mjs";
-import {
-  readSavedWorkspace,
-  writeSavedWorkspace,
-} from "./python-playground-storage.mjs";
+import { readSavedWorkspace } from "./python-playground-storage.mjs";
 import {
   MAX_PROJECT_ARCHIVE_BYTES,
   createProjectArchive,
@@ -962,6 +959,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let pendingImportedProject = null;
   let pendingImportFilename = "";
+  let importSaveInProgress = false;
 
   function setProjectTransferStatus(message, state = "success") {
     projectTransferStatus.textContent = message;
@@ -1027,6 +1025,7 @@ document.addEventListener("DOMContentLoaded", () => {
     importProjectFeedback.textContent = projectArchiveErrorMessage(error);
     importProjectFeedback.classList.remove("hidden");
     importProjectConfirm.disabled = true;
+    importProjectCancel.disabled = false;
     showDialog(importProjectModal);
     importProjectCancel.focus();
   }
@@ -1071,6 +1070,7 @@ document.addEventListener("DOMContentLoaded", () => {
     importProjectFeedback.textContent = "";
     importProjectFeedback.classList.add("hidden");
     importProjectConfirm.disabled = false;
+    importProjectCancel.disabled = false;
     showDialog(importProjectModal);
     importProjectConfirm.focus();
   }
@@ -1080,6 +1080,7 @@ document.addEventListener("DOMContentLoaded", () => {
     pendingImportedProject = null;
     pendingImportFilename = "";
     importProjectConfirm.disabled = true;
+    importProjectCancel.disabled = false;
     importProjectFileList.replaceChildren();
     importProjectFileList.classList.add("hidden");
     importProjectFeedback.textContent = "";
@@ -1164,22 +1165,38 @@ document.addEventListener("DOMContentLoaded", () => {
   );
   importProjectModal.addEventListener("cancel", (event) => {
     event.preventDefault();
+    if (importSaveInProgress) return;
     closeImportProjectModal();
   });
 
-  importProjectConfirm.addEventListener("click", () => {
-    if (!pendingImportedProject) return;
+  importProjectConfirm.addEventListener("click", async () => {
+    if (!pendingImportedProject || importSaveInProgress) return;
 
     const project = pendingImportedProject;
     const importedFilename = pendingImportFilename;
-    const saveResult = writeSavedWorkspace(
-      browserStorage,
-      project.files,
-      project.activeFile,
-    );
+    importSaveInProgress = true;
+    importProjectConfirm.disabled = true;
+    importProjectCancel.disabled = true;
+
+    let saveResult;
+    try {
+      saveResult = await workspaceRepository.save({
+        schemaVersion: 1,
+        playgroundId: "python",
+        files: project.files,
+        activeFile: project.activeFile,
+        updatedAt: new Date().toISOString(),
+      });
+    } catch (error) {
+      console.error("Python Playground: project storage failed.", error);
+      saveResult = { status: "failed" };
+    } finally {
+      importSaveInProgress = false;
+      importProjectCancel.disabled = false;
+    }
 
     if (saveResult.status !== "saved") {
-      setSaveStatus(saveResult.status);
+      setSaveStatus(saveResult.status === "blocked" ? "invalid" : saveResult.status);
       importProjectFeedback.textContent = translate(
         "importProjectStorageError",
         {},
@@ -1190,11 +1207,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    for (const filename of Object.keys(vfs)) delete vfs[filename];
-    for (const [filename, contents] of Object.entries(project.files)) {
-      vfs[filename] = contents;
-    }
-    activeTab = project.activeFile;
+    applyWorkspaceSnapshot(project);
 
     suppressAutosave = true;
     editor.setValue(vfs[activeTab]);

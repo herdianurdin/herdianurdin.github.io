@@ -66,16 +66,16 @@ Codec menormalkan `savedAt` menjadi timestamp ISO pada model generik, tetapi tet
 
 ### Integrasi Python saat ini
 
-`src/scripts/python-playground-storage.mjs` masih dipakai sebagai facade kompatibilitas sinkron, tetapi controller Python tidak sepenuhnya menggunakan alur legacy:
+`src/scripts/python-playground-storage.mjs` tetap menyediakan facade sinkron untuk membaca workspace saat halaman pertama kali dimuat. Semua jalur tulis pada runtime kini menggunakan workspace repository generik:
 
 - **Pemulihan awal:** `python-playground.js` memanggil `readSavedWorkspace()` untuk membaca dan memulihkan workspace v1 saat halaman dimulai.
 - **Autosave:** controller membuat `createLocalStorageWorkspaceRepository()` dengan key dan `pythonWorkspaceCodec`, lalu menyerahkannya ke `createAutosaveController()`. Perubahan editor/workspace disimpan melalui `schedule()` dan `flush()`.
-- **Import ZIP:** setelah arsip divalidasi dan pengguna mengonfirmasi, controller masih memanggil `writeSavedWorkspace()` secara sinkron. Workspace aktif baru diganti setelah status penyimpanan `saved`.
+- **Import ZIP:** arsip divalidasi lebih dahulu. Setelah pengguna mengonfirmasi, handler menunggu `workspaceRepository.save()` dengan model workspace Python dan codec yang sama seperti autosave. VFS/editor baru diperbarui setelah hasilnya `saved`.
 
-Dengan demikian, repository generik sudah terhubung ke autosave, tetapi facade legacy belum bisa dihapus. `readSavedWorkspace()` masih menjadi jalur pemulihan awal dan `writeSavedWorkspace()` masih digunakan oleh alur import ZIP.
+Jika penyimpanan mengembalikan `blocked` (payload lama malformed atau versinya belum dikenal), UI menampilkan status invalid dan mempertahankan workspace aktif. Kegagalan storage juga tidak mengganti VFS/editor. Format key dan payload v1 tidak berubah.
 
-`writeSavedWorkspace()` melakukan preflight terhadap payload saat ini sebelum menulis. Bila payload malformed atau menggunakan versi yang tidak dikenal, fungsi mengembalikan `{ status: "invalid" }` dan mempertahankan data semula. Status tersebut sengaja dipertahankan agar kompatibel dengan UI lama.
+`readSavedWorkspace()` masih dipertahankan untuk pemulihan awal yang sinkron. `writeSavedWorkspace()` tetap tersedia sebagai helper kompatibilitas, tetapi tidak lagi digunakan oleh runtime; seluruh penulisan aktif melalui repository dan codec.
 
 ## Batas migrasi berikutnya
 
-Jangan menghapus facade legacy atau mengubah key/format v1 hanya untuk merapikan struktur. Migrasi lanjutan perlu memindahkan jalur import ZIP ke repository/codec yang sama tanpa mengubah jaminan bahwa workspace aktif tidak diganti sebelum penyimpanan berhasil. Setelah itu, pemulihan awal dan import dapat ditinjau apakah masih memerlukan wrapper sinkron. Pastikan pengujian kompatibilitas, malformed/future-version, quota/access failure, dan import ZIP tetap lulus.
+Jangan menghapus reader sinkron atau mengubah key/format v1 hanya untuk merapikan struktur. Pemindahan pemulihan awal ke `repository.load()` akan mengubah urutan inisialisasi halaman karena API repository bersifat async; lakukan hanya bila alur loading/hydration memang dirancang ulang. Pertahankan pengujian kompatibilitas, malformed/future-version, quota/access failure, dan import ZIP.

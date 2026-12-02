@@ -294,15 +294,15 @@ Keputusan:
 5. Jangan menjalankan migrasi destructive saat halaman baru dimuat.
 6. Bila migrasi versi suatu saat diperlukan, lakukan read-old → validate → write-new → verify-new. Hapus key lama hanya pada fase terpisah setelah verifikasi berhasil dan ada keputusan eksplisit.
 
-**Temuan audit baseline dan penyelesaian Fase C:** `readSavedWorkspace()` lama sudah mempertahankan payload malformed/versi lebih baru saat membaca, tetapi penulis lama belum memeriksa data sebelum menimpa. Fase C menutup celah tersebut: `writeSavedWorkspace()` sekarang melakukan preflight terhadap payload yang sudah ada; data invalid atau versi yang tidak dikenal menghasilkan status `invalid` dan tidak ditulis ulang. Repository generik mengembalikan alasan lebih spesifik melalui status `blocked`, serta menyediakan `reset()` sebagai operasi eksplisit untuk pemulihan.
+**Temuan audit baseline dan penyelesaian Fase C:** `readSavedWorkspace()` mempertahankan payload malformed/versi lebih baru saat membaca. Repository generik melakukan preflight sebelum menulis; data existing yang invalid atau memakai versi yang belum didukung menghasilkan status `blocked`, serta menyediakan `reset()` sebagai operasi eksplisit untuk pemulihan. Helper `writeSavedWorkspace()` lama juga memiliki preflight, tetapi runtime tidak lagi menggunakannya.
 
 Implementasi yang ditambahkan:
 
 - `src/scripts/playground/adapters/python/python-workspace-codec.mjs`: menerjemahkan workspace generik ke/dari format Python localStorage v1 tanpa mengganti key atau struktur payload.
 - `src/scripts/playground/core/storage/local-storage-workspace-repository.mjs`: menyediakan port `load()`, `save()`, dan `reset()` dengan dependency storage, key, codec, serta clock yang diinjeksi.
-- `src/scripts/python-playground-storage.mjs`: mempertahankan API sinkron yang dipakai controller lama, tetapi kini menolak overwrite ketika payload existing tidak dapat dibaca.
+- `src/scripts/python-playground-storage.mjs`: mempertahankan reader sinkron `readSavedWorkspace()` untuk pemulihan awal; helper writer legacy tidak lagi menjadi jalur tulis runtime.
 
-Status `unsupported_version` dibedakan oleh repository baru agar adapter dapat menjelaskan data versi mendatang. Wrapper lama memetakannya menjadi `invalid` demi mempertahankan kontrak status yang sudah dipakai UI. `reset()` hanya menghapus key setelah dipanggil secara eksplisit; tidak ada reset otomatis saat halaman dimuat.
+Status `unsupported_version` dibedakan oleh repository agar adapter dapat menjelaskan data versi mendatang. Pada jalur import, status `blocked` dipetakan menjadi `invalid` untuk UI. `reset()` hanya menghapus key setelah dipanggil secara eksplisit; tidak ada reset otomatis saat halaman dimuat.
 
 ### 6.4 Autosave controller
 
