@@ -1,13 +1,13 @@
 # Arsitektur Playground Jurnal IT
 
-**Status:** Implementasi inti terintegrasi — Fase A–F; build final dilaporkan lulus; cleanup dan panduan lanjutan masih terbuka
-**Versi:** 0.4
+**Status:** Refaktor Python Playground selesai — Fase A–G; Definition of Done terpenuhi berdasarkan test, build, CI, dan QA browser
+**Versi:** 0.5
 **Tanggal:** 2 Desember 2026
-**Basis audit:** working tree lokal setelah integrasi patch 0001–0004d, diperbarui 2 Desember 2026
+**Basis audit:** branch `main` pada commit `9c897645f194c7f18dcb9a00fdd3c08bb18b09e3`, diperbarui 2 Desember 2026
 
 Dokumen ini menetapkan batas tanggung jawab dan kontrak awal untuk refaktor Playground Jurnal IT. Targetnya bukan membuat satu aplikasi universal yang memaksakan Python, Web, dan SQL memakai UI/runtime yang sama. Targetnya adalah menyediakan **core kecil yang stabil**, lalu setiap jenis Playground menyusun UI dan adapter sesuai kebutuhannya.
 
-Dokumen ini merupakan spesifikasi dan catatan implementasi refaktor Python Playground. Fase A–F telah diintegrasikan secara bertahap: workspace core dan policy Python, kompatibilitas storage, autosave controller, adapter CodeMirror/Skulpt, serta shared UI shell. Setelah itu, P1 menambahkan diagnostik error Python yang terlokalisasi untuk bahasa Indonesia dan Inggris; audit integrasi P2 tidak menemukan defect integrasi yang terbukti pada alur runtime/workspace yang ditinjau. Per 2 Desember 2026, pengembang melaporkan 119 unit test lulus, `npm run build` berhasil, dan QA browser desktop/mobile dinyatakan aman. Laporan tersebut merupakan hasil verifikasi pengembang, bukan pengujian yang dijalankan oleh pembaca dokumen ini. Fase G masih mencakup cleanup komponen legacy dan penyelesaian panduan untuk menambah Playground.
+Dokumen ini merupakan spesifikasi dan catatan implementasi refaktor Python Playground. Fase A–G telah diintegrasikan: workspace core dan policy Python, kompatibilitas storage, autosave controller, adapter CodeMirror/Skulpt, shared UI shell, registry/i18n, cleanup, serta panduan penambahan Playground. P1 menambahkan diagnostik error Python yang terlokalisasi untuk bahasa Indonesia dan Inggris; audit integrasi P2 tidak menemukan defect integrasi yang terbukti pada alur runtime/workspace yang ditinjau. Per 2 Desember 2026, pengembang melaporkan 123 unit test lulus dan `npm run build` berhasil; GitHub Actions Run #73 juga menyelesaikan test/build dan deployment dengan sukses. QA browser desktop/mobile serta smoke test import ZIP (batal, konfirmasi, eksekusi, dan pemulihan setelah reload) dinyatakan berhasil oleh pengembang. Catatan ini merangkum hasil verifikasi yang dilaporkan, bukan pengujian yang dijalankan oleh pembaca dokumen ini.
 
 ---
 
@@ -669,7 +669,7 @@ Refaktor menggunakan pendekatan *strangler*: implementasi lama tetap berjalan se
 - Tambahkan test untuk operasi yang belum teruji sebelum memindahkan kodenya.
 - Simpan fixture representatif untuk format autosave dan ZIP lama.
 
-**Status: terintegrasi.** Characterization test dan fixture kompatibilitas menjadi bagian rangkaian pengujian. Laporan pengujian terbaru dari pengembang per 2 Desember 2026: 119 unit test lulus. Angka tersebut adalah hasil suite keseluruhan, bukan jumlah test khusus fase A.
+**Status: terintegrasi.** Characterization test dan fixture kompatibilitas menjadi bagian rangkaian pengujian. Laporan pengujian terbaru dari pengembang per 2 Desember 2026: 123 unit test lulus. Angka tersebut adalah hasil suite keseluruhan, bukan jumlah test khusus fase A.
 
 ### Tahap B — Workspace model dan file operations
 
@@ -688,8 +688,9 @@ Refaktor menggunakan pendekatan *strangler*: implementasi lama tetap berjalan se
 - [x] Pertahankan key dan bentuk data lama.
 - [x] Tambahkan round-trip tests terhadap data fixture.
 - [x] Uji quota/access failure dan malformed data.
+- [x] Gunakan repository generik untuk menyimpan hasil import ZIP sebelum workspace aktif diganti.
 
-**Status: selesai.** Codec Python dan localStorage repository generik sudah terintegrasi. Key serta bentuk payload legacy tetap dipertahankan; data invalid atau versi yang tidak dikenal tidak ditimpa secara otomatis.
+**Status: selesai.** Codec Python dan localStorage repository generik digunakan oleh autosave serta import ZIP. Key dan bentuk payload legacy tetap dipertahankan; data invalid atau versi yang tidak dikenal tidak ditimpa otomatis. Import ZIP hanya mengganti workspace aktif setelah repository mengembalikan status `saved`.
 
 ### Tahap D — Autosave controller
 
@@ -717,7 +718,7 @@ Refaktor menggunakan pendekatan *strangler*: implementasi lama tetap berjalan se
 - [x] Pertahankan ID DOM lama dan tambahkan kontrak `data-workspace-panel`.
 - [x] Catat hasil final `npm run build` setelah seluruh patch terintegrasi; pengembang melaporkan berhasil pada 2 Desember 2026 (script build mencakup `astro check`).
 - [x] QA manual/browser desktop dan mobile dinyatakan aman oleh pengembang pada 2 Desember 2026.
-- [ ] Ekstrak panel frame/Explorer generik hanya setelah ada kebutuhan bersama yang terbukti.
+Catatan ruang lingkup: panel frame/Explorer generik belum diekstrak karena belum ada kebutuhan bersama dari minimal dua Playground yang terbukti. Ekstraksi tetap menjadi kandidat, bukan syarat penyelesaian Fase F.
 
 ### Tahap G — Registry, i18n, dokumentasi, cleanup
 
@@ -727,9 +728,9 @@ Refaktor menggunakan pendekatan *strangler*: implementasi lama tetap berjalan se
 - [x] Audit pemakaian komponen Playground dan hapus `Toolbar.astro` yang terbukti tidak memiliki pemakai.
 - [x] Selaraskan dokumentasi arsitektur, autosave, adapter Python, dan storage dengan implementasi aktual.
 - [x] Tambahkan panduan langkah demi langkah untuk menambah Playground.
-- [ ] Jalankan `npm test` dan `npm run build` setelah perubahan Fase G ini.
+- [x] Jalankan `npm test` dan `npm run build` setelah perubahan Fase G ini.
 
-**Status: implementasi Fase G diperbarui; gerbang verifikasi masih terbuka.** Registrasi route kini menjadi sumber untuk menu aktif dan sitemap. Audit komponen menemukan `Toolbar.astro` sebagai satu-satunya komponen Playground tanpa referensi pemakaian; tombol Run dan status sudah dimiliki `CodeEditor.astro`, sehingga file tersebut dihapus. Panduan `PLAYGROUND-ADDING.md` ditambahkan dan dokumentasi storage diselaraskan dengan alur integrasi campuran yang aktif. Jalankan test dan build sebelum menutup fase.
+**Status: selesai.** Registrasi route menjadi sumber untuk menu aktif dan sitemap. Audit komponen menghapus `Toolbar.astro` yang tidak memiliki pemakai; tombol Run dan status telah dimiliki `CodeEditor.astro`. Panduan `PLAYGROUND-ADDING.md` ditambahkan dan dokumentasi diselaraskan dengan implementasi. `npm test` melaporkan 123 test lulus dan `npm run build` berhasil; GitHub Actions Run #73 juga menyelesaikan test/build serta deployment dengan sukses.
 
 ---
 
@@ -788,7 +789,7 @@ Setiap fase harus memenuhi:
 4. Python Playground diuji manual pada area yang terdampak.
 5. Diff ditinjau agar tidak mengikutsertakan perubahan yang tidak relevan.
 
-**Catatan verifikasi per 2 Desember 2026:** pengembang melaporkan 119 unit test lulus, `npm run build` berhasil, dan QA browser desktop/mobile dinyatakan aman. Pada konfigurasi proyek yang diaudit, `npm run build` menjalankan validasi, `astro check`, `astro build`, dan verifikasi akhir. Status ini dicatat berdasarkan laporan pengembang; hasil command tidak dijalankan ulang sebagai bagian dari penyuntingan dokumentasi ini. Refaktor belum diberi status *Definition of Done* penuh karena cleanup komponen legacy dan panduan menambah Playground masih terbuka.
+**Catatan verifikasi per 2 Desember 2026:** pengembang melaporkan `npm test` dengan 123 test lulus dan `npm run build` berhasil. Build mencakup validasi konten/link, `astro check` (143 file, 0 error/warning/hint), `astro build` (66 halaman), serta validator SEO, metadata, route, structured data, aset gambar, dan on-page. GitHub Actions Run #73 menyelesaikan job test/build dan deploy dengan sukses. QA browser desktop/mobile serta smoke test import ZIP—membatalkan import tanpa mengubah workspace, mengonfirmasi import, menjalankan program, dan memulihkan workspace setelah reload—dinyatakan berhasil oleh pengembang. Catatan ini didasarkan pada output dan konfirmasi pengembang serta status GitHub Actions, bukan pengujian yang dijalankan oleh pembaca dokumen ini.
 
 ### 14.6 Definition of Done refaktor
 
@@ -802,6 +803,8 @@ Setiap fase harus memenuhi:
 - Route dan metadata ID/EN tetap valid.
 - Dokumentasi menambahkan Playground baru tersedia.
 - Seluruh unit test, `astro check`, build, dan QA manual lulus.
+
+**Status: terpenuhi per 2 Desember 2026.** Seluruh acceptance criteria refaktor Python yang masuk cakupan Fase A–G telah diverifikasi melalui test, build, CI, serta QA browser yang dilaporkan pengembang. Pembatalan eksekusi Skulpt tetap merupakan keterbatasan runtime yang terdokumentasi, bukan kriteria yang diklaim sudah didukung.
 
 ---
 
@@ -822,11 +825,9 @@ Setiap fase harus memenuhi:
 
 ## 16. Urutan pekerjaan berikutnya
 
-Fokus berikutnya bukan menambah abstraksi atau memecah controller Python lagi. Perubahan Fase G sudah disiapkan; prioritas berikutnya:
+Refaktor Python Playground tidak memiliki pekerjaan penyelesaian wajib yang masih terbuka dalam cakupan dokumen ini. Tidak perlu menambah abstraksi atau memecah controller Python lagi hanya untuk mengejar modularitas. Kandidat panel frame/Explorer generik tetap ditunda sampai ada kebutuhan konkret dari minimal dua Playground.
 
-1. Jalankan `npm test` dan `npm run build` pada working tree setelah patch ini diterapkan.
-2. Periksa menu aktif untuk route Playground dan sitemap hasil build.
-3. Jika seluruh gate lulus, evaluasi kembali acceptance criteria sebelum mengubah status refaktor menjadi selesai.
+Pekerjaan berikutnya, bila pengembangan Playground baru diputuskan, adalah desain teknis terpisah untuk Web atau SQL Playground. Desain Web harus menuntaskan threat model dan isolasi iframe sebelum runtime pengguna dibuat; desain SQL harus menetapkan engine, model database/session, serta pemisahan query source dari database state. Keduanya berada di luar cakupan refaktor Python ini.
 
 Web Playground dan SQL Playground tetap berada di luar cakupan ini. Masing-masing memerlukan desain adapter, runtime, dan QA tersendiri sebelum implementasi.
 
