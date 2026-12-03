@@ -10,7 +10,7 @@ const t = messages.en.legal;
 const domainName = siteConfig.url.replace(/^https?:\/\//, "");
 
 // Variabel tanggal agar mudah diubah di satu tempat
-const lastUpdated = "29 November 2026";
+const lastUpdated = "December 3, 2026";
 ---
 
 <BaseLayout
@@ -64,7 +64,8 @@ const lastUpdated = "29 November 2026";
           partners may use or read cookies, IP addresses, the URL of the page
           you visit, and browser or device information to serve and measure
           ads, prevent invalid activity, and—depending on your settings and
-          region—personalize ads.
+          region—personalize ads. These technologies may include web beacons or
+          other identifiers.
         </p>
         <p>
           Learn about
@@ -104,6 +105,30 @@ const lastUpdated = "29 November 2026";
           <a href="https://support.google.com/youtube/answer/171780?hl=en" target="_blank" rel="noopener noreferrer">official YouTube embedding guide</a>.
         </p>
 
+        <h2>Python Playground local storage</h2>
+        <p>
+          Python Playground stores the workspace—including file names and
+          Python source code—in the browser's local storage on the device being
+          used so that a session can be restored. This storage remains in the
+          browser; it is not server synchronization or a cloud backup operated
+          by Jurnal IT. Terminal output and execution state are not saved by the
+          autosave feature. You can remove this data through your browser's site
+          data settings; once removed, the workspace may not be recoverable. Do
+          not store passwords, API keys, tokens, or other confidential
+          information in the Playground, especially on a shared device.
+        </p>
+
+        <h2>Libraries and CDN services</h2>
+        <p>
+          The Python Playground page requests JavaScript and stylesheet assets
+          for CodeMirror from cdnjs.cloudflare.com and Skulpt from
+          cdn.jsdelivr.net. When your browser requests these files, the CDN
+          providers may receive standard connection data such as your IP
+          address, request time, and browser information needed to deliver the
+          assets. Their processing is governed by their respective privacy
+          policies.
+        </p>
+
         <h2>Privacy Choices and Requests</h2>
         <p>
           You can manage ad personalization through Google's settings and use
@@ -115,6 +140,47 @@ const lastUpdated = "29 November 2026";
           <a href={siteConfig.github} target="_blank" rel="noopener noreferrer">GitHub profile</a>.
           Processing carried out directly by Google, GitHub, Giscus, or
           YouTube is also subject to each provider's own policies.
+        </p>
+
+        <p>
+          Google and its advertising partners may use cookies to serve ads based
+          on your previous visits to this website or other websites. You can
+          turn off personalized advertising through
+          <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>
+          or use the choices available at
+          <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">AboutAds.info</a>.
+          These settings do not necessarily stop all cookies, technical
+          processing, or the display of non-personalized ads.
+        </p>
+        <p>
+          For personalized ads served to visitors in the European Economic Area,
+          the United Kingdom, or Switzerland, Google requires a CMP certified
+          by Google and integrated with the IAB Transparency and Consent
+          Framework (TCF). This policy explains privacy practices but does not
+          replace the consent mechanism that must be provided technically when
+          those requirements apply.
+        </p>
+        <p>
+          Ad technology providers that may receive data depend on the partner
+          list enabled in the AdSense account and may change. In regions where
+          partner disclosure is required, each partner's identity and data-use
+          information must be shown through the applicable consent message's ad
+          partner list. See Google's
+          <a href="https://support.google.com/adsense/answer/10960670" target="_blank" rel="noopener noreferrer">guide to managing ad partners</a>.
+        </p>
+        <p>
+          You may request access to, correction or deletion of personal data, or
+          request that processing be stopped or restricted where applicable,
+          when the data is actually under the site operator's control. This can
+          include withdrawing consent where processing is based on consent,
+          subject to applicable rights, exceptions, and legal obligations,
+          including Indonesia's
+          <a href="https://peraturan.bpk.go.id/Download/224884/UU_Nomor_27_Tahun_2022.pdf" target="_blank" rel="noopener noreferrer">Personal Data Protection Law</a>.
+          Requests about data processed directly by Google, GitHub, Giscus,
+          YouTube, or a CDN provider should be sent to the relevant provider.
+          Contact the site operator through the GitHub profile above; do not
+          post personal data or confidential credentials in public issues,
+          comments, or discussions.
         </p>
 
         <p>

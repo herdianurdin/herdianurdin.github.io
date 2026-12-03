@@ -10,7 +10,7 @@ const t = messages.id.legal;
 const domainName = siteConfig.url.replace(/^https?:\/\//, "");
 
 // Variabel tanggal agar mudah diubah di satu tempat
-const lastUpdated = "29 November 2026";
+const lastUpdated = "3 Desember 2026";
 ---
 
 <BaseLayout
@@ -64,7 +64,8 @@ const lastUpdated = "29 November 2026";
           menggunakan atau membaca cookie, alamat IP, alamat halaman yang
           dikunjungi, serta informasi browser atau perangkat untuk menayangkan
           dan mengukur iklan, mencegah aktivitas tidak valid, dan—bergantung
-          pada pengaturan serta wilayah Anda—menyesuaikan iklan.
+          pada pengaturan serta wilayah Anda—menyesuaikan iklan. Teknologi ini
+          dapat mencakup web beacon atau pengenal lainnya.
         </p>
         <p>
           Pelajari
@@ -104,6 +105,30 @@ const lastUpdated = "29 November 2026";
           <a href="https://support.google.com/youtube/answer/171780?hl=id" target="_blank" rel="noopener noreferrer">panduan resmi penyematan video YouTube</a>.
         </p>
 
+        <h2>Penyimpanan lokal Python Playground</h2>
+        <p>
+          Python Playground menyimpan workspace—termasuk nama file dan isi kode
+          Python—di <em>local storage</em> browser pada perangkat yang sedang
+          digunakan agar sesi dapat dipulihkan. Penyimpanan ini berjalan di
+          browser dan bukan sinkronisasi ke server atau cadangan cloud yang
+          dikelola Jurnal IT. Output terminal dan status eksekusi tidak disimpan
+          sebagai bagian dari autosave. Data dapat dihapus melalui pengaturan
+          data situs pada browser; setelah dihapus, workspace mungkin tidak dapat
+          dipulihkan. Hindari menyimpan password, API key, token, atau informasi
+          rahasia di dalam Playground, terutama pada perangkat bersama.
+        </p>
+
+        <h2>Library dan layanan CDN</h2>
+        <p>
+          Halaman Python Playground meminta file JavaScript dan stylesheet untuk
+          CodeMirror dari cdnjs.cloudflare.com serta Skulpt dari
+          cdn.jsdelivr.net. Ketika browser meminta file tersebut, penyedia CDN
+          dapat menerima data teknis standar dari koneksi, seperti alamat IP,
+          waktu permintaan, dan informasi browser yang diperlukan untuk
+          mengirimkan aset. Pemrosesan oleh penyedia tersebut mengikuti kebijakan
+          privasi masing-masing.
+        </p>
+
         <h2>Pilihan dan Permintaan Privasi</h2>
         <p>
           Anda dapat mengatur personalisasi iklan melalui pengaturan Google
@@ -115,6 +140,47 @@ const lastUpdated = "29 November 2026";
           <a href={siteConfig.github} target="_blank" rel="noopener noreferrer">profil GitHub</a>.
           Pemrosesan yang dilakukan langsung oleh Google, GitHub, Giscus,
           atau YouTube juga tunduk pada kebijakan masing-masing penyedia.
+        </p>
+
+        <p>
+          Google dan mitra periklanannya dapat menggunakan cookie untuk
+          menayangkan iklan berdasarkan kunjungan sebelumnya ke situs ini atau
+          situs lain. Anda dapat menonaktifkan personalisasi iklan melalui
+          <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>
+          atau menggunakan pilihan yang tersedia di
+          <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">AboutAds.info</a>.
+          Pengaturan tersebut tidak selalu menghentikan seluruh cookie,
+          pemrosesan teknis, atau penayangan iklan non-personalisasi.
+        </p>
+        <p>
+          Untuk penayangan iklan personal kepada pengunjung di Wilayah Ekonomi
+          Eropa, Britania Raya, atau Swiss, Google mensyaratkan CMP yang
+          disertifikasi Google dan terintegrasi dengan IAB Transparency and
+          Consent Framework (TCF). Kebijakan ini menjelaskan praktik privasi,
+          tetapi bukan pengganti mekanisme persetujuan yang harus disediakan
+          secara teknis apabila persyaratan tersebut berlaku.
+        </p>
+        <p>
+          Mitra teknologi iklan yang dapat menerima data bergantung pada daftar
+          partner yang diaktifkan di akun AdSense dan dapat berubah. Untuk
+          wilayah yang mewajibkan pengungkapan partner, identitas setiap partner
+          dan informasi penggunaan datanya harus ditampilkan melalui daftar
+          partner pada pesan persetujuan yang berlaku. Lihat
+          <a href="https://support.google.com/adsense/answer/10960670" target="_blank" rel="noopener noreferrer">panduan Google tentang pengelolaan partner iklan</a>.
+        </p>
+        <p>
+          Anda dapat mengajukan permintaan untuk mengakses, memperbaiki,
+          menghapus, atau meminta penghentian/pembatasan pemrosesan data pribadi
+          yang memang berada dalam kendali pengelola situs, termasuk menarik
+          persetujuan ketika pemrosesan didasarkan pada persetujuan, sepanjang
+          hak tersebut berlaku menurut hukum. Permintaan juga tunduk pada
+          pengecualian dan kewajiban hukum yang berlaku, termasuk
+          <a href="https://peraturan.bpk.go.id/Download/224884/UU_Nomor_27_Tahun_2022.pdf" target="_blank" rel="noopener noreferrer">UU Pelindungan Data Pribadi</a>.
+          Untuk data yang diproses langsung oleh Google, GitHub, Giscus, YouTube,
+          atau penyedia CDN, permintaan perlu diajukan kepada penyedia terkait.
+          Hubungi pengelola melalui profil GitHub di atas; jangan mengirimkan
+          data pribadi atau kredensial rahasia melalui issue, komentar, atau
+          diskusi publik.
         </p>
 
         <p>

@@ -7,7 +7,7 @@ export interface Props {
 
 const { language } = Astro.props;
 const isId = language === "id";
-const lastReviewed = "28 November 2026";
+const lastReviewed = "3 December 2026";
 ---
 
 <main id="main-content" tabindex="-1" class="site-container page-main page-main--legal">
@@ -64,6 +64,10 @@ const lastReviewed = "28 November 2026";
             Alat bantu digital, termasuk AI, dapat digunakan untuk mendukung riset, penyusunan struktur, atau penyuntingan. Alat tersebut bukan sumber kebenaran yang berdiri sendiri. Fakta, contoh teknis, referensi, dan hasil akhir tetap perlu ditinjau oleh penulis. Penggunaan AI yang secara material memengaruhi cara konten dibuat atau dinilai pembaca akan dijelaskan ketika relevan.
           </p>
 
+          <p>
+            AI atau otomasi tidak digunakan sebagai alasan untuk menerbitkan halaman dalam jumlah besar yang tidak orisinal dan tidak memberi manfaat tambahan bagi pembaca. Setiap materi yang dibantu AI tetap memerlukan konteks, pemeriksaan fakta, dan tanggung jawab editorial penulis.
+          </p>
+
           <h2>6. Pembaruan dan koreksi</h2>
           <p>
             Artikel dapat diperbarui ketika terdapat koreksi, perubahan teknologi, atau informasi tambahan yang substantif. Tanggal publikasi awal tetap dipertahankan. Tanggal pembaruan digunakan untuk perubahan yang benar-benar memengaruhi isi, bukan sekadar perubahan format atau kosmetik.
@@ -80,6 +84,27 @@ const lastReviewed = "28 November 2026";
           <h2>8. Tanggung jawab dan batasan</h2>
           <p>
             Artikel disediakan untuk tujuan informasi dan pembelajaran. Teknologi, layanan, dan lingkungan pengguna dapat berbeda; pembaca perlu menilai kesesuaian langkah sebelum menerapkannya pada sistem atau data penting. Kebijakan ini merupakan pedoman editorial dan tidak menggantikan dokumentasi resmi, nasihat profesional, atau ketentuan layanan pihak terkait.
+          </p>
+
+          <h2>9. SEO, penemuan konten, dan fitur AI di pencarian</h2>
+          <p>
+            Judul, deskripsi, heading, tautan internal, dan data terstruktur
+            digunakan untuk menjelaskan isi halaman secara akurat, bukan untuk
+            menjejalkan kata kunci atau menjanjikan peringkat tertentu. Artikel
+            harus tetap berguna ketika dibaca langsung tanpa melalui mesin
+            pencari. Tidak ada jumlah kata, format khusus, atau markup khusus
+            AI yang menjamin kemunculan di Google Search, AI Overviews, atau AI
+            Mode. Konten yang sama harus dapat dipahami dari teks halaman yang
+            terlihat dan data terstruktur tidak boleh melebih-lebihkan isinya.
+          </p>
+          <p>
+            Panduan yang digunakan sebagai acuan antara lain
+            <a href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content" target="_blank" rel="noopener noreferrer">konten people-first Google Search</a>,
+            <a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide" target="_blank" rel="noopener noreferrer">panduan fitur AI di Google Search</a>,
+            dan
+            <a href="https://developers.google.com/search/docs/essentials/spam-policies" target="_blank" rel="noopener noreferrer">kebijakan spam Google Search</a>.
+            Pedoman tersebut menjadi referensi mutu, bukan jaminan peringkat
+            atau kemunculan pada fitur pencarian tertentu.
           </p>
         </>
       ) : (
@@ -115,6 +140,10 @@ const lastReviewed = "28 November 2026";
             Digital tools, including AI, may support research, outlining, or editing. They are not independent sources of truth. Facts, technical examples, references, and final content still require author review. Material AI use that affects how content was created or how readers should assess it should be disclosed when relevant.
           </p>
 
+          <p>
+            AI or automation is not a reason to publish large volumes of unoriginal pages that provide no additional value to readers. AI-assisted material still requires context, fact-checking, and the author's editorial responsibility.
+          </p>
+
           <h2>6. Updates and corrections</h2>
           <p>
             Articles may be updated to correct errors, reflect technology changes, or add substantive information. The original publication date is retained. An updated date is reserved for changes that materially affect the content, not merely formatting or cosmetic edits.
@@ -131,6 +160,26 @@ const lastReviewed = "28 November 2026";
           <h2>8. Responsibility and limitations</h2>
           <p>
             Articles are provided for informational and educational purposes. Technologies, services, and user environments vary; readers should assess whether instructions are appropriate before applying them to important systems or data. This policy is an editorial guideline and does not replace official documentation, professional advice, or the terms of relevant services.
+          </p>
+
+          <h2>9. SEO, content discovery, and AI features in Search</h2>
+          <p>
+            Titles, descriptions, headings, internal links, and structured data
+            are used to describe page content accurately, not to stuff keywords
+            or promise rankings. Articles should remain useful when read
+            directly, without coming through a search engine. No word count,
+            special format, or AI-specific markup guarantees appearance in
+            Google Search, AI Overviews, or AI Mode. Structured data must reflect
+            the visible page content and must not exaggerate what the page says.
+          </p>
+          <p>
+            Relevant references include Google's guidance on
+            <a href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content" target="_blank" rel="noopener noreferrer">people-first Search content</a>,
+            <a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide" target="_blank" rel="noopener noreferrer">AI features in Google Search</a>,
+            and
+            <a href="https://developers.google.com/search/docs/essentials/spam-policies" target="_blank" rel="noopener noreferrer">Google Search spam policies</a>.
+            These are quality references, not guarantees of rankings or
+            inclusion in any particular Search feature.
           </p>
         </>
       )}
