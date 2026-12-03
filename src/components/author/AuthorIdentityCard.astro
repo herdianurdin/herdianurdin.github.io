@@ -13,27 +13,27 @@ const t = messages[language].home;
 ---
 
 <section
-  class="mb-10 grid w-full max-w-none grid-cols-1 overflow-hidden border-2 border-white bg-surface-card shadow-neo-fuchsia-4"
+  class="mb-10 grid w-full max-w-none grid-cols-1 overflow-hidden border-2 border-white bg-surface-card shadow-neo-fuchsia-4 sm:grid-cols-[minmax(9rem,32%)_minmax(0,1fr)]"
   aria-labelledby="author-identity-heading"
 >
   <div
-    class="flex w-full items-center justify-center border-b-2 border-white bg-surface-page px-5 py-6 sm:py-8"
+    class="flex w-full items-center justify-center border-b-2 border-white bg-surface-page px-5 py-6 sm:border-b-0 sm:border-r-2 sm:px-3 sm:py-8 md:px-5 md:py-10"
   >
     <Image
       src={siteConfig.profileImage}
       format="webp"
       widths={[128, 256, 384, 512]}
-      sizes="(max-width: 640px) 7rem, 9rem"
+      sizes="(max-width: 639px) 7rem, (max-width: 767px) 9rem, (max-width: 1023px) 12rem, 14rem"
       quality={80}
       alt={t.profilePhotoAlt.replace("{author}", siteConfig.author)}
       loading="eager"
       fetchpriority="high"
       decoding="async"
-      class="aspect-square w-28 max-w-full object-contain sm:w-36"
+      class="aspect-square w-28 max-w-full object-contain sm:w-36 md:w-full md:max-w-[14rem]"
     />
   </div>
 
-  <div class="flex min-w-0 w-full flex-col p-5 sm:p-7 md:p-8">
+  <div class="flex min-w-0 w-full flex-col p-5 sm:p-6 md:p-8">
     <p class="mb-1.5 font-mono text-[0.68rem] font-black uppercase tracking-widest text-brand-fuchsia">
       {t.authorProfileLabel}
     </p>
