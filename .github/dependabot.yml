@@ -10,6 +10,12 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    # Allow time for Astro tooling to add TypeScript 7 peer compatibility.
+    # Cooldown applies to version updates, not security updates.
+    cooldown:
+      semver-major-days: 30
+      include:
+        - "typescript"
 
   - package-ecosystem: "github-actions"
     directory: "/"
