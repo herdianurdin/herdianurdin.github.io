@@ -16,7 +16,18 @@ const loadingText = t.commentLoading;
 const retryText = t.commentLoadRetry;
 ---
 
-<section hidden={!giscusEnabled}
+<section
+  hidden={!giscusEnabled}
+  data-giscus-config={giscusEnabled ? JSON.stringify({
+    giscusLang,
+    repo,
+    repoId,
+    category,
+    categoryId,
+    loadingText,
+    retryText,
+    scriptUrl,
+  }) : undefined}
   class="mt-16 bg-surface-panel border-4 border-white p-6 md:p-8 shadow-neo-cyan-8"
 >
   <h2
@@ -39,61 +50,3 @@ const retryText = t.commentLoadRetry;
     </button>
   </div>
 </section>
-
-<script
-  is:inline
-  define:vars={{ giscusLang, repo, repoId, category, categoryId, loadingText, retryText, scriptUrl, giscusEnabled }}
->
-  document.addEventListener("DOMContentLoaded", () => {
-    if (!giscusEnabled) return;
-    const btn = document.getElementById("load-giscus-btn");
-    const container = document.getElementById("giscus-container");
-
-    if (!(btn instanceof HTMLButtonElement) || !(container instanceof HTMLElement)) {
-      return;
-    }
-
-    let isLoading = false;
-
-    btn.addEventListener("click", () => {
-      if (isLoading || container.querySelector("iframe")) return;
-
-      isLoading = true;
-      btn.disabled = true;
-      btn.setAttribute("aria-busy", "true");
-      btn.textContent = loadingText;
-
-      const script = document.createElement("script");
-      script.src = scriptUrl;
-      script.setAttribute("data-repo", repo);
-      script.setAttribute("data-repo-id", repoId);
-      script.setAttribute("data-category", category);
-      script.setAttribute("data-category-id", categoryId);
-      script.setAttribute("data-mapping", "pathname");
-      script.setAttribute("data-strict", "0");
-      script.setAttribute("data-reactions-enabled", "1");
-      script.setAttribute("data-emit-metadata", "0");
-      script.setAttribute("data-input-position", "bottom");
-      script.setAttribute("data-theme", "noborder_dark");
-      script.setAttribute("data-lang", giscusLang);
-      script.setAttribute("crossorigin", "anonymous");
-      script.async = true;
-
-      script.onload = () => {
-        btn.hidden = true;
-        btn.removeAttribute("aria-busy");
-        isLoading = false;
-      };
-
-      script.onerror = () => {
-        script.remove();
-        isLoading = false;
-        btn.disabled = false;
-        btn.removeAttribute("aria-busy");
-        btn.textContent = retryText;
-      };
-
-      container.appendChild(script);
-    });
-  });
-</script>

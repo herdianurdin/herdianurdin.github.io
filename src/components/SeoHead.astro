@@ -1,5 +1,6 @@
 ---
 import { getImage } from "astro:assets";
+import AdsenseLoader from "./AdsenseLoader.astro";
 import type { ImageMetadata } from "astro";
 import defaultOgImage from "../assets/images/og-default.webp";
 import { siteConfig } from "../config/site";
@@ -243,21 +244,6 @@ const shouldShowAds = adsenseConfig.enabled && Boolean(adsenseConfig.publisherId
 {shouldShowAds && (
   <>
     <meta name="google-adsense-account" content={adsenseConfig.publisherId} />
-    <script is:inline define:vars={{ adId: adsenseConfig.publisherId, scriptUrl: adsenseConfig.scriptUrl, loadDelayMs: adsenseConfig.loadDelayMs }}>
-      let adsLoaded = false;
-      const loadAdsense = () => {
-        if (adsLoaded) return;
-        adsLoaded = true;
-        const script = document.createElement("script");
-        script.src = `${scriptUrl}?client=${adId}`;
-        script.async = true;
-        script.crossOrigin = "anonymous";
-        document.head.appendChild(script);
-      };
-      window.addEventListener("scroll", loadAdsense, { once: true, passive: true });
-      window.addEventListener("mousemove", loadAdsense, { once: true, passive: true });
-      window.addEventListener("touchstart", loadAdsense, { once: true, passive: true });
-      setTimeout(loadAdsense, loadDelayMs);
-    </script>
+    <AdsenseLoader />
   </>
 )}
