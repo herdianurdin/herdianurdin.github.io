@@ -21,6 +21,15 @@ Sumber resmi: [GitHub Docs — Licensing a repository](https://docs.github.com/e
 
 Repository menggunakan dependency, framework, font, library, dan mungkin materi/aset pihak ketiga. `LICENSE.md` tidak mengubah lisensi atau hak pihak ketiga. Sebelum menggunakan ulang aset tertentu, periksa notice dan sumber aslinya. Jangan menganggap seluruh isi `src/assets/images/`, `public/assets/`, `public/certificates/`, atau seluruh dependency sebagai hak eksklusif pemilik repository.
 
+### Komponen Python Playground
+
+| Komponen | Versi yang dipakai | Lisensi / notice | Sumber resmi |
+|---|---:|---|---|
+| CodeMirror | 5.65.16 | MIT License | [LICENSE](https://github.com/codemirror/codemirror5/blob/5.65.16/LICENSE) |
+| Skulpt | 1.2.0 | MIT License; distribusi juga mencantumkan pemberitahuan untuk bagian yang berasal atau diadaptasi dari CPython/PyPy | [LICENSE](https://github.com/skulpt/skulpt/blob/1.2.0/LICENSE) |
+
+Kedua komponen tersebut dimuat dari CDN dan bukan bagian dari materi proprietary asli Jurnal IT. Lisensi MIT memberi hak sesuai persyaratannya atas komponen masing-masing; lisensi itu tidak melisensikan ulang source code, artikel, desain, maupun aset milik Jurnal IT. Periksa file lisensi dan notice versi yang benar sebelum melakukan redistribusi atau modifikasi komponen pihak ketiga.
+
 ## Catatan legal
 
 Dokumen ini adalah draf notice proprietary untuk menyatakan kehendak pemilik proyek, bukan pendapat hukum atau jaminan bahwa setiap klausul akan berlaku sama pada semua yurisdiksi dan keadaan. Karena repository bersifat publik dan tunduk pada GitHub Terms of Service, pemilik sebaiknya meminta review praktisi hukum Indonesia sebelum mengandalkan dokumen ini untuk sengketa atau aktivitas penegakan hak cipta.
