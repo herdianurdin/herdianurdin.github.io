@@ -1,0 +1,154 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+import { initializePythonChallengeCatalogProgress } from "../src/scripts/python-challenge/progress-page-controller.mjs";
+import { createPythonChallengeRepository } from "../src/scripts/python-challenge/storage/indexeddb-repository.mjs";
+import { FakeIndexedDB } from "./helpers/fake-indexeddb.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const catalog = readFileSync(
+  path.join(root, "src/components/python-challenge/PythonChallengeCatalogPage.astro"),
+  "utf8",
+);
+const idDictionary = readFileSync(
+  path.join(root, "src/i18n/dictionaries/id/features/python-challenge.mjs"),
+  "utf8",
+);
+const enDictionary = readFileSync(
+  path.join(root, "src/i18n/dictionaries/en/features/python-challenge.mjs"),
+  "utf8",
+);
+
+test("Python Challenge catalog uses a dedicated full-viewport Playground layout", () => {
+  assert.match(catalog, /import PlaygroundLayout from/);
+  assert.doesNotMatch(catalog, /import BaseLayout from/);
+  assert.match(catalog, /alternatePath=\{translationHref\}/);
+  assert.match(catalog, /data-python-challenge-catalog/);
+  assert.doesNotMatch(catalog, /<main\b/);
+  assert.match(catalog, /href=\{challengesDirectoryHref\}/);
+});
+
+test("Python Challenge catalog presents the challenge list and a progress dashboard", () => {
+  assert.match(catalog, /data-challenge-card/);
+  assert.match(catalog, /data-progress-panel/);
+  assert.match(catalog, /data-progress-storage="pending"/);
+  assert.match(catalog, /data-challenge-version=\{data\.challengeVersion\}/);
+  assert.match(catalog, /data-card-progress/);
+  assert.match(catalog, /data-progress-completed-count/);
+  assert.match(catalog, /data-progress-attempt-count/);
+  assert.match(catalog, /python-challenge-catalog\.js/);
+  assert.match(catalog, /challenges\.length/);
+  assert.match(catalog, /categoryRoutes\[language\]/);
+});
+
+test("catalog progress reads persisted completion and attempt metrics from IndexedDB", () => {
+  assert.match(catalog, /progressStorageNotice/);
+  assert.match(idDictionary, /progressStorageNotice/);
+  assert.match(enDictionary, /progressStorageNotice/);
+  for (const key of [
+    "progressStorageLoading",
+    "progressStorageReady",
+    "progressStorageFailed",
+    "progressStatusNotStarted",
+    "progressStatusInProgress",
+    "progressStatusCompleted",
+  ]) {
+    assert.match(idDictionary, new RegExp(key));
+    assert.match(enDictionary, new RegExp(key));
+  }
+});
+
+
+test("catalog progress controller counts only the current challenge versions", () => {
+  const controller = readFileSync(
+    path.join(root, "src/scripts/python-challenge/progress-page-controller.mjs"),
+    "utf8",
+  );
+  assert.match(controller, /repository\.listProgress\(\)/);
+  assert.match(controller, /dataset\.challengeVersion/);
+  assert.match(controller, /record\.status === "completed"/);
+  assert.match(controller, /record\.attemptCount/);
+  assert.match(controller, /progressStorageNoticeFailed/);
+  assert.doesNotMatch(controller, /document\.addEventListener\("DOMContentLoaded"/);
+  assert.match(
+    readFileSync(path.join(root, "src/scripts/python-challenge-catalog.js"), "utf8"),
+    /initializePythonChallengeCatalogProgress\(\)/,
+  );
+});
+
+
+test("hydrates dashboard metrics and challenge labels from current-version IndexedDB records", async () => {
+  const repository = createPythonChallengeRepository({ indexedDB: new FakeIndexedDB() });
+  const makeLabel = () => ({ dataset: {}, textContent: "" });
+  const cardOneLabel = makeLabel();
+  const cardTwoLabel = makeLabel();
+  const cards = [
+    {
+      dataset: { challengeId: "py-basic-001", challengeVersion: "1" },
+      querySelector: () => cardOneLabel,
+    },
+    {
+      dataset: { challengeId: "py-basic-002", challengeVersion: "1" },
+      querySelector: () => cardTwoLabel,
+    },
+  ];
+  const nodes = {
+    "[data-progress-panel]": { dataset: {} },
+    "[data-progress-storage-badge]": makeLabel(),
+    "[data-progress-notice]": makeLabel(),
+    "[data-progress-completed-count]": makeLabel(),
+    "[data-progress-attempt-count]": makeLabel(),
+  };
+  const root = {
+    dataset: {
+      progressStorageReady: "Storage ready",
+      progressStorageFailed: "Storage unavailable",
+      progressStorageLoading: "Loading storage",
+      progressStorageNoticeReady: "Progress is available",
+      progressStorageNoticeFailed: "Progress unavailable",
+      progressStorageNoticeLoading: "Loading progress",
+      progressUnavailableValue: "—",
+      progressStatusNotStarted: "Not started",
+      progressStatusInProgress: "In progress",
+      progressStatusCompleted: "Completed",
+    },
+    querySelector: (selector) => nodes[selector] ?? null,
+    querySelectorAll: () => cards,
+  };
+
+  await repository.saveProgress({
+    challengeId: "py-basic-001", challengeVersion: 1, status: "completed",
+    attemptCount: 3, firstAttemptAt: "2026-12-04T00:00:00.000Z",
+    lastAttemptAt: "2026-12-04T00:05:00.000Z", lastRunStatus: "passed",
+    passedTestCount: 2, totalTestCount: 2,
+    completedAt: "2026-12-04T00:05:00.000Z", updatedAt: "2026-12-04T00:05:00.000Z",
+  });
+  await repository.saveProgress({
+    challengeId: "py-basic-002", challengeVersion: 1, status: "in_progress",
+    attemptCount: 4, firstAttemptAt: "2026-12-04T00:00:00.000Z",
+    lastAttemptAt: "2026-12-04T00:05:00.000Z", lastRunStatus: "failed",
+    passedTestCount: 1, totalTestCount: 2, updatedAt: "2026-12-04T00:05:00.000Z",
+  });
+  await repository.saveProgress({
+    challengeId: "py-basic-001", challengeVersion: 2, status: "completed",
+    attemptCount: 99, firstAttemptAt: "2026-12-04T00:00:00.000Z",
+    lastAttemptAt: "2026-12-04T00:05:00.000Z", lastRunStatus: "passed",
+    passedTestCount: 2, totalTestCount: 2,
+    completedAt: "2026-12-04T00:05:00.000Z", updatedAt: "2026-12-04T00:05:00.000Z",
+  });
+
+  const result = await initializePythonChallengeCatalogProgress({
+    root,
+    repositoryFactory: () => repository,
+  });
+
+  assert.equal(result.status, "ready");
+  assert.equal(nodes["[data-progress-completed-count]"].textContent, "1");
+  assert.equal(nodes["[data-progress-attempt-count]"].textContent, "7");
+  assert.equal(cardOneLabel.textContent, "Completed");
+  assert.equal(cardTwoLabel.textContent, "In progress");
+  assert.equal(nodes["[data-progress-storage-badge]"].textContent, "Storage ready");
+  assert.equal(nodes["[data-progress-panel]"].dataset.progressStorage, "ready");
+});

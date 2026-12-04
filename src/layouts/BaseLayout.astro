@@ -18,6 +18,7 @@ export interface Props {
   language: "id" | "en";
   headerVariant?: "home" | "page";
   noindex?: boolean;
+  translationHref?: string;
 }
 
 const {
@@ -26,6 +27,7 @@ const {
   language,
   headerVariant = "page",
   noindex = false,
+  translationHref,
 } = Astro.props;
 const t = messages[language].navigation;
 ---
@@ -37,6 +39,7 @@ const t = messages[language].navigation;
       description={description}
       language={language}
       noindex={noindex}
+      alternatePath={translationHref}
     />
   </head>
   {
@@ -49,7 +52,7 @@ const t = messages[language].navigation;
         >
           {t.skipToContent}
         </a>
-        <Header currentLang={language} variant={headerVariant} />
+        <Header currentLang={language} variant={headerVariant} translationHref={translationHref} />
         {/* Slot adalah tempat di mana konten spesifik halaman akan disisipkan */}
         <slot />
 

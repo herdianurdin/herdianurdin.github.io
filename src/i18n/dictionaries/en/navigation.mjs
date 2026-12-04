@@ -2,6 +2,7 @@
 export const enNavigation = {
   journalNav: "Journal",
   playgroundsNav: "Playgrounds",
+  challengesNav: "Challenges",
   menuLabel: "Menu",
   languageLabel: "Language",
   browseJournal: "Explore the Journal",

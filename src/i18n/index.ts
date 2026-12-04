@@ -13,6 +13,8 @@ import { idArticle } from "./dictionaries/id/article.mjs";
 import { idComments } from "./dictionaries/id/comments.mjs";
 import { idMedia } from "./dictionaries/id/media.mjs";
 import { idPythonPlayground } from "./dictionaries/id/features/python-playground.mjs";
+import { idPythonChallenge } from "./dictionaries/id/features/python-challenge.mjs";
+import { idChallenges } from "./dictionaries/id/features/challenges.mjs";
 import { enSite } from "./dictionaries/en/site.mjs";
 import { enNavigation } from "./dictionaries/en/navigation.mjs";
 import { enPlaygrounds } from "./dictionaries/en/playgrounds.mjs";
@@ -25,6 +27,8 @@ import { enArticle } from "./dictionaries/en/article.mjs";
 import { enComments } from "./dictionaries/en/comments.mjs";
 import { enMedia } from "./dictionaries/en/media.mjs";
 import { enPythonPlayground } from "./dictionaries/en/features/python-playground.mjs";
+import { enPythonChallenge } from "./dictionaries/en/features/python-challenge.mjs";
+import { enChallenges } from "./dictionaries/en/features/challenges.mjs";
 
 export const messages = {
   id: {
@@ -39,7 +43,7 @@ export const messages = {
     article: idArticle,
     comments: idComments,
     media: idMedia,
-    features: { pythonPlayground: idPythonPlayground },
+    features: { pythonPlayground: idPythonPlayground, pythonChallenge: idPythonChallenge, challenges: idChallenges },
   },
   en: {
     site: enSite,
@@ -53,7 +57,7 @@ export const messages = {
     article: enArticle,
     comments: enComments,
     media: enMedia,
-    features: { pythonPlayground: enPythonPlayground },
+    features: { pythonPlayground: enPythonPlayground, pythonChallenge: enPythonChallenge, challenges: enChallenges },
   },
 };
 

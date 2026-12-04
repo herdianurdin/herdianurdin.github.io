@@ -1,6 +1,6 @@
 import { getCollection } from "astro:content";
 import { siteConfig } from "../config/site";
-import { sitemapRoutes } from "../i18n/routes";
+import { localizedRoutes, sitemapRoutes } from "../i18n/routes";
 
 type SitemapEntry = {
   loc: string;
@@ -21,9 +21,10 @@ function toAbsoluteUrl(path: string): string {
 }
 
 export async function GET() {
-  const [idPosts, enPosts] = await Promise.all([
+  const [idPosts, enPosts, pythonChallenges] = await Promise.all([
     getCollection("id", ({ data }) => data.isDraft !== true),
     getCollection("en", ({ data }) => data.isDraft !== true),
+    getCollection("pythonChallenges"),
   ]);
 
   const staticPages = [
@@ -35,6 +36,15 @@ export async function GET() {
   const entries: SitemapEntry[] = staticPages.map((path) => ({
     loc: toAbsoluteUrl(path),
   }));
+
+  for (const challenge of [...pythonChallenges].sort((a, b) => a.data.order - b.data.order)) {
+    entries.push({
+      loc: toAbsoluteUrl(`${localizedRoutes.challengeCategories.python.id}${challenge.data.slug}/`),
+    });
+    entries.push({
+      loc: toAbsoluteUrl(`${localizedRoutes.challengeCategories.python.en}${challenge.data.slug}/`),
+    });
+  }
 
   const sortedIdPosts = [...idPosts].sort(
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),

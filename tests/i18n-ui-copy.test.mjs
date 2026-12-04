@@ -16,7 +16,7 @@ test("header landmark and reading progress labels use the navigation dictionary"
 test("navigation label translations exist in both locale dictionaries", () => {
   const id = readFileSync(path.join(root, "src/i18n/dictionaries/id/navigation.mjs"), "utf8");
   const en = readFileSync(path.join(root, "src/i18n/dictionaries/en/navigation.mjs"), "utf8");
-  for (const key of ["mainNavigationLabel", "readingProgressLabel"]) {
+  for (const key of ["mainNavigationLabel", "readingProgressLabel", "challengesNav"]) {
     assert.match(id, new RegExp(`${key}:`));
     assert.match(en, new RegExp(`${key}:`));
   }

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "challengeId": "py-basic-002",
+  "challengeVersion": 1,
+  "slug": "sum-two-numbers",
+  "order": 20,
+  "difficulty": "beginner",
+  "tags": [
+    "input-output",
+    "arithmetic"
+  ],
+  "title": {
+    "id": "Jumlah Dua Angka",
+    "en": "Sum Two Numbers"
+  },
+  "problemStatement": {
+    "id": "Buat program yang membaca dua bilangan bulat, lalu menampilkan hasil penjumlahannya.",
+    "en": "Write a program that reads two integers and displays their sum."
+  },
+  "instructions": {
+    "id": [
+      "Baca dua bilangan menggunakan input().",
+      "Ubah kedua input menjadi bilangan bulat menggunakan int().",
+      "Tampilkan hasil penjumlahannya menggunakan print()."
+    ],
+    "en": [
+      "Read two numbers using input().",
+      "Convert both inputs to integers using int().",
+      "Display their sum using print()."
+    ]
+  },
+  "starterCode": "# Baca dua bilangan bulat\nfirst_number = int(input())\nsecond_number = int(input())\n\n# Tampilkan hasil penjumlahan\n",
+  "testCases": [
+    {
+      "id": "sample-1",
+      "label": {
+        "id": "Dua bilangan positif",
+        "en": "Two positive numbers"
+      },
+      "stdin": [
+        "2",
+        "3"
+      ],
+      "expectedOutput": "5\n"
+    },
+    {
+      "id": "sample-2",
+      "label": {
+        "id": "Bilangan negatif dan positif",
+        "en": "A negative and a positive number"
+      },
+      "stdin": [
+        "-4",
+        "9"
+      ],
+      "expectedOutput": "5\n"
+    }
+  ]
+}

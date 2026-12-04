@@ -1,0 +1,16 @@
+---
+import { getCollection } from "astro:content";
+import PythonChallengeDetailPage from "../../../components/python-challenge/PythonChallengeDetailPage.astro";
+
+export async function getStaticPaths() {
+  const challenges = await getCollection("pythonChallenges");
+  return challenges.map((challenge) => ({
+    params: { slug: challenge.data.slug },
+    props: { challenge },
+  }));
+}
+
+const { challenge } = Astro.props;
+---
+
+<PythonChallengeDetailPage language="id" challenge={challenge} />

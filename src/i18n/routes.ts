@@ -18,6 +18,10 @@ export const localizedRoutes = {
       id: "/playgrounds/",
       en: "/en/playgrounds/",
     },
+    challengesDirectory: {
+      id: "/challenges/",
+      en: "/en/challenges/",
+    },
     about: {
       id: "/about/",
       en: "/en/about/",
@@ -37,6 +41,12 @@ export const localizedRoutes = {
     editorialPolicy: {
       id: "/editorial-policy/",
       en: "/en/editorial-policy/",
+    },
+  },
+  challengeCategories: {
+    python: {
+      id: "/challenges/python/",
+      en: "/en/challenges/python/",
     },
   },
   playgrounds: {
@@ -59,11 +69,14 @@ export const sitemapRoutes = [
   localizedRoutes.staticPages.termsOfService,
   localizedRoutes.staticPages.editorialPolicy,
   localizedRoutes.staticPages.playgroundDirectory,
+  localizedRoutes.staticPages.challengesDirectory,
+  ...Object.values(localizedRoutes.challengeCategories),
   ...Object.values(localizedRoutes.playgrounds),
 ] as const;
 
 const localizedRoutePairs = [
   ...Object.values(localizedRoutes.staticPages),
+  ...Object.values(localizedRoutes.challengeCategories),
   ...Object.values(localizedRoutes.playgrounds),
 ];
 

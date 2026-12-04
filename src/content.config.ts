@@ -1,6 +1,7 @@
 import { defineCollection, type SchemaContext } from "astro:content";
 import { z } from "astro/zod";
 import { glob } from "astro/loaders";
+import { pythonChallengeSchema } from "./config/challenges/python/schema.mjs";
 
 const contentIdSchema = z.string().regex(
   /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/,
@@ -43,4 +44,9 @@ const en = defineCollection({
   schema: createPostSchema,
 });
 
-export const collections = { id, en };
+const pythonChallenges = defineCollection({
+  loader: glob({ pattern: "*.json", base: "./src/content/python-challenges" }),
+  schema: pythonChallengeSchema,
+});
+
+export const collections = { id, en, pythonChallenges };

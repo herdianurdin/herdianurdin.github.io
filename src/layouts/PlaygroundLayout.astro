@@ -13,9 +13,10 @@ export interface Props {
   title: string;
   description: string;
   language?: "id" | "en";
+  alternatePath?: string;
 }
 
-const { title, description, language = "id" } = Astro.props;
+const { title, description, language = "id", alternatePath } = Astro.props;
 const skipLinkLabel = messages[language].playgrounds.playgroundSkipLink;
 ---
 
@@ -25,6 +26,7 @@ const skipLinkLabel = messages[language].playgrounds.playgroundSkipLink;
       title={title}
       description={description}
       language={language}
+      alternatePath={alternatePath}
     />
   </head>
   <body

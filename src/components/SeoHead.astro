@@ -22,6 +22,7 @@ export interface Props {
   pubDate?: Date;
   updatedDate?: Date;
   noindex?: boolean;
+  alternatePath?: string;
 }
 
 const {
@@ -37,6 +38,7 @@ const {
   pubDate,
   updatedDate,
   noindex = false,
+  alternatePath: alternatePathOverride,
 } = Astro.props;
 
 const t = messages[language];
@@ -89,7 +91,9 @@ if (isArticle) {
     hasAlternate = true;
   }
 } else if (languageAlternate && !noindex) {
-  alternatePath = getLocalizedRoute(currentPath, locale.alternateLocale) ?? "";
+  alternatePath = alternatePathOverride
+    ?? getLocalizedRoute(currentPath, locale.alternateLocale)
+    ?? "";
   hasAlternate = Boolean(alternatePath);
 }
 

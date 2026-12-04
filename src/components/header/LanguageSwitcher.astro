@@ -11,8 +11,12 @@ export interface Props {
 const { currentLang, variant, translationHref } = Astro.props;
 const t = messages[currentLang].navigation;
 const currentPath = Astro.url.pathname;
-const idHref = getLocalizedRoute(currentPath, "id");
-const enHref = getLocalizedRoute(currentPath, "en");
+const idHref = currentLang === "en" && translationHref
+  ? translationHref
+  : getLocalizedRoute(currentPath, "id");
+const enHref = currentLang === "id" && translationHref
+  ? translationHref
+  : getLocalizedRoute(currentPath, "en");
 
 const idBtnClass = currentLang === "id"
   ? "inline-flex min-h-11 items-center bg-white text-black font-bold border-2 border-white px-3 py-2 shadow-neo-lime-2"

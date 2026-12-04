@@ -1,6 +1,6 @@
 # Python Challenge — Log Pengembangan
 
-**Status:** Tahap 1 — analisis selesai dan keputusan arsitektur diselaraskan; siap masuk Tahap 2 setelah pemilik proyek memulai branch pengembangan
+**Status:** Tahap 4 — runner dan workspace khusus diimplementasikan; validasi lanjutan serta QA browser menunggu verifikasi lokal
 **Terakhir diperbarui:** 4 Desember 2026
 **Repository:** `herdianurdin/herdianurdin.github.io`
 **Baseline audit:** remote `main`, commit `2fd65377c4264e647276ff460781b8ca1293460e` (`refactor(scripts): process page enhancements through Astro`)
@@ -11,7 +11,7 @@
 
 ## 1. Tujuan dan ruang lingkup
 
-Python Challenge adalah fitur latihan mandiri Python yang mempunyai halaman dan navigasi tersendiri, terpisah dari Python Playground. Pengguna membaca problem statement dan instruksi, menulis kode, menjalankan test case, melihat hasil setiap test, dan memperoleh status `completed` jika semua test case lolos.
+Python Challenge adalah modul latihan mandiri Python di dalam direktori umum Challenges, terpisah dari Python Playground. Direktori Challenges hanya menampilkan kategori yang sudah siap digunakan. SQL Challenge masuk backlog dan baru dikembangkan setelah SQL Playground tersedia sebagai dasar untuk merancang ruang kerja, schema soal, serta runtime SQL. Pengguna membaca problem statement dan instruksi, menulis kode, menjalankan test case, melihat hasil setiap test, dan memperoleh status `completed` jika semua test case lolos.
 
 ### Prinsip produk yang sudah diputuskan
 
@@ -79,7 +79,7 @@ Rujukan repository:
 - `src/config/playgrounds.mjs` dan `PlaygroundsDirectory.astro` membentuk katalog/direktori Playground.
 - Dictionary UI berada pada `src/i18n/dictionaries/<locale>/` dan key ID/EN harus konsisten.
 
-Implikasi: Python Challenge mempunyai route ID/EN dan nav item tersendiri, bukan kartu tambahan pada katalog Python Playground. Usulan route: `/python-challenge/` dan `/en/python-challenge/`. Route ditambahkan ke registry, sitemap, language switch, dan navigasi desktop/mobile.
+Implikasi: navigasi utama hanya memiliki satu item Challenges/Tantangan. Halaman direktori umum berada di `/challenges/` dan `/en/challenges/`; katalog Python berada di `/challenges/python/` dan `/en/challenges/python/`, dengan detail di bawah route kategori tersebut. Direktori hanya menampilkan kategori yang benar-benar sudah tersedia. SQL Challenge tidak ditampilkan sampai SQL Playground selesai; setelah itu, SQL Challenge dirancang sebagai kategori dengan schema, editor, dan runtime yang sesuai. Route direktori dan kategori didaftarkan di registry, sitemap, language switch, serta active-state navigasi.
 
 Rujukan repository:
 - [`routes.ts`](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/src/i18n/routes.ts)
@@ -173,9 +173,7 @@ Struktur object store awal yang diusulkan:
 
 - `progress`: status, jumlah attempt, challenge ID/version, waktu terakhir dikerjakan, waktu selesai.
 - `solutions`: source code terakhir per challenge, termasuk metadata bahasa/filename bila relevan.
-- `metadata`: schema version dan waktu backup/import terakhir bila diperlukan.
-
-Nama database dan object store final ditetapkan pada Tahap 2. Progress Challenge memiliki namespace tersendiri dan tidak menyentuh `jurnal-it:python-playground:workspace:v1`.
+Database final pada Tahap 2 menggunakan dua object store (`progress` dan `solutions`); schema database dikelola oleh versi IndexedDB, sedangkan versi format backup berada di file JSON. Progress Challenge memiliki namespace tersendiri dan tidak menyentuh `jurnal-it:python-playground:workspace:v1`.
 
 **localStorage tidak dipakai sebagai penyimpanan utama.** Boleh dipakai untuk preferensi kecil (misalnya panel terakhir) apabila benar-benar diperlukan, bukan untuk data progres/solusi.
 
@@ -236,7 +234,7 @@ python-challenge-solutions/
 
 README menjelaskan nama/ID challenge dan cara membuka atau menjalankan setiap solusi. Manifest mencatat ID/versi challenge dan waktu ekspor; jangan sertakan token, identitas sensitif, atau data yang tidak dibutuhkan.
 
-ZIP dapat dibuat sepenuhnya di browser memakai library ZIP open-source kecil seperti `fflate`/`JSZip`; ini menambah dependency frontend, bukan biaya layanan. Evaluasi ukuran bundle dan lisensi dependency saat Tahap 2. Jika ingin tanpa dependency pada MVP pertama, mulai dari download `.py` individual dan tambahkan ZIP kemudian. API `CompressionStream` browser mendukung gzip/deflate, bukan format ZIP; jangan menyamakan `.gz` dengan `.zip`.
+ZIP dibuat sepenuhnya di browser menggunakan `fflate` (MIT, tanpa runtime dependency). Import library dilakukan secara lazy hanya ketika pengguna meminta ZIP, sehingga tidak menambah beban awal halaman. API `CompressionStream` browser hanya menyediakan gzip/deflate, bukan pembuat ZIP.
 
 Pengguna mengunggah `.py` atau ZIP tersebut ke repository GitHub mereka secara manual. Tidak ada koneksi langsung ke GitHub dari aplikasi.
 
@@ -260,7 +258,9 @@ Keputusan client-only menghilangkan kebutuhan aplikasi menangani token GitHub, O
 
 ---
 
-## 5. Model data yang diusulkan
+## 5. Model data ilustratif dari Tahap 1 (digantikan kontrak Tahap 2)
+
+Contoh berikut hanya gambaran awal. Implementasi harus mengikuti kontrak final pada Bagian 13, khususnya nama field, lokalisasi, key IndexedDB, dan status progres.
 
 ### 5.1 Challenge definition
 
@@ -349,8 +349,8 @@ Tidak ada:
 ## 8. Tahapan implementasi
 
 1. **Tahap 1 — Analisis dan keputusan arsitektur:** selesai. Ruang lingkup belajar, local-first, tanpa backend/auth, dan portabilitas manual telah diputuskan.
-2. **Tahap 2 — Kontrak teknis:** finalisasi schema Challenge/Progress, model IndexedDB, aturan perbandingan output, isolasi Skulpt per test, batas eksekusi, backup merge/restore, serta strategi ZIP.
-3. **Tahap 3 — Fondasi UI lokal:** route ID/EN, menu tersendiri, katalog, halaman detail, editor, panel daftar test dan hasil.
+2. **Tahap 2 — Kontrak teknis:** rancangan kontrak telah disusun; implementasi hanya dimulai setelah pemilik proyek menyetujui schema Challenge/Progress, model IndexedDB, aturan output, runner Skulpt, serta format backup/export.
+3. **Tahap 3 — Fondasi UI lokal:** direktori Challenges ID/EN, route kategori Python, katalog, halaman detail, editor, panel daftar test dan hasil. Halaman pengerjaan menggunakan shell layar penuh terpisah seperti Python Playground.
 4. **Tahap 4 — Skulpt Challenge Runner:** adapter, stdin injection, stdout collector, isolasi case, status completed otomatis, feedback per test.
 5. **Tahap 5 — Local persistence:** IndexedDB repository, autosave solusi, progress records, migrasi/schema version, tests.
 6. **Tahap 6 — Portabilitas:** backup/restore JSON, download `.py`, ZIP semua solusi, validasi import dan dokumentasi pengguna.
@@ -364,13 +364,13 @@ Ini perkiraan perencanaan, bukan perubahan aktual. Lokasi akhir ditetapkan setel
 
 | Area | Kandidat lokasi |
 |---|---|
-| Route ID/EN | `src/pages/python-challenge.astro`, `src/pages/en/python-challenge.astro` |
+| Route ID/EN | `src/pages/challenges/` dan `src/pages/en/challenges/`, termasuk route kategori Python |
 | Route registry/sitemap | `src/i18n/routes.ts` |
-| Navigasi desktop/mobile | `src/components/Header.astro`, dictionary navigasi ID/EN |
+| Navigasi desktop/mobile | Satu item Challenges/Tantangan di `src/components/Header.astro`, dictionary navigasi ID/EN |
 | Page adapter/UI | `src/components/python-challenge/` |
-| Challenge data/schema | `src/config/challenges/python/` atau content collection khusus |
-| Runtime/test runner | `src/scripts/python-challenge.js`, `src/scripts/challenges/`, adapter khusus |
-| IndexedDB/progress | repository dan codec baru pada namespace Challenge |
+| Challenge data/schema | `src/content/python-challenges/*.json`, collection `pythonChallenges` yang divalidasi di `src/content.config.ts` |
+| Runtime/test runner | `src/scripts/python-challenge/` (runner, stdin, output comparison, runtime loader) |
+| IndexedDB/progress | `src/scripts/python-challenge/storage/indexeddb-repository.mjs` dan validasi record/backup |
 | Backup/restore | modul export/import JSON dan validasi schema |
 | Source export | modul `.py`/ZIP export; dependency ZIP bila disetujui |
 | Tests | challenge schema/catalog, runner/isolation, IndexedDB, export/import, route/i18n |
@@ -404,16 +404,53 @@ Ini perkiraan perencanaan, bukan perubahan aktual. Lokasi akhir ditetapkan setel
 
 **File kode yang diubah:** tidak ada.
 **File dokumentasi yang disiapkan:** `docs/PYTHON_CHALLENGE_LOG.md`.
-**Branch/commit/push:** belum dibuat.
+**Branch:** `feat/python-challenge` dibuat oleh pemilik proyek.
+**Commit dokumentasi:** `a5b8ddd docs(python-challenge): finalize local-first development plan` (lokal).
+**Push:** belum dilakukan.
+**Source code fitur:** belum diubah.
+
+### Tahap 2 — kontrak teknis
+
+- [x] Lima keputusan kontrak disetujui pemilik proyek pada 4 Desember 2026.
+- [x] Kontrak schema bilingual, test case stdin/stdout, exact output, dua object store IndexedDB, dan ZIP lazy-loaded ditetapkan.
+- [x] Audit source Skulpt 1.2.0 mengonfirmasi `importMainWithBody()` me-reset `sysmodules` dan compiler; eksekusi test tetap harus sequential.
+
+### Tahap 3 — fondasi UI lokal
+
+- [x] Collection `pythonChallenges` dan schema Zod khusus ditambahkan.
+- [x] Tiga contoh challenge bilingual ditambahkan sebagai JSON terpisah.
+- [x] Direktori Challenges ID/EN serta route katalog dan detail kategori Python ditambahkan.
+- [x] Satu menu Challenges/Tantangan ditambahkan pada navigasi desktop dan mobile; kategori Python dan kategori mendatang berada di bawahnya.
+- [x] Dictionary UI ID/EN ditambahkan.
+- [x] Katalog, detail kasus, instruksi, editor CodeMirror, test case publik, dan panel hasil dibuat.
+- [x] Sitemap mencakup katalog serta detail challenge yang dipublikasikan.
+- [x] Tes schema/content, route, i18n, navigasi, dan sitemap ditambahkan/diperbarui.
+- [x] Validasi awal sebelum revisi direktori: `npm test` 140/140 lulus; `npx astro check` 0 errors, 0 warnings, 4 hints.
+- [x] Setelah revisi direktori pada bagian 14.4: repository lokal pemilik menjalankan `npm test` 141/141 lulus, `npx astro check` 0 errors/0 warnings/4 hints, dan melaporkan build tanpa error.
+- [ ] QA visual browser untuk direktori, katalog, detail, locale, dan tampilan mobile.
+
+**File implementasi:** tercatat pada bagian 14.
+**Batas tahap:** progres dan solusi belum disimpan; IndexedDB, backup/restore, dan source export belum diimplementasikan.
+
+### Tahap 4 — Skulpt Challenge Runner
+
+- [x] Runner sequential satu adapter per rangkaian.
+- [x] Input fixture, output prompt, dan pemetaan `input_exhausted`.
+- [x] Exact output comparison setelah normalisasi line ending.
+- [x] Status per case, lanjut setelah error/wrong output, Stop dan suite timeout.
+- [x] Lazy load Skulpt 1.2.0 + standard library memakai asset pinned/SRI.
+- [x] UI Run All Tests/Stop dan feedback bilingual.
+- [x] 24 tes fokus runner/runtime-loader lulus pada snapshot.
+- [ ] Terapkan patch Tahap 4 dan jalankan seluruh `npm test`, `npx astro check`, serta `npm run build` pada repository lokal.
+- [ ] QA browser dengan runtime Skulpt aktual dan seluruh contoh challenge.
 
 ### Tahap berikutnya
 
-- [ ] Tahap 2 — kontrak data, IndexedDB repository, runner contract, output comparison, backup/import semantics.
-- [ ] Tahap 3 — UI Challenge lokal.
-- [ ] Tahap 4 — Skulpt test runner.
-- [ ] Tahap 5 — progress/solution persistence.
-- [ ] Tahap 6 — backup/restore dan source export.
-- [ ] Tahap 7 — QA, docs, dan PR.
+- [ ] Tahap 5 — IndexedDB progress/solution persistence.
+- [ ] Tahap 6 — backup/restore JSON dan source export `.py`/ZIP.
+- [ ] Tahap 7 — QA penuh, dokumentasi pengguna, dan PR.
+
+**Backlog setelah dependensi siap:** SQL Challenge — mulai setelah SQL Playground selesai. Gunakan pengalaman workspace SQL Playground untuk merancang editor, eksekusi query, fixture database, expected result, dan batas runtime khusus SQL. Jangan tampilkan kategori SQL pada direktori sebelum implementasi tersebut tersedia.
 
 ---
 
@@ -425,7 +462,7 @@ Ini perkiraan perencanaan, bukan perubahan aktual. Lokasi akhir ditetapkan setel
 | Anti-cheat | Tidak dibuat |
 | Test case | Public, client-side |
 | Runtime | Skulpt 1.2.0, sama dengan Python Playground |
-| Navigasi | Halaman/menu Python Challenge terpisah |
+| Navigasi | Satu direktori Challenges/Tantangan; hanya kategori yang siap digunakan ditampilkan. SQL Challenge menunggu SQL Playground. |
 | Penyimpanan | IndexedDB browser-native untuk progress dan solutions |
 | Backup | Export/import JSON dengan schema version, preview, merge default |
 | Download source | `.py` per challenge dan opsi ZIP semua solusi |
@@ -435,11 +472,427 @@ Ini perkiraan perencanaan, bukan perubahan aktual. Lokasi akhir ditetapkan setel
 | Token/kredensial | Tidak dikumpulkan/disimpan |
 | Status selesai | `completed` setelah semua public test case lolos |
 
-**Status:** Tahap 1 selesai. Tahap 2 dapat dimulai setelah pemilik proyek membuat/memilih branch pengembangan. Tidak ada coding fitur, branch, commit, atau push yang dilakukan pada tahap ini.
+**Status:** Tahap 1 selesai dan terdokumentasi pada commit lokal `a5b8ddd`. Lima keputusan Tahap 2 disetujui. Implementasi Tahap 3 disiapkan sebagai patch; belum ada commit/push implementasi. Tidak ada push yang dilakukan.
 
 ---
 
-## 12. Sumber teknis eksternal
+## 13. Tahap 2 — kontrak teknis final untuk persetujuan
+
+**Status tahap:** kontrak teknis final disusun berdasarkan codebase dan dokumentasi resmi; seluruh lima keputusan disetujui pemilik proyek sebelum Tahap 3 dimulai.
+
+### 13.1 Sumber data dan schema Challenge
+
+Gunakan Astro Content Collection khusus bernama `pythonChallenges`, dengan satu file JSON per challenge:
+
+```text
+src/content/python-challenges/
+  py-basic-001-jumlah-dua-angka.json
+  py-basic-002-....json
+```
+
+Collection didaftarkan di `src/content.config.ts` dengan `glob()` loader untuk JSON dan schema Zod. Ini memanfaatkan pola yang sudah digunakan repository, memvalidasi data saat build, dan tidak mencampur Challenge dengan collection artikel `id`/`en`.
+
+Kontrak satu entri:
+
+```json
+{
+  "schemaVersion": 1,
+  "challengeId": "py-basic-001",
+  "challengeVersion": 1,
+  "slug": "jumlah-dua-angka",
+  "order": 10,
+  "difficulty": "beginner",
+  "tags": ["input-output", "arithmetic"],
+  "title": {
+    "id": "Jumlah Dua Angka",
+    "en": "Sum Two Numbers"
+  },
+  "problemStatement": {
+    "id": "Buat program yang membaca dua angka dan menampilkan jumlahnya.",
+    "en": "Write a program that reads two numbers and prints their sum."
+  },
+  "instructions": {
+    "id": ["Gunakan input() untuk membaca kedua angka.", "Tampilkan hasil penjumlahan."],
+    "en": ["Use input() to read both numbers.", "Print their sum."]
+  },
+  "starterCode": "angka_pertama = input()\nangka_kedua = input()\n",
+  "testCases": [
+    {
+      "id": "sample-1",
+      "label": { "id": "Contoh 1", "en": "Example 1" },
+      "stdin": ["2", "3"],
+      "expectedOutput": "5\n"
+    },
+    {
+      "id": "sample-2",
+      "label": { "id": "Contoh 2", "en": "Example 2" },
+      "stdin": ["10", "20"],
+      "expectedOutput": "30\n"
+    }
+  ]
+}
+```
+
+Ketentuan schema:
+
+- `schemaVersion` adalah versi bentuk data collection; `challengeVersion` adalah versi definisi/penilaian sebuah challenge. Keduanya memiliki fungsi berbeda.
+- `challengeId` stabil dan unik. `slug` juga unik. `challengeVersion` bilangan bulat positif.
+- Naikkan `challengeVersion` jika problem, starter code, instruksi yang memengaruhi interpretasi, stdin contract, test case, atau expected output berubah secara semantik. Perbaikan ejaan/terjemahan yang tidak mengubah tugas tidak wajib menaikkan versi.
+- `title`, `problemStatement`, `instructions`, dan label test case mempunyai pasangan `id` dan `en`. `starterCode`, `stdin`, dan `expectedOutput` satu sumber bersama karena program yang diuji tetap Python yang sama.
+- `testCases` berisi minimal satu case; `id` tiap case unik di dalam challenge. Semua case bersifat publik dan ditampilkan di UI. Tidak ada field `hidden` atau test rahasia.
+- `difficulty` menggunakan enum `beginner`, `easy`, `intermediate`, atau `advanced`. `order` bilangan bulat untuk pengurutan; `tags` adalah string lowercase kebab-case.
+- Problem statement dan instruksi v1 berupa plain text, bukan HTML bebas. Ini menjaga rendering sederhana dan menghindari injeksi markup.
+- `stdin` adalah array string: setiap elemen dipakai untuk satu pemanggilan `input()`; array kosong berarti program tidak memerlukan input; string kosong `""` berarti satu baris input kosong.
+- `expectedOutput` adalah stdout yang diharapkan dalam bentuk string. String kosong valid. Line ending akan dinormalisasi oleh runner, tetapi spasi dan newline terminal tetap bermakna.
+
+### 13.2 Kontrak eksekusi Skulpt dan Challenge Runner
+
+**Runtime:** gunakan Skulpt `1.2.0` yang sudah dipakai Python Playground, CodeMirror `5.65.16`, URL asset, dan SRI yang sudah didefinisikan di `src/config/integrations/python-playground.ts`. Jangan memuat versi Skulpt lain dan jangan menambahkan controller Challenge ke `python-playground.js`.
+
+Audit versi tepat mengonfirmasi `Sk.importMainWithBody()` pada tag Skulpt `1.2.0` mereset `Sk.sysmodules`, `Sk.realsyspath`, dan compiler melalui `Sk.resetCompiler()` sebelum mengimpor program utama. Dengan demikian, satu instance adapter dapat dipakai kembali untuk beberapa test case **secara berurutan**. Referensi: [Skulpt 1.2.0 `src/import.js`](https://github.com/skulpt/skulpt/blob/1.2.0/src/import.js).
+
+Aturan runner:
+
+1. Buat satu runtime adapter untuk satu rangkaian Run All Tests.
+2. Jalankan test case satu demi satu dengan `for...of` + `await`; jangan gunakan `Promise.all` karena `Sk.configure()` dan objek `Sk` bersifat shared/global.
+3. Untuk setiap case, siapkan input queue, stdout collector, dan timer baru. Jalankan source solution yang sama melalui `runtime.execute()`.
+4. `requestInput(promptText)` mengambil satu nilai dari queue. Jika prompt tidak kosong, prompt ditambahkan ke stdout; nilai stdin yang dikirim ke program tidak di-echo ke stdout. Ini meniru perilaku `input(prompt)` yang mengeluarkan prompt sebelum membaca masukan.
+5. Jika kode meminta input melebihi jumlah nilai pada `stdin`, case mendapat hasil `input_exhausted` yang spesifik. Jangan diam-diam mengembalikan string kosong. Implementasi harus menguji pemetaan marker ini melalui adapter Skulpt.
+6. Setiap case mempunyai output collector baru. Output case sebelumnya tidak pernah digabung ke output case berikutnya.
+7. Error/timeout/wrong output pada satu case dicatat lalu runner melanjutkan case berikutnya agar pengguna mendapatkan umpan balik menyeluruh. Tombol Stop atau batas waktu seluruh suite menghentikan sisa case dan menandainya `skipped/cancelled`.
+8. Challenge dinyatakan lolos hanya jika seluruh test case memiliki status `passed`.
+
+Kontrak hasil per test case:
+
+- `passed`: stdout sesuai expected output.
+- `wrong_output`: program selesai tetapi stdout berbeda.
+- `runtime_error`: Skulpt mengembalikan error Python/JavaScript yang tidak dikategorikan khusus.
+- `input_exhausted`: program meminta lebih banyak input daripada fixture menyediakan.
+- `timeout`: batas waktu eksekusi case tercapai.
+- `output_limit`: output melewati batas yang ditentukan.
+- `cancelled` atau `skipped`: eksekusi dihentikan pengguna/batas suite sebelum case selesai.
+
+Perbandingan output v1:
+
+- Normalisasi `\r\n` dan `\r` menjadi `\n` pada kedua string.
+- Setelah normalisasi, gunakan exact string equality.
+- Jangan memakai `.trim()`, menghapus spasi, meruntuhkan baris kosong, atau membuang trailing newline.
+- Karena `print()` menghasilkan newline, expected output pada contoh normal biasanya diakhiri `\n`. Pengguna dapat melihat expected/actual output dalam panel hasil.
+
+Batas stabilitas awal:
+
+- Pertahankan batas eksekusi Skulpt 10 detik per case dari Python Playground.
+- Maksimal 20 test case per challenge pada schema MVP.
+- Batas total satu rangkaian test: 30 detik. Saat batas suite tercapai, minta cooperative cancellation dan tandai sisa case belum dijalankan.
+- Maksimal 100.000 karakter stdout per case, memakai baseline batas terminal Python Playground.
+- Batas ini untuk responsivitas browser, bukan anti-cheat. UI harus menerangkan bahwa Skulpt tidak identik dengan CPython dan tidak semua modul tersedia.
+
+### 13.3 Model Progress dan Solution
+
+Progres dan source code disimpan terpisah. Tidak memakai key atau codec `jurnal-it:python-playground:workspace:v1`.
+
+Progress record (key: `challengeId` + `challengeVersion`):
+
+```json
+{
+  "challengeId": "py-basic-001",
+  "challengeVersion": 1,
+  "status": "completed",
+  "attemptCount": 3,
+  "firstAttemptAt": "2026-12-04T00:00:00.000Z",
+  "lastAttemptAt": "2026-12-04T00:05:00.000Z",
+  "lastRunStatus": "passed",
+  "passedTestCount": 2,
+  "totalTestCount": 2,
+  "completedAt": "2026-12-04T00:05:00.000Z",
+  "updatedAt": "2026-12-04T00:05:00.000Z"
+}
+```
+
+Solution record (key: `challengeId` + `challengeVersion`):
+
+```json
+{
+  "challengeId": "py-basic-001",
+  "challengeVersion": 1,
+  "source": "angka_pertama = int(input())\\nangka_kedua = int(input())\\nprint(angka_pertama + angka_kedua)\\n",
+  "updatedAt": "2026-12-04T00:05:00.000Z"
+}
+```
+
+Aturan:
+
+- Simpan `status` eksplisit dengan nilai `in_progress` atau `completed`. Jika record belum ada, UI menampilkan `not_started` tanpa membuat record kosong.
+- `attemptCount` bertambah satu untuk setiap rangkaian Run All Tests yang dimulai.
+- Ketika semua test case lolos, set `status: "completed"` dan isi `completedAt` jika belum ada. Completion untuk challenge version yang sama bersifat sticky: run gagal berikutnya memperbarui `lastRunStatus`, tetapi tidak mengubah `status` kembali ke `in_progress` dan tidak menghapus riwayat penyelesaian.
+- Jika `challengeVersion` naik, record versi baru menggunakan key baru dan memulai progres baru. Record versi lama dipertahankan sebagai riwayat.
+- Satu solution record menyimpan satu source file Python per challenge-version. Multi-file workspace tidak termasuk MVP.
+- Autosave source memakai debounce 500 ms; flush sebelum Run, ketika berpindah challenge, dan saat halaman menjadi hidden sebagai best-effort. Status `saved` hanya boleh muncul setelah transaksi IndexedDB `complete`.
+- Bila penyimpanan gagal, hasil run tetap dapat ditampilkan untuk sesi tersebut tetapi UI harus menyatakan progres/solusi belum tersimpan. Jangan mengklaim persistensi berhasil.
+
+### 13.4 IndexedDB repository
+
+Kontrak database MVP:
+
+- Database name: `jurnal-it-python-challenge`.
+- Database version: `1`.
+- Object store `progress`, keyPath `['challengeId', 'challengeVersion']`.
+- Object store `solutions`, keyPath `['challengeId', 'challengeVersion']`.
+- Tidak memerlukan object store `metadata`; database version mengelola schema, sedangkan format backup memiliki `schemaVersion` sendiri.
+- Challenge definitions tetap menjadi konten build-time Astro, bukan disalin ke IndexedDB.
+
+API repository yang direncanakan:
+
+- `open()` — membuka database, membuat object store saat `onupgradeneeded`, menangani `blocked`, dan menutup koneksi pada `versionchange`.
+- `getProgress(challengeId, challengeVersion)` / `listProgress()`.
+- `saveProgress(record)`.
+- `getSolution(challengeId, challengeVersion)` / `listSolutions()`.
+- `saveSolution(record)`.
+- `readSnapshot()` — membaca progress + solutions dalam satu readonly transaction untuk backup.
+- `importSnapshot(snapshot, strategy)` — menulis dua object store dalam satu readwrite transaction sehingga import berhasil seluruhnya atau rollback seluruhnya.
+
+Gunakan API IndexedDB native, dependency runtime database tidak diperlukan. Transaksi harus singkat; jangan menunggu operasi jaringan/timer di dalam transaksi. Tangani `blocked`, `versionchange`, `QuotaExceededError`, abort, dan storage unavailable. Upgrade versi berikutnya tidak boleh menghapus record lama tanpa migrasi eksplisit.
+
+Setelah data pertama berhasil disimpan, aplikasi boleh memeriksa `navigator.storage.persisted()` dan meminta `navigator.storage.persist()` satu kali sebagai perlindungan tambahan. Hasil `false`, API tidak tersedia, atau exception tidak boleh menggagalkan save. Backup JSON tetap menjadi mekanisme recovery utama.
+
+### 13.5 Backup/restore JSON
+
+Format v1:
+
+```json
+{
+  "format": "jurnal-it-python-challenge-backup",
+  "schemaVersion": 1,
+  "exportedAt": "2026-12-04T00:00:00.000Z",
+  "progress": [],
+  "solutions": []
+}
+```
+
+Export default menyertakan progress dan solutions agar backup dapat memulihkan status sekaligus source code. UI boleh menyediakan opsi untuk mengecualikan source code jika pengguna hanya ingin backup progres.
+
+Import:
+
+- Baca file, validasi ukuran, JSON parse, `format`, `schemaVersion`, setiap record, timestamp, ID, versi, status, dan batas ukuran source sebelum membuka readwrite transaction.
+- Tampilkan preview jumlah progress/solutions, record duplikat, konflik source, serta record yang berasal dari challenge/version yang tidak ada di katalog saat ini.
+- Merge adalah default. Replace hanya melalui pilihan eksplisit dan konfirmasi; replace menghapus record yang tidak ada dalam backup.
+- Record challenge yang sudah tidak ada di katalog tetap disimpan sebagai data arsip; jangan dibuang otomatis.
+- Backup dengan schema lebih baru yang tidak dikenal ditolak tanpa mengubah data lokal. Schema lebih lama hanya diterima jika migrasi eksplisit tersedia.
+- Merge progress untuk key yang sama: `status` menjadi `completed` jika salah satu sumber sudah completed; `completedAt` dipertahankan jika salah satu sumber sudah memiliki waktu completion (pilih waktu paling awal); `attemptCount` memakai nilai maksimum, bukan dijumlahkan karena backup tidak membawa riwayat event untuk menghindari hitung ganda; `lastAttemptAt`/`updatedAt` memakai timestamp terbaru dan `lastRunStatus`/jumlah test mengikuti record terbaru.
+- Merge solution memilih `updatedAt` paling baru; jika timestamp sama, data lokal yang sudah ada menang agar restore tidak menimpa draft secara diam-diam.
+- Seluruh perubahan import dilakukan dalam satu transaction untuk `progress` dan `solutions`. Bila salah satu write gagal, transaction abort dan data lokal tetap utuh.
+
+### 13.6 Download source dan ZIP
+
+- `Download .py`: unduh source solusi challenge yang sedang dibuka dengan nama file aman berdasarkan slug.
+- `Download All Solutions .zip`: berisi `README.md`, `manifest.json`, dan satu folder per challenge-version dengan `solution.py`.
+- Gunakan `fflate` versi `0.8.3` (MIT, tanpa runtime dependency) untuk ZIP. Muat secara lazy hanya setelah pengguna menekan tombol ZIP; jangan memasukkannya ke bundle awal Challenge.
+- Export menggunakan Blob/Object URL dan anchor `download` sebagai fallback umum; File System Access API bukan syarat MVP.
+- Source yang diunduh tidak memuat token, kredensial, atau data tersembunyi. Pengguna mengunggah file ke GitHub sendiri.
+
+### 13.7 Navigasi dan struktur halaman
+
+- Header hanya menampilkan satu item Challenges/Tantangan; Python, SQL, dan kategori teknologi lain menjadi pilihan di direktori tersebut.
+- Direktori utama: `/challenges/` dan `/en/challenges/`.
+- Katalog Python: `/challenges/python/` dan `/en/challenges/python/`. Detail: `/challenges/python/{slug}/` dan `/en/challenges/python/{slug}/`; slug sama dipakai pada kedua bahasa, sedangkan title/problem/instructions dilokalisasi melalui field `id`/`en`.
+- Direktori dan route kategori didaftarkan pada `localizedRoutes` agar language switch dan sitemap mengenal pasangan route. Route detail dibuat oleh dynamic Astro route berbasis collection dan language switch mempertahankan slug yang sama.
+- Status navigasi aktif mengenali seluruh route di bawah `/challenges/` tanpa menandai Python Playground sebagai aktif. Runtime dan content collection tetap spesifik kategori; SQL tidak dipaksa menggunakan schema atau runtime Python.
+
+### 13.8 Struktur file dan pengujian yang menjadi acuan
+
+Kandidat lokasi implementasi setelah kontrak disetujui:
+
+```text
+src/content.config.ts
+src/content/python-challenges/*.json
+src/pages/challenges/index.astro
+src/pages/en/challenges/index.astro
+src/pages/challenges/python/index.astro
+src/pages/challenges/python/[slug].astro
+src/pages/en/challenges/python/index.astro
+src/pages/en/challenges/python/[slug].astro
+src/components/python-challenge/
+src/scripts/python-challenge/
+  runner.mjs
+  output-comparator.mjs
+  runtime-loader.mjs
+  storage/indexeddb-repository.mjs
+  backup-codec.mjs
+  source-export.mjs
+src/i18n/routes.ts
+src/components/Header.astro
+src/i18n/dictionaries/id/...
+src/i18n/dictionaries/en/...
+tests/python-challenge-*.test.mjs
+```
+
+Pengujian minimum:
+
+- Schema/collection: data kosong, locale hilang, ID/slug/test ID duplikat, stdin kosong vs baris kosong, expected output newline/whitespace.
+- Runner: semua case lolos, output mismatch termasuk whitespace, prompt, stdin queue, input exhausted, Python exception, timeout, output limit, cancellation, dan isolasi dua case dengan nama modul yang sama.
+- IndexedDB: create/open, CRUD, key compound, transaksi atomik, upgrade tanpa kehilangan data, blocked/versionchange, unavailable, quota/abort.
+- Backup: valid, malformed JSON, format/schema salah, versi baru, unknown challenge, merge conflict, replace confirmation, rollback bila write gagal.
+- Browser QA: runtime Skulpt 1.2.0 aktual dari asset pinned, bukan mock saja; desktop/mobile; reload/persist; import/export; download `.py` dan ZIP.
+
+**Dependency testing:** repository native IndexedDB tetap tanpa dependency runtime. Untuk unit test Node, evaluasi `fake-indexeddb` sebagai devDependency agar transaksi dan upgrade dapat dites; tidak masuk bundle/deployment. Jika tidak ditambahkan, wajib ada browser integration test yang mencakup transaksi nyata.
+
+### 13.9 File/proyek yang tidak boleh berubah tanpa alasan
+
+- Jangan memindahkan atau menulis ulang `src/scripts/python-playground.js`.
+- Jangan mengganti key/codec localStorage Python Playground, komponen editor, tampilan, autosave, import/export ZIP, atau konfigurasi runtime saat ini.
+- Pemakaian adapter Skulpt bersama boleh dilakukan dari page loader Challenge dengan dependency injection. Perubahan shared adapter hanya jika prototipe membuktikan kontrak yang dibutuhkan tidak dapat dicapai tanpa perubahan; seluruh test Python Playground wajib tetap lulus.
+- Tidak ada backend, OAuth, GitHub API, akun, token, hidden test, anti-cheat, atau server validation.
+
+### 13.10 Keputusan Tahap 2 yang disetujui
+
+1. Setujui model data bilingual satu file JSON per challenge dan semua test case publik.
+2. Setujui input fixture sebagai array baris untuk `input()`, dengan prompt menjadi stdout dan input tidak di-echo.
+3. Setujui exact output match setelah normalisasi line ending saja.
+4. Setujui dua object store IndexedDB dan aturan merge yang dijelaskan di atas.
+5. Setujui `fflate` lazy-loaded untuk ZIP, bukan dependency pada load awal halaman.
+
+Seluruh lima keputusan pada bagian ini disetujui pemilik proyek pada 4 Desember 2026. Tahap 3 kemudian dimulai pada branch lokal `feat/python-challenge`.
+
+---
+
+## 14. Tahap 3 — fondasi UI lokal
+
+**Tujuan:** menyediakan halaman katalog/detail dan editor Challenge yang terpisah dari Python Playground. Tahap ini tidak menjalankan kode dan tidak mengubah controller/runtime Playground.
+
+### 14.1 File yang ditambahkan
+
+- `src/config/challenges/python/schema.mjs` — schema Zod untuk definisi Challenge, bilingual copy, difficulty/tags/order, starter code, dan test case.
+- `src/content/python-challenges/py-basic-001-hello-python.json` — challenge output pertama.
+- `src/content/python-challenges/py-basic-002-sum-two-numbers.json` — challenge input dan penjumlahan.
+- `src/content/python-challenges/py-basic-003-rectangle-area.json` — challenge input dan luas persegi panjang.
+- `src/i18n/dictionaries/id/features/python-challenge.mjs` dan `src/i18n/dictionaries/en/features/python-challenge.mjs` — dictionary UI ID/EN.
+- `src/components/python-challenge/PythonChallengeCatalogPage.astro` — katalog.
+- `src/components/python-challenge/PythonChallengeDetailPage.astro` — detail, editor, test case publik, dan panel hasil.
+- `src/scripts/python-challenge-editor.js` — adapter UI editor Challenge yang memakai CodeMirror adapter eksisting.
+- `src/components/challenges/ChallengesDirectoryPage.astro` — halaman induk untuk memilih kategori tantangan.
+- `src/pages/challenges/index.astro` dan `src/pages/en/challenges/index.astro` — route direktori utama.
+- `src/pages/challenges/python/` dan `src/pages/en/challenges/python/` — route katalog dan detail Python di bawah direktori umum.
+- `tests/python-challenge-content.test.mjs` — tes schema, content, route, dan kontrak UI.
+
+### 14.2 File existing yang diperbarui
+
+- `src/content.config.ts` — registrasi collection `pythonChallenges`.
+- `src/i18n/routes.ts` — route direktori Challenges, route kategori Python ID/EN, dan sitemap registry.
+- `src/i18n/index.ts` — registrasi dictionary direktori Challenges dan feature dictionary Python Challenge.
+- `src/i18n/dictionaries/id/navigation.mjs` dan `src/i18n/dictionaries/en/navigation.mjs` — satu label menu Challenges/Tantangan.
+- `src/i18n/dictionaries/id/features/challenges.mjs` dan `src/i18n/dictionaries/en/features/challenges.mjs` — copy direktori umum dan kategori yang tersedia.
+- `src/components/Header.astro` — menu desktop/mobile dan active state.
+- `src/components/header/LanguageSwitcher.astro` — menerima alternate path eksplisit untuk detail dinamis.
+- `src/components/SeoHead.astro` dan `src/layouts/BaseLayout.astro` — meneruskan alternate path untuk hreflang detail dinamis.
+- `src/pages/sitemap.xml.ts` — menambahkan seluruh detail Challenge dalam dua bahasa; seluruh JSON pada collection v1 dianggap terbit.
+- `tests/i18n-dictionaries.test.mjs`, `tests/i18n-routes.test.mjs`, `tests/i18n-ui-copy.test.mjs`, `tests/i18n-route-seo.test.mjs`, dan `tests/i18n-route-consumers.test.mjs` — coverage navigasi, dictionary, route, dan sitemap.
+
+### 14.3 Batas dan status verifikasi
+
+- Tombol Run sengaja disabled sampai Tahap 4.
+- Test case dan expected output ditampilkan publik. Data v1 menggunakan `order`, `difficulty`, dan `tags` sesuai kontrak Tahap 2; tidak menambahkan field publication/category/estimated-time yang tidak ada pada kontrak.
+- CodeMirror menggunakan URL/SRI versi yang sama dengan konfigurasi Python Playground; controller `python-playground.js` tidak disentuh.
+- Editor Challenge menggunakan entry script tersendiri dan adapter CodeMirror reusable.
+- Semua detail challenge menerima `translationHref` eksplisit agar language switcher dan hreflang menuju pasangan locale yang benar.
+- Patch dibuat berdasarkan snapshot lokal yang diunggah.
+
+**Verifikasi pada snapshot:** seluruh `.js`/`.mjs` lolos `node --check`; tiga JSON lolos pemeriksaan struktur/keunikan sesuai kontrak; 38 string dictionary ID/EN cocok termasuk placeholder; enam tes route SEO/UI yang dependensinya tersedia lulus; `git apply --check`, penerapan patch, dan `git diff --check` lulus pada salinan bersih dengan `core.autocrlf=true`.
+
+**Verifikasi pada repository pemilik sebelum revisi direktori:** `npm test` menghasilkan 140/140 tes lulus; `npx astro check` menghasilkan 0 errors, 0 warnings, dan 4 hints. Hasil tersebut berlaku untuk struktur route sebelum revisi pada bagian 14.4.
+
+**Belum diverifikasi setelah revisi direktori:** `npm test`, `npx astro check`, `npm run build`, dan QA browser perlu dijalankan ulang pada repository lokal pemilik. Snapshot penyusunan patch tidak memuat seluruh repository dan `node_modules`.
+
+---
+
+### 14.4 Revisi penempatan fitur — 4 Desember 2026
+
+Setelah pemeriksaan lokal (`npm test`: 140/140 lulus; `astro check`: 0 errors, 0 warnings, 4 hints), penempatan fitur direvisi agar dapat menampung kategori teknologi lain pada masa mendatang. Perubahan ini adalah revisi struktur navigasi/route, bukan penggabungan runtime:
+
+- Header memakai satu tautan `Challenges` / `Tantangan`.
+- `/challenges/` menjadi direktori kategori yang sudah tersedia; saat ini hanya Python yang ditampilkan. SQL tidak ditampilkan dan dicatat sebagai backlog setelah SQL Playground tersedia.
+- `/challenges/python/` menjadi katalog Python; halaman detail berada pada `/challenges/python/{slug}/`. Versi Inggris berada di bawah `/en/challenges/`.
+- Collection, schema, editor, dan runner tetap khusus Python. SQL Challenge kelak dapat menggunakan schema, editor, serta runtime tersendiri, tetapi pengembangannya menunggu SQL Playground.
+- Katalog Python menyediakan tautan kembali ke direktori utama. Halaman detail tetap kembali ke katalog Python.
+- Python Challenge lama pada `/python-challenge/` belum pernah dirilis sebagai bagian dari commit publik Tahap 3; route baru menggantikan route lokal sebelumnya.
+
+**Verifikasi revisi pada snapshot:** seluruh `.js`/`.mjs` lolos `node --check`; enam tes SEO/UI yang dependensinya tersedia lulus; dictionary direktori dan Python memiliki key ID/EN yang sepadan; `git diff --check` lulus.
+
+**Verifikasi repository lokal pemilik setelah revisi direktori:**
+
+- `npm test`: 141/141 lulus.
+- `npx astro check`: 0 errors, 0 warnings, 4 hints. Hints sama seperti sebelumnya; dua pada Python Playground lama dan dua pada stylesheet Python Challenge.
+- Pemilik melaporkan `npm run build` tidak menunjukkan error dan hints tetap sama.
+- QA visual browser belum dilaporkan.
+
+---
+
+### 14.5 Tahap 4 — Skulpt Challenge Runner
+
+Tahap 4 mengaktifkan eksekusi solusi pada halaman detail Python Challenge. Implementasi dibuat sebagai runner khusus Challenge dan memakai Skulpt 1.2.0 melalui adapter runtime bersama. Controller `src/scripts/python-playground.js`, adapter runtime bersama, konfigurasi asset, penyimpanan, dan UI Python Playground tidak diubah pada patch ini.
+
+Perilaku yang diimplementasikan:
+
+- Tombol **Run All Tests** menjalankan seluruh test case berurutan dengan satu runtime adapter per rangkaian. `Promise.all` tidak digunakan karena objek Skulpt bersifat shared/global.
+- Skulpt dan standard library dimuat secara lazy saat tombol Run pertama kali ditekan. Asset menggunakan URL versi-pinned dan SRI yang telah ada pada konfigurasi integrasi Python Playground; script runtime dan standard library dimuat berurutan.
+- Setiap test case mendapat input queue, stdout collector, dan statusnya sendiri. Eksekusi menerima source yang sama tetapi tidak membawa input/output case sebelumnya.
+- Prompt dari `input(prompt)` ditulis ke stdout. Nilai fixture stdin diteruskan ke program dan tidak di-echo kembali ke stdout. Jika program meminta input melebihi fixture, statusnya `input_exhausted`.
+- Perbandingan output hanya menormalkan `CRLF`/`CR` menjadi `LF`, kemudian memakai exact equality. Spasi, baris kosong, dan trailing newline tetap diperhitungkan.
+- Satu case yang menghasilkan runtime error, timeout, atau output berbeda tidak menghentikan case berikutnya. Tombol Stop atau batas seluruh suite menghentikan rangkaian dan menandai case tersisa `skipped`.
+- Batas stabilitas: 10 detik per case (mengikuti adapter Skulpt), 30 detik satu rangkaian termasuk pemuatan runtime, maksimal 20 test case, dan stdout maksimal 100.000 karakter per case.
+- Pesan dan status hasil tersedia dalam dictionary Indonesia/Inggris. UI menampilkan output aktual dan keterangan setiap case.
+- Jika pengguna menghentikan saat runtime masih dimuat, UI dapat menyelesaikan rangkaian tanpa menunggu proses load; runtime yang datang terlambat langsung di-dispose dan tidak dieksekusi.
+
+File baru:
+
+- `src/scripts/python-challenge/runner.mjs` — validasi kasus, input queue, stdout collector, output comparator, status, cancellation, dan batas suite.
+- `src/scripts/python-challenge/runtime-loader.mjs` — pemuatan lazy Skulpt dan standard library dengan SRI.
+- `src/scripts/python-challenge/runner-controller.mjs` — penghubung UI Challenge dengan editor dan runtime adapter.
+- `tests/python-challenge-runner.test.mjs` — tes unit kontrak runner.
+- `tests/python-challenge-runtime-loader.test.mjs` — tes pemuatan runtime.
+
+File diperbarui:
+
+- `src/scripts/python-challenge-editor.js` — menginisialisasi runner untuk halaman Challenge, dengan fallback textarea tetap berfungsi.
+- `src/components/python-challenge/PythonChallengeDetailPage.astro` — mengaktifkan kontrol Run/Stop, menyediakan fixture publik ke controller, dan menambahkan terjemahan runner.
+- `src/i18n/dictionaries/id/features/python-challenge.mjs` dan `src/i18n/dictionaries/en/features/python-challenge.mjs` — label status dan pesan hasil runner bilingual.
+- `tests/python-challenge-content.test.mjs` — verifikasi wiring UI dan dictionary runner.
+
+Batas Tahap 4:
+
+- Semua test case tetap publik dan dijalankan client-side. Ini alat latihan, bukan anti-cheat, sertifikasi, atau validasi server-side.
+- Skulpt menjalankan loop/input secara kooperatif untuk Stop. Operasi yang memblokir main thread atau tidak melakukan yield dapat menunda respons tombol Stop; batas ini disampaikan di UI.
+- Status `completed` saat ini hanya ditandai pada halaman yang sedang terbuka. Progress dan source belum disimpan; IndexedDB adalah pekerjaan Tahap 5.
+- Backup/restore JSON, download `.py`/ZIP, dan progres lintas reload belum dibuat.
+
+**Verifikasi pada snapshot implementasi Tahap 4:** 24/24 tes runner dan runtime-loader lulus; seluruh `.js`/`.mjs` lolos `node --check`; dictionary Python Challenge memiliki 66 key sepadan dan placeholder ID/EN cocok. Tes konten Astro tidak dapat dijalankan pada snapshot ini karena dependency `astro`/`node_modules` tidak tersedia. Eksekusi Skulpt CDN aktual dan UI browser juga belum diuji; keduanya wajib diperiksa di repository lokal sebelum Tahap 4 dinyatakan selesai.
+
+### 14.6 Revisi antarmuka dan backlog — 4 Desember 2026
+
+Menanggapi review pemilik setelah Tahap 4 berjalan:
+
+- Kartu SQL di `/challenges/` dihapus. Direktori hanya menampilkan kategori yang siap dipakai; saat ini Python. SQL Challenge tidak ditampilkan sebagai kategori yang seolah-olah sudah tersedia.
+- SQL Challenge masuk backlog dengan dependensi eksplisit: dikembangkan setelah SQL Playground selesai, agar desain editor, query execution, fixture database, dan runtime dapat diturunkan dari pengalaman SQL Playground.
+- Halaman pengerjaan Python Challenge menggunakan `PlaygroundLayout`, bukan `BaseLayout`. Dengan demikian halaman berjalan pada tinggi viewport penuh, tanpa header/footer situs global, dan memiliki toolbar sendiri untuk kembali ke katalog serta berpindah bahasa.
+- Area kerja desktop memakai dua kolom: problem/instruksi dan editor di sisi utama; test cases dan hasil di panel samping. Panel memiliki scroll internal agar editor dan hasil tetap berada dalam ruang layar. Pada layar kecil, panel ditumpuk dan halaman dapat digulir secara vertikal.
+- `PlaygroundLayout` menerima `alternatePath` opsional agar hreflang detail Challenge tetap menuju pasangan bahasa dengan slug yang sama. Pemakaian lama oleh Python Playground tidak berubah.
+- Hint TypeScript pada test runner akibat destructuring parameter `requestInput` yang tidak dipakai dibersihkan.
+
+**Batas perubahan:** tidak ada perubahan pada controller Python Playground, runtime adapter bersama, konfigurasi Skulpt, atau penyimpanan workspace Python Playground.
+
+### 14.7 Katalog Python Challenge sebagai dashboard mandiri — 4 Desember 2026
+
+Menanggapi review pemilik setelah halaman detail memakai ruang kerja khusus:
+
+- Halaman katalog `/challenges/python/` dan `/en/challenges/python/` juga menggunakan `PlaygroundLayout`, bukan `BaseLayout`. Katalog memiliki viewport penuh, toolbar sendiri, tautan kembali ke direktori Challenges, dan language switcher.
+- Area utama menampilkan daftar challenge; panel samping menampilkan ringkasan progres dan panduan alur latihan. Pada layar kecil, panel disusun vertikal dan halaman dapat digulir.
+- Jumlah challenge tersedia dihitung dari content collection. Jumlah challenge selesai dan percobaan belum ditampilkan sebagai angka nol karena IndexedDB belum diimplementasikan; UI menyatakan bahwa metrik tersebut menunggu tahap persistence.
+- Katalog tidak menulis atau membaca progres tiruan dari localStorage/sessionStorage. Tahap 5 tetap bertanggung jawab menghubungkan panel ke object store `progress` dan `solutions` yang sudah disetujui.
+
+**Batas perubahan:** tidak ada perubahan pada Python Playground, runtime Skulpt, runner detail, atau kontrak IndexedDB. Tahap ini menyiapkan shell dashboard katalog; persistence tetap pekerjaan Tahap 5.
+
+---
+
+## 15. Sumber teknis eksternal
 
 - [MDN — IndexedDB API](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API): storage terstruktur/asynchronous untuk data browser.
 - [MDN — Web Storage API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API): localStorage/sessionStorage; operasi synchronous dan terikat origin.
@@ -448,3 +901,9 @@ Ini perkiraan perencanaan, bukan perubahan aktual. Lokasi akhir ditetapkan setel
 - [MDN — HTMLAnchorElement.download](https://developer.mozilla.org/en-US/docs/Web/API/HTMLAnchorElement/download): mekanisme download file melalui anchor.
 - [MDN — Window.showSaveFilePicker()](https://developer.mozilla.org/en-US/docs/Web/API/Window/showSaveFilePicker): progressive enhancement; API secure-context dan belum didukung merata.
 - [MDN — Compression Streams API](https://developer.mozilla.org/en-US/docs/Web/API/Compression_Streams_API): mendukung gzip/deflate, bukan format ZIP.
+- [Astro — Content collections](https://docs.astro.build/en/guides/content-collections/): `glob()` loader mendukung data JSON/YAML/TOML dan schema validasi Zod.
+- [Astro — Content Loader API](https://docs.astro.build/en/reference/content-loader-reference/): rincian `glob()` dan schema untuk content collection.
+- [MDN — Using IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB): transaksi `readonly`/`readwrite`/`versionchange` dan operasi object store.
+- [MDN — IndexedDB Basic Terminology](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Basic_Terminology): transaksi harus singkat dan dapat di-abort.
+- [Skulpt 1.2.0 — `src/import.js`](https://github.com/skulpt/skulpt/blob/1.2.0/src/import.js): `importMainWithBody()` reset import modules/compiler sebelum setiap run.
+- [fflate 0.8.3 — npm](https://www.npmjs.com/package/fflate): library ZIP/decompression MIT tanpa runtime dependency; akan di-load secara lazy.

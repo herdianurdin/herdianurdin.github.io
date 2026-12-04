@@ -21,6 +21,7 @@ const staticRouteFiles = {
   home: { id: "src/pages/index.astro", en: "src/pages/en/index.astro" },
   journal: { id: "src/pages/blog/[...page].astro", en: "src/pages/en/blog/[...page].astro" },
   playgroundDirectory: { id: "src/pages/playgrounds/index.astro", en: "src/pages/en/playgrounds/index.astro" },
+  challengesDirectory: { id: "src/pages/challenges/index.astro", en: "src/pages/en/challenges/index.astro" },
   about: { id: "src/pages/about.astro", en: "src/pages/en/about.astro" },
   privacyPolicy: { id: "src/pages/privacy-policy.astro", en: "src/pages/en/privacy-policy.astro" },
   disclaimer: { id: "src/pages/disclaimer.astro", en: "src/pages/en/disclaimer.astro" },
@@ -42,6 +43,19 @@ test("static localized routes have matching ID and EN pairs with canonical paths
     }
   }
 
+  for (const [id, routes] of Object.entries(localizedRoutes.challengeCategories)) {
+    assert.deepEqual(Object.keys(routes).sort(), ["en", "id"], `${id} must define both locales`);
+
+    for (const [locale, route] of Object.entries(routes)) {
+      assert.ok(route.startsWith("/") && !route.startsWith("//"), `${id}.${locale} must be a local absolute path`);
+      assert.ok(route.endsWith("/"), `${id}.${locale} must end with /`);
+      assert.doesNotMatch(route, /[?#\\]/, `${id}.${locale} must not contain query, hash, or backslash`);
+      assert.doesNotMatch(route, /[\u0000-\u001f]/, `${id}.${locale} must not contain control characters`);
+      assert.ok(!route.split("/").some((segment) => segment === "." || segment === ".."), `${id}.${locale} must not traverse directories`);
+      allPaths.push(route);
+    }
+  }
+
   for (const [id, routes] of Object.entries(localizedRoutes.playgrounds)) {
     assert.deepEqual(Object.keys(routes).sort(), ["en", "id"], `${id} must define both locales`);
 
@@ -58,7 +72,14 @@ test("static localized routes have matching ID and EN pairs with canonical paths
   assert.equal(new Set(allPaths).size, allPaths.length, "localized route paths must be unique");
 });
 
-test("every static and Playground route pair points to an existing Astro page", () => {
+const challengeCategoryRouteFiles = {
+  python: {
+    id: "src/pages/challenges/python/index.astro",
+    en: "src/pages/en/challenges/python/index.astro",
+  },
+};
+
+test("static, challenge-category, and Playground routes point to existing Astro pages", () => {
   assert.deepEqual(
     Object.keys(localizedRoutes.staticPages).sort(),
     Object.keys(staticRouteFiles).sort(),
@@ -68,6 +89,15 @@ test("every static and Playground route pair points to an existing Astro page", 
   for (const [key, files] of Object.entries(staticRouteFiles)) {
     for (const [locale, relativePath] of Object.entries(files)) {
       assert.ok(existsSync(path.join(root, relativePath)), `${key}.${locale} route file is missing: ${relativePath}`);
+    }
+  }
+
+  for (const [id, routes] of Object.entries(localizedRoutes.challengeCategories)) {
+    const files = challengeCategoryRouteFiles[id];
+    assert.ok(files, `missing route-file mapping for challenge category: ${id}`);
+    for (const [locale, route] of Object.entries(routes)) {
+      assert.ok(existsSync(path.join(root, files[locale])), `${id}.${locale} route file is missing: ${files[locale]}`);
+      assert.ok(routeFileExists(route), `${id}.${locale} route is missing for ${route}`);
     }
   }
 
@@ -84,17 +114,23 @@ test("known static paths resolve to their explicit localized counterparts", () =
     assert.equal(getLocalizedRoute(routes.en, "id"), routes.id);
   }
 
+  for (const routes of Object.values(localizedRoutes.challengeCategories)) {
+    assert.equal(getLocalizedRoute(routes.id, "en"), routes.en);
+    assert.equal(getLocalizedRoute(routes.en, "id"), routes.id);
+  }
+
   for (const routes of Object.values(localizedRoutes.playgrounds)) {
     assert.equal(getLocalizedRoute(routes.id, "en"), routes.en);
     assert.equal(getLocalizedRoute(routes.en, "id"), routes.id);
   }
 });
 
-test("header active state recognizes every route registered for a Playground", () => {
+test("header active state recognizes the shared Challenges directory", () => {
   const source = readFileSync(path.join(root, "src/components/Header.astro"), "utf8");
 
-  assert.match(source, /Object\.values\(localizedRoutes\.playgrounds\)\.some/);
-  assert.doesNotMatch(source, /localizedRoutes\.playgrounds\.python/);
+  assert.match(source, /localizedRoutes\.staticPages\.challengesDirectory\[currentLang\]/);
+  assert.match(source, /currentPath\.startsWith\(challengesUrl\)/);
+  assert.doesNotMatch(source, /pythonChallengeUrl|isPythonChallenge/);
 });
 
 test("paginated archives switch to the first page and unknown paths are not guessed", () => {

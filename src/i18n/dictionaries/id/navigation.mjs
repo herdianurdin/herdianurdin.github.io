@@ -2,6 +2,7 @@
 export const idNavigation = {
   journalNav: "Jurnal",
   playgroundsNav: "Playgrounds",
+  challengesNav: "Tantangan",
   menuLabel: "Menu",
   languageLabel: "Bahasa",
   browseJournal: "Jelajahi Jurnal",

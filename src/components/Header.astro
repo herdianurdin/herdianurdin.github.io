@@ -25,6 +25,9 @@ const isPlaygroundTool = Object.values(localizedRoutes.playgrounds).some(
 );
 const isPlaygrounds = /^\/(?:en\/)?playgrounds(?:\/|$)/.test(currentPath) || isPlaygroundTool;
 const isPlaygroundsDirectory = /^\/(?:en\/)?playgrounds\/?$/.test(currentPath);
+const challengesUrl = localizedRoutes.staticPages.challengesDirectory[currentLang];
+const isChallenges = currentPath.startsWith(challengesUrl);
+const isChallengesDirectory = currentPath === challengesUrl;
 const isAbout = currentPath === aboutUrl;
 
 const linkBase = 'inline-flex min-h-11 items-center border-2 border-transparent px-3 py-2 font-mono text-xs font-bold uppercase tracking-wide transition-colors hover:border-white hover:bg-brand-lime hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-lime';
@@ -41,6 +44,9 @@ const activeLink = 'border-white bg-white text-black shadow-neo-lime-2';
       </a>
       <a href={playgroundsUrl} class={`${linkBase} ${isPlaygrounds ? activeLink : 'text-neutral-300'}`} aria-current={isPlaygrounds ? (isPlaygroundsDirectory ? 'page' : 'location') : undefined}>
         {nav.playgroundsNav}
+      </a>
+      <a href={challengesUrl} class={`${linkBase} ${isChallenges ? activeLink : 'text-neutral-300'}`} aria-current={isChallenges ? (isChallengesDirectory ? 'page' : 'location') : undefined}>
+        {nav.challengesNav}
       </a>
       <a href={aboutUrl} class={`${linkBase} ${isAbout ? activeLink : 'text-neutral-300'}`} aria-current={isAbout ? 'page' : undefined}>
         {legal.aboutMe}
@@ -63,6 +69,9 @@ const activeLink = 'border-white bg-white text-black shadow-neo-lime-2';
           </a>
           <a href={playgroundsUrl} class={`${linkBase} ${isPlaygrounds ? activeLink : 'text-neutral-300'}`} aria-current={isPlaygrounds ? (isPlaygroundsDirectory ? 'page' : 'location') : undefined}>
             {nav.playgroundsNav}
+          </a>
+          <a href={challengesUrl} class={`${linkBase} ${isChallenges ? activeLink : 'text-neutral-300'}`} aria-current={isChallenges ? (isChallengesDirectory ? 'page' : 'location') : undefined}>
+            {nav.challengesNav}
           </a>
           <a href={aboutUrl} class={`${linkBase} ${isAbout ? activeLink : 'text-neutral-300'}`} aria-current={isAbout ? 'page' : undefined}>
             {legal.aboutMe}

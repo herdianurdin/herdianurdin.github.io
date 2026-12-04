@@ -16,6 +16,7 @@ test("static SEO alternate links use the explicit localized route registry", () 
   const source = readSource("src/components/SeoHead.astro");
 
   assert.match(source, /getLocalizedRoute\(currentPath, locale\.alternateLocale\)/);
+  assert.match(source, /alternatePathOverride/);
   assert.match(source, /hasAlternate = Boolean\(alternatePath\)/);
   assert.doesNotMatch(source, /`\/en\$\{currentPath\}/);
   assert.doesNotMatch(source, /currentPath\.replace\(\/\^\\\/en/);
@@ -39,6 +40,8 @@ test("sitemap route pairs include indexable pages but exclude noindex archives",
     localizedRoutes.staticPages.termsOfService,
     localizedRoutes.staticPages.editorialPolicy,
     localizedRoutes.staticPages.playgroundDirectory,
+    localizedRoutes.staticPages.challengesDirectory,
+    ...Object.values(localizedRoutes.challengeCategories),
     ...Object.values(localizedRoutes.playgrounds),
   ];
 
@@ -61,10 +64,15 @@ test("sitemap route pairs include indexable pages but exclude noindex archives",
 test("sitemap generator consumes the shared registry instead of hardcoded paths", () => {
   const source = readSource("src/pages/sitemap.xml.ts");
 
-  assert.match(source, /import \{ sitemapRoutes \} from "\.\.\/i18n\/routes"/);
+  assert.match(source, /import \{ localizedRoutes, sitemapRoutes \} from "\.\.\/i18n\/routes"/);
   assert.match(source, /sitemapRoutes\.map\(\(\{ id \}\) => id\)/);
   assert.match(source, /sitemapRoutes\.map\(\(\{ en \}\) => en\)/);
   assert.doesNotMatch(source, /"\/en\/python-playground\/"/);
+  assert.match(source, /getCollection\("pythonChallenges"/);
+  assert.match(source, /localizedRoutes\.challengeCategories\.python\.id/);
+  assert.match(source, /localizedRoutes\.challengeCategories\.python\.en/);
+  assert.doesNotMatch(source, /\/python-challenge\//);
+  assert.match(source, /data\.order/);
 
   const routesSource = readSource("src/i18n/routes.ts");
   assert.match(routesSource, /\.\.\.Object\.values\(localizedRoutes\.playgrounds\)/);

@@ -26,6 +26,10 @@ import { idMedia } from "../src/i18n/dictionaries/id/media.mjs";
 import { enMedia } from "../src/i18n/dictionaries/en/media.mjs";
 import { idPythonPlayground } from "../src/i18n/dictionaries/id/features/python-playground.mjs";
 import { enPythonPlayground } from "../src/i18n/dictionaries/en/features/python-playground.mjs";
+import { idPythonChallenge } from "../src/i18n/dictionaries/id/features/python-challenge.mjs";
+import { enPythonChallenge } from "../src/i18n/dictionaries/en/features/python-challenge.mjs";
+import { idChallenges } from "../src/i18n/dictionaries/id/features/challenges.mjs";
+import { enChallenges } from "../src/i18n/dictionaries/en/features/challenges.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const domains = {
@@ -40,6 +44,8 @@ const domains = {
   comments: [idComments, enComments],
   media: [idMedia, enMedia],
   pythonPlayground: [idPythonPlayground, enPythonPlayground],
+  pythonChallenge: [idPythonChallenge, enPythonChallenge],
+  challenges: [idChallenges, enChallenges],
 };
 
 function collectStrings(value, prefix = "", output = new Map()) {
@@ -103,6 +109,10 @@ test("i18n exposes only the namespaced dictionary API", () => {
   const indexSource = readFileSync(path.join(root, "src/i18n/index.ts"), "utf8");
   assert.match(indexSource, /export const messages = \{/);
   assert.match(indexSource, /features: \{ pythonPlayground:/);
+  assert.match(indexSource, /pythonChallenge: idPythonChallenge/);
+  assert.match(indexSource, /pythonChallenge: enPythonChallenge/);
+  assert.match(indexSource, /challenges: idChallenges/);
+  assert.match(indexSource, /challenges: enChallenges/);
   assert.match(indexSource, /export function getMessages\(locale: Locale\)/);
   assert.doesNotMatch(indexSource, /siteTranslation/);
 

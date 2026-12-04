@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "challengeId": "py-basic-003",
+  "challengeVersion": 1,
+  "slug": "rectangle-area",
+  "order": 30,
+  "difficulty": "beginner",
+  "tags": [
+    "input-output",
+    "arithmetic"
+  ],
+  "title": {
+    "id": "Luas Persegi Panjang",
+    "en": "Rectangle Area"
+  },
+  "problemStatement": {
+    "id": "Baca panjang dan lebar sebuah persegi panjang dalam bilangan bulat. Tampilkan luasnya.",
+    "en": "Read the integer length and width of a rectangle. Display its area."
+  },
+  "instructions": {
+    "id": [
+      "Baca nilai panjang dan lebar menggunakan input().",
+      "Ubah kedua nilai menjadi bilangan bulat.",
+      "Hitung luas dengan rumus panjang dikali lebar.",
+      "Tampilkan hasil perhitungan."
+    ],
+    "en": [
+      "Read the length and width using input().",
+      "Convert both values to integers.",
+      "Calculate the area by multiplying length by width.",
+      "Display the result."
+    ]
+  },
+  "starterCode": "# Baca panjang dan lebar\nlength = int(input())\nwidth = int(input())\n\n# Hitung dan tampilkan luas\n",
+  "testCases": [
+    {
+      "id": "sample-1",
+      "label": {
+        "id": "Contoh sederhana",
+        "en": "Simple example"
+      },
+      "stdin": [
+        "3",
+        "4"
+      ],
+      "expectedOutput": "12\n"
+    },
+    {
+      "id": "sample-2",
+      "label": {
+        "id": "Ukuran berbeda",
+        "en": "Different dimensions"
+      },
+      "stdin": [
+        "5",
+        "7"
+      ],
+      "expectedOutput": "35\n"
+    }
+  ]
+}

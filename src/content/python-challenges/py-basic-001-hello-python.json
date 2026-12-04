@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "challengeId": "py-basic-001",
+  "challengeVersion": 1,
+  "slug": "hello-python",
+  "order": 10,
+  "difficulty": "beginner",
+  "tags": [
+    "fundamentals",
+    "output"
+  ],
+  "title": {
+    "id": "Halo, Python!",
+    "en": "Hello, Python!"
+  },
+  "problemStatement": {
+    "id": "Buat program Python yang menampilkan teks Hello, Python! tepat satu kali.",
+    "en": "Write a Python program that displays the text Hello, Python! exactly once."
+  },
+  "instructions": {
+    "id": [
+      "Gunakan fungsi print().",
+      "Pastikan teks yang ditampilkan sama persis dengan contoh output."
+    ],
+    "en": [
+      "Use the print() function.",
+      "Make sure the displayed text matches the expected output exactly."
+    ]
+  },
+  "starterCode": "# Tampilkan teks Hello, Python!\n",
+  "testCases": [
+    {
+      "id": "sample-1",
+      "label": {
+        "id": "Output dasar",
+        "en": "Basic output"
+      },
+      "stdin": [],
+      "expectedOutput": "Hello, Python!\n"
+    }
+  ]
+}
