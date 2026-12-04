@@ -77,6 +77,25 @@ const t = messages[language].features.pythonPlayground;
         </svg>
         <span id="run-text" aria-live="polite" aria-atomic="true">{t.runButton}</span>
       </button>
+      <button
+        id="stop-btn"
+        type="button"
+        aria-controls="output-terminal"
+        aria-label={t.stopButton}
+        hidden
+        disabled
+        class="playground-toolbar-control shrink-0 gap-2 border-l-4 border-white bg-brand-danger font-mono text-sm font-black uppercase text-white transition-colors hover:bg-white hover:text-brand-danger active:translate-x-px active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-danger disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <svg
+          class="h-4 w-4"
+          fill="currentColor"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path d="M6 6h12v12H6z"></path>
+        </svg>
+        <span id="stop-text" aria-live="polite" aria-atomic="true">{t.stopButton}</span>
+      </button>
     </div>
   </div>
 
@@ -90,6 +109,11 @@ const t = messages[language].features.pythonPlayground;
 </div>
 
 <style is:global>
+  #run-btn.hidden,
+  #stop-btn[hidden] {
+    display: none !important;
+  }
+
   .playground-toolbar-control {
     box-sizing: border-box;
     display: inline-flex;

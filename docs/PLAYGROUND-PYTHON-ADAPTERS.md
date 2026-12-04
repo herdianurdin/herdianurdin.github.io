@@ -27,15 +27,23 @@ Opsi default mengikuti implementasi sebelumnya: Python mode, Dracula theme, line
 
 ## Runtime Skulpt
 
+Aset CodeMirror dimuat saat halaman editor dibuka karena editor diperlukan untuk menampilkan workspace. File runtime Skulpt dan standard library dimuat berurutan ketika pengguna pertama kali menekan Run, menggunakan URL versi-pinned dan SRI dari `src/config/integrations/python-playground.ts`. Promise pemuatan disimpan agar aset tidak dimuat ulang selama halaman tetap terbuka. Pola ini menunda transfer runtime besar dari pemuatan awal halaman.
+
 Adapter menerima `Skulpt`, pembaca file workspace, callback input DOM, dan translator melalui dependency injection. `execute({ source, output })` mengonfigurasi Skulpt, menjalankan `main.py`, serta mengembalikan status `completed` atau error terstruktur. Error memuat informasi diagnostik seperti tipe error, kategori, lokasi sumber bila tersedia, dan error asli untuk kebutuhan debugging. Pesan yang ditampilkan kepada pengguna dipetakan ke key terjemahan adapter Python untuk bahasa Indonesia dan Inggris; bukan lagi sekadar memakai pesan generik dari key lama.
 
 `read()` tetap memprioritaskan file built-in Skulpt dan menggunakan file workspace untuk modul proyek. `inputfunTakesPrompt`, batas eksekusi 10 detik, dan yield interval 25 ms dipertahankan.
 
-Skulpt 1.2.0 yang digunakan proyek tidak menyediakan cancellation handle terdokumentasi untuk pemanggilan `asyncToPromise`. Karena itu `cancel()` mengembalikan status `unsupported`; adapter tidak berpura-pura menghentikan kode. Batas waktu eksekusi tetap menjadi pengaman yang tersedia.
+Skulpt 1.2.0 tidak menyediakan cancellation handle umum untuk pemanggilan `asyncToPromise`. Adapter memakai opsi `killableWhile`, `killableFor`, dan callback `breakpoints` milik Skulpt untuk melakukan cooperative cancellation pada loop `while` dan `for`. Callback memeriksa permintaan berhenti dan menghasilkan suspension berkala agar browser sempat memproses interaksi pengguna. Ketika program menunggu `input()`, adapter meneruskan `AbortSignal` sehingga prompt dapat dibatalkan juga.
+
+Ini bukan hard-kill untuk setiap operasi: kode JavaScript/Python yang memblokir thread atau operasi internal yang tidak melewati loop suspendable dapat menunda respons tombol Stop. Batas waktu eksekusi 10 detik tetap dipertahankan sebagai pengaman tambahan.
 
 ## Runtime diagnostics
 
 Diagnostik P1 memetakan error Python yang umum ke pesan terjemahan yang lebih spesifik, termasuk kategori seperti `SyntaxError`, `IndentationError`, `NameError`, `UnboundLocalError`, `TypeError`, `ZeroDivisionError`, `ImportError`, `ModuleNotFoundError`, `IndexError`, `KeyError`, `AttributeError`, `ValueError`, `AssertionError`, dan beberapa error runtime/I/O. Daftar tersebut merupakan kategori yang ditangani adapter, bukan jaminan bahwa setiap error dari seluruh library pihak ketiga memiliki pesan khusus.
+
+Untuk kesalahan pemula yang umum—misalnya `if kondisi:` diikuti baris isi yang tidak lebih menjorok—adapter memiliki heuristik diagnostik yang memberi petunjuk indentasi lebih spesifik ketika Skulpt melaporkan `SyntaxError` umum. Pemeriksaan ini mengenali beberapa compound statement (`if`, `elif`, `else`, `for`, `while`, `def`, `class`, `try`, `except`, `finally`, `with`, dan bentuk `async` terkait), melewati baris kosong/komentar, serta mengabaikan isi string multiline. Ini tetap heuristik ringan, bukan parser Python penuh; sintaks kompleks atau kasus yang ambigu tetap mengikuti pesan error parser.
+
+CodeMirror/Dracula: stylesheet eksternal memakai pola `media="print"` lalu beralih ke `media="all"` setelah stylesheet selesai dimuat agar tidak menghalangi render awal. Warna komentar Dracula di-override karena warna default `#6272a4` pada latar `#282a36` tidak mencapai rasio kontras teks normal WCAG AA; override `#b2bad7` mencapai rasio di atas 7:1 pada latar editor dan tetap di atas 5:1 pada latar seleksi/active line.
 
 Jika traceback Skulpt menyediakan informasi yang cukup, adapter menyertakan lokasi baris sumber pada diagnostik. Untuk beberapa kasus sintaks yang belum selesai, adapter juga memakai pemeriksaan ringan terhadap string atau delimiter yang belum ditutup untuk memberi petunjuk yang lebih membantu. Pemeriksaan ini bersifat heuristik, bukan parser Python penuh. Error yang tidak dikenali tetap memperoleh pesan fallback terlokalisasi.
 
@@ -43,9 +51,9 @@ Jika traceback Skulpt menyediakan informasi yang cukup, adapter menyertakan loka
 
 - Modul Python di workspace dapat diimpor melalui reader.
 - Built-in file Skulpt tetap dapat dibaca.
-- `input()` tetap menampilkan prompt dan menunggu jawaban pengguna.
+- `input()` tetap menampilkan prompt dan menunggu jawaban pengguna; prompt yang sedang aktif dapat dibatalkan melalui Stop.
 - Output tetap dikirim ke presenter terminal sehingga batas tampilan 100.000 karakter tetap berlaku.
-- Error Python ditampilkan melalui diagnostik terlokalisasi berdasarkan jenis/kategori error dan lokasi sumber bila tersedia; timeout tetap memiliki pesan berhenti program yang sesuai.
+- Error Python ditampilkan melalui diagnostik terlokalisasi berdasarkan jenis/kategori error dan lokasi sumber bila tersedia; blok error dan timeout diawali satu baris kosong, sedangkan output eksekusi normal tidak diberi baris tambahan.
 - Adapter tidak mengubah kebijakan file, localStorage, ZIP, modal, explorer, autosave, atau layout.
 
 ## Pengujian
@@ -55,4 +63,4 @@ node --test tests/python-editor-adapter.test.mjs tests/python-runtime-adapter.te
 npm test
 ```
 
-Tes adapter menggunakan mock CodeMirror dan Skulpt. Tes tersebut memverifikasi kontrak API dan wiring, bukan eksekusi browser/CDN aktual. Uji manual dua bahasa, input, import modul, output panjang, timeout, serta tampilan desktop/mobile tetap diperlukan. Pada 2 Desember 2026, pengembang melaporkan QA browser untuk pesan diagnostik ID/EN dan pemulihan eksekusi setelah error telah berhasil.
+Tes adapter menggunakan mock CodeMirror dan Skulpt. Tes tersebut memverifikasi kontrak API dan wiring, bukan eksekusi browser/CDN aktual. Uji manual dua bahasa, input dan pembatalan saat prompt aktif, import modul, output panjang, timeout, pembatalan loop `while`/`for`, serta tampilan desktop/mobile tetap diperlukan. Pada 2 Desember 2026, pengembang melaporkan QA browser untuk pesan diagnostik ID/EN dan pemulihan eksekusi setelah error telah berhasil.

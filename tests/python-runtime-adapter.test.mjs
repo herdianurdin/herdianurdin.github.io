@@ -41,6 +41,8 @@ const translations = {
   pythonUnclosedDelimiterHint: "Periksa pasangan tanda kurung.",
   pythonUnclosedStringMessage: "String belum ditutup.",
   pythonUnclosedStringHint: "Periksa tanda kutip.",
+  pythonMissingIndentationMessage: "Blok setelah '{statement}' pada baris {headerLine} belum diberi indentasi.",
+  pythonMissingIndentationHint: "Tambahkan 4 spasi setelah '{statement}'.",
   pythonNameMessage: "Nama belum dikenali.",
   pythonNameHint: "Periksa nama variabel atau fungsi.",
   pythonErrorLocation: "Lokasi: {location}",
@@ -70,6 +72,7 @@ test("configures Skulpt with output, Python input, file reader, and execution li
 
   const result = await runtime.execute({ source: files["main.py"], output: (value) => outputs.push(value) });
   assert.equal(result.status, "completed");
+  assert.equal(Object.hasOwn(result, "message"), false, "normal execution must not add a diagnostic spacer");
   assert.equal(mock.state.config.execLimit, PYTHON_RUNTIME_DEFAULTS.executionLimitMs);
   assert.equal(mock.state.config.yieldLimit, PYTHON_RUNTIME_DEFAULTS.yieldIntervalMs);
   mock.state.config.output("shown");
@@ -98,8 +101,23 @@ test("normalizes typed Python exceptions and keeps the raw error for diagnostics
   assert.equal(result.location.line, 3);
   assert.match(result.message, /Nama belum dikenali/);
   assert.match(result.message, /main\.py, baris 3/);
+  assert.ok(result.message.startsWith("\n[ERROR-ID]"), "diagnostics keep one blank line before the error block");
   assert.doesNotMatch(result.message, /name 'nilai' is not defined/);
   assert.match(result.rawError, /name 'nilai' is not defined/);
+});
+
+test("normalizes Skulpt's stdin.py traceback label to the active entry file", async () => {
+  const exception = createSkulptException("NameError", "name not defined", {
+    filename: "<stdin>.py", line: 2,
+  });
+  const mock = createSkulptMock({ execute: () => { throw exception; } });
+  const runtime = createSkulptPythonRuntimeAdapter({
+    Skulpt: mock.Skulpt, getFiles: () => files, requestInput: async () => "", translate,
+  });
+
+  const result = await runtime.execute({ source: "print('hello')\nprint(unknown)", output() {} });
+  assert.equal(result.location.filename, "main.py");
+  assert.equal(result.location.line, 2);
 });
 
 test("points an unfinished opening delimiter to its source position, not the EOF line", async () => {
@@ -151,6 +169,105 @@ test("uses the traceback filename to inspect syntax errors in imported workspace
   assert.match(result.message, /helper\.py, baris 2/);
 });
 
+test("suggests a missing indentation after an if block when Skulpt reports a generic SyntaxError", async () => {
+  const source = "if True:\nprint('hello')";
+  const exception = createSkulptException("SyntaxError", "bad input", { line: 2 });
+  const mock = createSkulptMock({ execute: () => { throw exception; } });
+  const runtime = createSkulptPythonRuntimeAdapter({
+    Skulpt: mock.Skulpt, getFiles: () => files, requestInput: async () => "", translate,
+  });
+
+  const result = await runtime.execute({ source, output() {} });
+  assert.equal(result.status, "error");
+  assert.equal(result.kind, "indentation_error");
+  assert.deepEqual(result.location, { filename: "main.py", line: 2, column: 1 });
+  assert.match(result.message, /Blok setelah 'if' pada baris 1 belum diberi indentasi/);
+  assert.match(result.message, /Tambahkan 4 spasi setelah 'if'/);
+  assert.ok(result.message.startsWith("\n[ERROR-ID]"));
+});
+
+test("detects missing indentation after compound statements with comments and blank lines", async () => {
+  const source = "def hitung():  # function body\n\n# komentar pengantar\nprint(1)";
+  const exception = createSkulptException("SyntaxError", "bad input", { line: 4 });
+  const mock = createSkulptMock({ execute: () => { throw exception; } });
+  const runtime = createSkulptPythonRuntimeAdapter({
+    Skulpt: mock.Skulpt, getFiles: () => files, requestInput: async () => "", translate,
+  });
+
+  const result = await runtime.execute({ source, output() {} });
+  assert.equal(result.kind, "indentation_error");
+  assert.deepEqual(result.location, { filename: "main.py", line: 4, column: 1 });
+  assert.match(result.message, /'def' pada baris 1/);
+});
+
+test("measures tab indentation correctly and points to the under-indented nested body", async () => {
+  const source = "if True:\n\tif True:\n\tprint('hello')";
+  const exception = createSkulptException("SyntaxError", "bad input", { line: 3 });
+  const mock = createSkulptMock({ execute: () => { throw exception; } });
+  const runtime = createSkulptPythonRuntimeAdapter({
+    Skulpt: mock.Skulpt, getFiles: () => files, requestInput: async () => "", translate,
+  });
+
+  const result = await runtime.execute({ source, output() {} });
+  assert.equal(result.kind, "indentation_error");
+  assert.deepEqual(result.location, { filename: "main.py", line: 3, column: 9 });
+  assert.match(result.message, /pada baris 2/);
+});
+
+test("reports a block header with no body at end of file", async () => {
+  const source = "if True:";
+  const exception = createSkulptException("SyntaxError", "bad input", { line: 1 });
+  const mock = createSkulptMock({ execute: () => { throw exception; } });
+  const runtime = createSkulptPythonRuntimeAdapter({
+    Skulpt: mock.Skulpt, getFiles: () => files, requestInput: async () => "", translate,
+  });
+
+  const result = await runtime.execute({ source, output() {} });
+  assert.equal(result.kind, "indentation_error");
+  assert.deepEqual(result.location, { filename: "main.py", line: 1, column: 1 });
+});
+
+test("does not mistake code-like text inside a multiline string for a block header", async () => {
+  const source = '"""\nif True:\nprint("not a block")\n"""\nprint("done")';
+  const exception = createSkulptException("SyntaxError", "bad input", { line: 5 });
+  const mock = createSkulptMock({ execute: () => { throw exception; } });
+  const runtime = createSkulptPythonRuntimeAdapter({
+    Skulpt: mock.Skulpt, getFiles: () => files, requestInput: async () => "", translate,
+  });
+
+  const result = await runtime.execute({ source, output() {} });
+  assert.equal(result.kind, "syntax_error");
+  assert.match(result.message, /Kesalahan sintaks Python/);
+  assert.doesNotMatch(result.message, /belum diberi indentasi/);
+});
+
+test("does not inspect apparent block headers after an unterminated single-line string", async () => {
+  const source = 'text = "string belum ditutup\nif True:\nprint("hello")';
+  const exception = createSkulptException("SyntaxError", "bad input", { line: 3 });
+  const mock = createSkulptMock({ execute: () => { throw exception; } });
+  const runtime = createSkulptPythonRuntimeAdapter({
+    Skulpt: mock.Skulpt, getFiles: () => files, requestInput: async () => "", translate,
+  });
+
+  const result = await runtime.execute({ source, output() {} });
+  assert.equal(result.kind, "syntax_error");
+  assert.doesNotMatch(result.message, /belum diberi indentasi/);
+});
+
+test("does not report missing indentation when the block body is indented", async () => {
+  const source = "if True:\n    print('hello')";
+  const exception = createSkulptException("SyntaxError", "unrelated syntax failure", { line: 2 });
+  const mock = createSkulptMock({ execute: () => { throw exception; } });
+  const runtime = createSkulptPythonRuntimeAdapter({
+    Skulpt: mock.Skulpt, getFiles: () => files, requestInput: async () => "", translate,
+  });
+
+  const result = await runtime.execute({ source, output() {} });
+  assert.equal(result.kind, "syntax_error");
+  assert.match(result.message, /Kesalahan sintaks Python/);
+  assert.doesNotMatch(result.message, /belum diberi indentasi/);
+});
+
 test("maps time-limit errors without exposing the raw English runtime message", async () => {
   const timeout = createSkulptMock({
     execute: () => { throw createSkulptException("TimeLimitError", "Program exceeded run time limit"); },
@@ -161,6 +278,7 @@ test("maps time-limit errors without exposing the raw English runtime message", 
   const timeoutResult = await timeoutRuntime.execute({ source: "while True: pass", output() {} });
   assert.equal(timeoutResult.kind, "time_limit");
   assert.match(timeoutResult.message, /10-second execution limit/);
+  assert.ok(timeoutResult.message.startsWith("\n[PROGRAM STOPPED]"));
   assert.doesNotMatch(timeoutResult.message, /Program exceeded run time limit/);
   assert.match(timeoutResult.rawError, /Program exceeded run time limit/);
 });
@@ -188,13 +306,74 @@ test("reports missing project files through the injected translation fallback", 
   assert.throws(() => mock.state.config.read("./missing.py"), /File not found: 'missing.py'/);
 });
 
-test("exposes explicit unsupported cancellation and idempotent disposal", async () => {
+test("requests cancellation and interrupts a cooperative Skulpt loop", async () => {
+  const state = { config: null, calls: [], loop: true };
+  const Skulpt = {
+    builtinFiles: { files: {} },
+    configure(config) { state.config = config; },
+    importMainWithBody() {},
+    misceval: {
+      asyncToPromise(_factory, suspensionHandlers) {
+        state.suspensionHandlers = suspensionHandlers;
+        return new Promise((resolve, reject) => {
+          const tick = () => {
+            try {
+              if (state.config.breakpoints()) suspensionHandlers["*"]();
+              if (state.loop) setTimeout(tick, 2);
+              else resolve();
+            } catch (error) {
+              reject(error);
+            }
+          };
+          tick();
+        });
+      },
+    },
+  };
+  const runtime = createSkulptPythonRuntimeAdapter({
+    Skulpt, getFiles: () => files, requestInput: async () => "",
+  });
+  const execution = runtime.execute({ source: "while True: pass", output() {} });
+  await new Promise((resolve) => setTimeout(resolve, 5));
+
+  assert.equal(state.config.killableWhile, true);
+  assert.equal(state.config.killableFor, true);
+  assert.equal(typeof state.config.breakpoints, "function");
+  assert.equal(typeof state.suspensionHandlers["*"], "function");
+  assert.deepEqual(await runtime.cancel(), { status: "requested", executionId: 1 });
+  assert.deepEqual(await execution, { status: "cancelled", executionId: 1 });
+  assert.deepEqual(await runtime.cancel(), { status: "idle" });
+});
+
+test("forwards an AbortSignal to pending input and aborts it on cancellation", async () => {
+  let receivedSignal;
+  const mock = createSkulptMock();
+  mock.state.execute = () => mock.state.config.inputfun("name? ");
+  const runtime = createSkulptPythonRuntimeAdapter({
+    Skulpt: mock.Skulpt,
+    getFiles: () => files,
+    requestInput: (_prompt, { signal } = {}) => {
+      receivedSignal = signal;
+      return new Promise((_resolve, reject) => {
+        signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+      });
+    },
+  });
+
+  const execution = runtime.execute({ source: "answer = input()", output() {} });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.ok(receivedSignal instanceof AbortSignal);
+  await runtime.cancel();
+  assert.deepEqual(await execution, { status: "cancelled", executionId: 1 });
+});
+
+test("returns idle cancellation and keeps disposal idempotent", async () => {
   const mock = createSkulptMock();
   const runtime = createSkulptPythonRuntimeAdapter({
     Skulpt: mock.Skulpt, getFiles: () => files, requestInput: async () => "",
   });
   assert.deepEqual(await runtime.initialize(), { status: "ready" });
-  assert.deepEqual(await runtime.cancel(), { status: "unsupported", reason: "skulpt_cancellation_unavailable" });
+  assert.deepEqual(await runtime.cancel(), { status: "idle" });
   assert.deepEqual(await runtime.dispose(), { status: "disposed" });
   assert.deepEqual(await runtime.dispose(), { status: "disposed" });
   assert.deepEqual(await runtime.execute({ source: "", output() {} }), { status: "disposed" });

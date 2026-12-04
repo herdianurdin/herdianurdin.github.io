@@ -21,6 +21,7 @@ import {
   readProjectArchive,
 } from "./python-playground-archive.mjs";
 import { createPythonCodeMirrorEditorAdapter } from "./playground/adapters/python/codemirror-editor-adapter.mjs";
+import { pythonPlaygroundRuntimeAssets } from "../config/integrations/python-playground.ts";
 import {
   createSkulptPythonRuntimeAdapter,
   isSkulptRuntimeCompatible,
@@ -82,6 +83,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const runBtn = document.getElementById("run-btn");
   const runText = document.getElementById("run-text");
+  const stopBtn = document.getElementById("stop-btn");
+  const stopText = document.getElementById("stop-text");
   const outputTerminal = document.getElementById("output-terminal");
   const terminalContainer = document.getElementById("terminal-container");
   const tabsContainer = document.getElementById("tabs-container");
@@ -146,6 +149,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const requiredElements = [
     runBtn,
     runText,
+    stopBtn,
+    stopText,
     outputTerminal,
     terminalContainer,
     tabsContainer,
@@ -270,6 +275,9 @@ document.addEventListener("DOMContentLoaded", () => {
   let fileToDelete = "";
   let terminalOutputLength = 0;
   let outputLimitShown = false;
+  let pythonRuntime = null;
+  let runtimeLoadPromise = null;
+  let executionInProgress = false;
 
   if (typeof window.CodeMirror !== "function") {
     runBtn.disabled = true;
@@ -282,21 +290,6 @@ document.addEventListener("DOMContentLoaded", () => {
       "editorLoadFailure",
       {},
       "The code editor could not be loaded. Check your connection and reload the page.",
-    );
-    return;
-  }
-
-  if (!isSkulptRuntimeCompatible(window.Sk)) {
-    runBtn.disabled = true;
-    runText.textContent = translate(
-      "runtimeLoadFailureButton",
-      {},
-      "PYTHON FAILED TO LOAD",
-    );
-    outputTerminal.textContent = translate(
-      "runtimeLoadFailure",
-      {},
-      "The Python runtime could not be loaded. Check your connection and reload the page.",
     );
     return;
   }
@@ -1275,8 +1268,8 @@ document.addEventListener("DOMContentLoaded", () => {
     outputLimitShown = false;
   }
 
-  function skulptInput(promptText) {
-    return new Promise((resolve) => {
+  function skulptInput(promptText, { signal } = {}) {
+    return new Promise((resolve, reject) => {
       printToTerminal(promptText);
       const inputEl = document.createElement("input");
       inputEl.type = "text";
@@ -1297,40 +1290,112 @@ document.addEventListener("DOMContentLoaded", () => {
       wrapper.appendChild(inputEl);
       outputTerminal.appendChild(wrapper);
 
+      const cleanup = () => {
+        signal?.removeEventListener("abort", handleAbort);
+        inputEl.removeEventListener("keydown", handleKeydown);
+      };
+      const handleAbort = () => {
+        wrapper.remove();
+        cleanup();
+        reject(signal?.reason || new Error("Python execution cancelled."));
+      };
+      const handleKeydown = (event) => {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        const userInput = inputEl.value;
+        wrapper.remove();
+        cleanup();
+        printToTerminal(`${userInput}\n`);
+        resolve(userInput);
+      };
+
+      inputEl.addEventListener("keydown", handleKeydown);
+      signal?.addEventListener("abort", handleAbort, { once: true });
+      if (signal?.aborted) {
+        handleAbort();
+        return;
+      }
       inputEl.focus();
-      inputEl.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") {
-          event.preventDefault();
-          const userInput = inputEl.value;
-          wrapper.remove();
-          printToTerminal(`${userInput}\n`);
-          resolve(userInput);
-        }
-      });
     });
   }
 
-  const pythonRuntime = createSkulptPythonRuntimeAdapter({
-    Skulpt: window.Sk,
-    getFiles: () => vfs,
-    requestInput: skulptInput,
-    translate,
-    executionLimitMs: MAX_EXECUTION_MS,
-    yieldIntervalMs: YIELD_INTERVAL_MS,
-  });
+  const runtimeAssetPromises = new Map();
+
+  function loadExternalScript(asset) {
+    if (runtimeAssetPromises.has(asset.url)) return runtimeAssetPromises.get(asset.url);
+
+    const promise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = asset.url;
+      script.integrity = asset.integrity;
+      script.crossOrigin = "anonymous";
+      script.async = true;
+      script.addEventListener("load", resolve, { once: true });
+      script.addEventListener("error", () => {
+        script.remove();
+        reject(new Error(`Unable to load runtime asset: ${asset.url}`));
+      }, { once: true });
+      document.head.appendChild(script);
+    }).catch((error) => {
+      runtimeAssetPromises.delete(asset.url);
+      throw error;
+    });
+
+    runtimeAssetPromises.set(asset.url, promise);
+    return promise;
+  }
+
+  async function ensurePythonRuntime() {
+    if (pythonRuntime) return pythonRuntime;
+    if (!runtimeLoadPromise) {
+      runtimeLoadPromise = (async () => {
+        await loadExternalScript(pythonPlaygroundRuntimeAssets.skulpt.script);
+        if (!isSkulptRuntimeCompatible(window.Sk)) {
+          throw new Error("The Skulpt runtime script did not initialize correctly.");
+        }
+        await loadExternalScript(pythonPlaygroundRuntimeAssets.skulpt.standardLibrary);
+        if (!window.Sk.builtinFiles?.files) {
+          throw new Error("The Skulpt standard library did not initialize correctly.");
+        }
+
+        pythonRuntime = createSkulptPythonRuntimeAdapter({
+          Skulpt: window.Sk,
+          getFiles: () => vfs,
+          requestInput: skulptInput,
+          translate,
+          executionLimitMs: MAX_EXECUTION_MS,
+          yieldIntervalMs: YIELD_INTERVAL_MS,
+        });
+        return pythonRuntime;
+      })().catch((error) => {
+        runtimeLoadPromise = null;
+        throw error;
+      });
+    }
+    return runtimeLoadPromise;
+  }
 
   runBtn.addEventListener("click", async () => {
+    if (executionInProgress || runBtn.disabled) return;
     if (isMobileFileExplorer()) showMobileWorkspaceView("terminal");
     vfs[activeTab] = editor.getValue();
-    flushAutosave();
 
     runBtn.disabled = true;
     runBtn.classList.add("opacity-75");
-    runText.textContent = translate("runningButton", {}, "RUNNING");
+    runText.textContent = translate("loadingRuntimeButton", {}, "LOADING PYTHON");
     resetTerminal();
 
     try {
-      const result = await pythonRuntime.execute({
+      await flushAutosave();
+      const runtime = await ensurePythonRuntime();
+      executionInProgress = true;
+      runBtn.classList.add("hidden");
+      stopBtn.hidden = false;
+      stopBtn.disabled = false;
+      stopText.textContent = translate("stopButton", {}, "STOP");
+      stopBtn.focus();
+
+      const result = await runtime.execute({
         source: vfs["main.py"],
         output: printToTerminal,
       });
@@ -1342,12 +1407,42 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
           printToTerminal(errorMessage);
         }
+      } else if (result.status === "cancelled") {
+        printToTerminal(translate(
+          "programCancelledMessage",
+          {},
+          "\n[PROGRAM STOPPED] Execution was stopped by the user.\n",
+        ));
+      } else if (result.status === "busy") {
+        printToTerminal(translate(
+          "programBusyMessage",
+          {},
+          "\n[PROGRAM BUSY] Another program is already running.\n",
+        ));
       }
+    } catch (error) {
+      console.error("Python Playground: runtime initialization failed.", error);
+      printToTerminal(`\n${translate(
+        "runtimeLoadFailure",
+        {},
+        "The Python runtime could not be loaded. Check your connection and reload the page.",
+      )}\n`);
     } finally {
+      executionInProgress = false;
       runBtn.disabled = false;
-      runBtn.classList.remove("opacity-75");
+      runBtn.classList.remove("opacity-75", "hidden");
+      stopBtn.hidden = true;
+      stopBtn.disabled = true;
       runText.textContent = translate("runButton", {}, "RUN");
+      runBtn.focus();
     }
+  });
+
+  stopBtn.addEventListener("click", async () => {
+    if (!executionInProgress || !pythonRuntime || stopBtn.disabled) return;
+    stopBtn.disabled = true;
+    stopText.textContent = translate("stoppingButton", {}, "STOPPING");
+    await pythonRuntime.cancel();
   });
 
   renderTabs();

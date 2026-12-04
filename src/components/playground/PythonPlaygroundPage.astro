@@ -14,18 +14,39 @@ const t = messages[language].features.pythonPlayground;
 ---
 
 <PlaygroundLayout title={t.seoTitle} description={t.seoDescription} language={language}>
+  <!-- Load editor styles without blocking the page's first render. -->
   <link
     rel="stylesheet"
+    media="print"
+    onload="this.media='all'"
     href={pythonPlaygroundRuntimeAssets.codeMirror.stylesheet.url}
     integrity={pythonPlaygroundRuntimeAssets.codeMirror.stylesheet.integrity}
     crossorigin="anonymous"
   />
+  <noscript>
+    <link
+      rel="stylesheet"
+      href={pythonPlaygroundRuntimeAssets.codeMirror.stylesheet.url}
+      integrity={pythonPlaygroundRuntimeAssets.codeMirror.stylesheet.integrity}
+      crossorigin="anonymous"
+    />
+  </noscript>
   <link
     rel="stylesheet"
+    media="print"
+    onload="this.media='all'"
     href={pythonPlaygroundRuntimeAssets.codeMirror.themeStylesheet.url}
     integrity={pythonPlaygroundRuntimeAssets.codeMirror.themeStylesheet.integrity}
     crossorigin="anonymous"
   />
+  <noscript>
+    <link
+      rel="stylesheet"
+      href={pythonPlaygroundRuntimeAssets.codeMirror.themeStylesheet.url}
+      integrity={pythonPlaygroundRuntimeAssets.codeMirror.themeStylesheet.integrity}
+      crossorigin="anonymous"
+    />
+  </noscript>
   <script
     is:inline
     defer
@@ -38,20 +59,6 @@ const t = messages[language].features.pythonPlayground;
     defer
     src={pythonPlaygroundRuntimeAssets.codeMirror.pythonMode.url}
     integrity={pythonPlaygroundRuntimeAssets.codeMirror.pythonMode.integrity}
-    crossorigin="anonymous"
-  ></script>
-  <script
-    is:inline
-    defer
-    src={pythonPlaygroundRuntimeAssets.skulpt.script.url}
-    integrity={pythonPlaygroundRuntimeAssets.skulpt.script.integrity}
-    crossorigin="anonymous"
-  ></script>
-  <script
-    is:inline
-    defer
-    src={pythonPlaygroundRuntimeAssets.skulpt.standardLibrary.url}
-    integrity={pythonPlaygroundRuntimeAssets.skulpt.standardLibrary.integrity}
     crossorigin="anonymous"
   ></script>
 
@@ -124,6 +131,11 @@ const t = messages[language].features.pythonPlayground;
     .CodeMirror-gutters {
       border-right: 2px solid var(--color-editor-gutter) !important;
       background-color: var(--color-editor) !important;
+    }
+    /* Dracula's original #6272a4 comment color is too dim on #282a36.
+       This override meets WCAG AA for normal-size text (contrast > 7:1). */
+    .CodeMirror.cm-s-dracula span.cm-comment {
+      color: #b2bad7 !important;
     }
     ::-webkit-scrollbar {
       width: 14px;

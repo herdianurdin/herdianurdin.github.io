@@ -379,8 +379,8 @@ const runtime = {
 
 Keputusan penting:
 
-- Python adapter memiliki input prompt, output terminal, error mapping, import resolution, execution timeout, dan cancellation sesuai kemampuan runtime.
-- Adapter Skulpt saat ini menyediakan `dispose()`, tetapi itu bukan pembatalan eksekusi yang sedang berjalan. `cancel()` tetap mengembalikan status `unsupported` karena adapter/runtime yang digunakan belum menyediakan mekanisme pembatalan terdokumentasi.
+- Python adapter memiliki input prompt, output terminal, error mapping, import resolution, execution timeout, dan cooperative cancellation.
+- Adapter Skulpt memakai `killableWhile`, `killableFor`, dan `breakpoints` untuk membatalkan loop yang suspendable, serta `AbortSignal` untuk membatalkan prompt input. Ini bukan hard-kill untuk operasi yang memblokir thread atau bagian runtime yang tidak yield; batas waktu 10 detik tetap aktif.
 - Web adapter mengelola preview/console dan isolasi iframe.
 - SQL adapter mengelola query request dan result rows/schema.
 - Core tidak memiliki `printToTerminal`, `Sk.configure`, `importMainWithBody`, browser iframe, ataupun SQL database API.
