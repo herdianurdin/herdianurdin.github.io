@@ -161,7 +161,12 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
                         <span data-card-attempt-count>—</span>
                       </div>
 
-                      <a href={href} data-astro-prefetch="hover" class="ui-button ui-button--primary mt-auto">
+                      <a
+                        href={href}
+                        aria-label={`${t.openChallenge}: ${data.title[language]}`}
+                        data-astro-prefetch="hover"
+                        class="ui-button ui-button--primary mt-auto"
+                      >
                         {t.openChallenge}
                         <span aria-hidden="true">→</span>
                       </a>

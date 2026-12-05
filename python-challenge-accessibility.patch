@@ -1,0 +1,43 @@
+diff --git a/src/components/python-challenge/PythonChallengeCatalogPage.astro b/src/components/python-challenge/PythonChallengeCatalogPage.astro
+--- a/src/components/python-challenge/PythonChallengeCatalogPage.astro
++++ b/src/components/python-challenge/PythonChallengeCatalogPage.astro
+@@ -151,4 +151,9 @@
+-                      <a href={href} data-astro-prefetch="hover" class="ui-button ui-button--primary mt-auto">
++                      <a
++                        href={href}
++                        aria-label={`${t.openChallenge}: ${data.title[language]}`}
++                        data-astro-prefetch="hover"
++                        class="ui-button ui-button--primary mt-auto"
++                      >
+                         {t.openChallenge}
+                         <span aria-hidden="true">→</span>
+                       </a>
+diff --git a/tests/python-challenge-catalog.test.mjs b/tests/python-challenge-catalog.test.mjs
+--- a/tests/python-challenge-catalog.test.mjs
++++ b/tests/python-challenge-catalog.test.mjs
+@@ -31,4 +31,5 @@ test("Python Challenge catalog presents the challenge list and a progress dashb
+   assert.match(catalog, /python-challenge-catalog\.js/);
+   assert.match(catalog, /challenges\.length/);
+   assert.match(catalog, /categoryRoutes\[language\]/);
++  assert.ok(catalog.includes('aria-label={`${t.openChallenge}: ${data.title[language]}`}'));
+ });
+
+diff --git a/docs/PYTHON_CHALLENGE_LOG.md b/docs/PYTHON_CHALLENGE_LOG.md
+--- a/docs/PYTHON_CHALLENGE_LOG.md
++++ b/docs/PYTHON_CHALLENGE_LOG.md
+@@ -1073,1 +1073,15 @@
++### 14.14 Accessibility follow-up — nama link katalog — 6 Desember 2026
++
++Audit aksesibilitas menemukan bahwa CTA pada setiap kartu katalog memakai accessible name generik yang sama (`Buka Tantangan` / `Open Challenge`). Nama tersebut tidak mengidentifikasi challenge ketika link dibaca terpisah dari konteks kartu.
++
++**Perbaikan:**
++
++- Tambahkan `aria-label` pada link CTA yang menggabungkan label aksi dengan judul challenge dalam bahasa aktif.
++- Teks visual, ukuran tombol, layout, dan URL tidak berubah.
++- Tambahkan assertion pada regression test katalog untuk menjaga nama link tetap deskriptif.
++
++**Batas perubahan:** hanya komponen katalog, assertion test katalog, dan development log. Tidak mengubah runner, IndexedDB, backup/restore, source export, atau paginasi.
++
++**Verifikasi:** menunggu `npm test`, `npx astro check`, dan production build lokal setelah patch diterapkan.
++
+ ## 15. Sumber teknis eksternal

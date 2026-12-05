@@ -42,6 +42,7 @@ test("Python Challenge catalog presents the challenge list and a progress dashbo
   assert.match(catalog, /python-challenge-catalog\.js/);
   assert.match(catalog, /challenges\.length/);
   assert.match(catalog, /categoryRoutes\[language\]/);
+  assert.ok(catalog.includes('aria-label={`${t.openChallenge}: ${data.title[language]}`}'));
 });
 
 test("catalog separates progress groups, paginates, and places the sidebar first", () => {

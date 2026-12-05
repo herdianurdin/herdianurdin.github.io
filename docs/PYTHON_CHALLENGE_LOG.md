@@ -1068,6 +1068,20 @@ Patch UI Stage 7.3 memperbaiki proporsi kartu challenge yang telah selesai tanpa
 **Tindak lanjut:** jalankan ulang `npm test` setelah regression test ditambahkan, lalu periksa `git diff --check`, `git status --short`, dan seluruh diff. Minta persetujuan pemilik proyek sebelum membuat checkpoint commit.
 
 
+### 14.14 Accessibility follow-up — nama link katalog — 6 Desember 2026
+
+Audit aksesibilitas menemukan bahwa CTA pada setiap kartu katalog memakai accessible name generik yang sama (`Buka Tantangan` / `Open Challenge`). Nama tersebut tidak mengidentifikasi challenge ketika link dibaca terpisah dari konteks kartu.
+
+**Perbaikan:**
+
+- Tambahkan `aria-label` pada link CTA yang menggabungkan label aksi dengan judul challenge dalam bahasa aktif.
+- Teks visual, ukuran tombol, layout, dan URL tidak berubah.
+- Tambahkan assertion pada regression test katalog untuk menjaga nama link tetap deskriptif.
+
+**Batas perubahan:** hanya komponen katalog, assertion test katalog, dan development log. Tidak mengubah runner, IndexedDB, backup/restore, source export, atau paginasi.
+
+**Verifikasi:** menunggu `npm test`, `npx astro check`, dan production build lokal setelah patch diterapkan.
+
 ## 15. Sumber teknis eksternal
 
 - [MDN — IndexedDB API](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API): storage terstruktur/asynchronous untuk data browser.
