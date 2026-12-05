@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "challengeId": "py-basic-006",
+  "challengeVersion": 1,
+  "slug": "minutes-to-seconds",
+  "order": 60,
+  "difficulty": "beginner",
+  "tags": [
+    "input-output",
+    "arithmetic"
+  ],
+  "title": {
+    "id": "Menit ke Detik",
+    "en": "Minutes to Seconds"
+  },
+  "problemStatement": {
+    "id": "Baca jumlah menit dalam bilangan bulat, lalu ubah menjadi detik.",
+    "en": "Read a whole number of minutes, then convert it to seconds."
+  },
+  "instructions": {
+    "id": [
+      "Baca jumlah menit menggunakan input().",
+      "Ubah input menjadi bilangan bulat.",
+      "Kalikan jumlah menit dengan 60.",
+      "Tampilkan jumlah detik."
+    ],
+    "en": [
+      "Read the number of minutes using input().",
+      "Convert the input to an integer.",
+      "Multiply the number of minutes by 60.",
+      "Display the number of seconds."
+    ]
+  },
+  "starterCode": "minutes = int(input())\n\n# Ubah menit menjadi detik\n",
+  "testCases": [
+    {
+      "id": "sample-1",
+      "label": {
+        "id": "Dua menit",
+        "en": "Two minutes"
+      },
+      "stdin": [
+        "2"
+      ],
+      "expectedOutput": "120\n"
+    },
+    {
+      "id": "sample-2",
+      "label": {
+        "id": "Lima belas menit",
+        "en": "Fifteen minutes"
+      },
+      "stdin": [
+        "15"
+      ],
+      "expectedOutput": "900\n"
+    },
+    {
+      "id": "sample-3",
+      "label": {
+        "id": "Nol menit",
+        "en": "Zero minutes"
+      },
+      "stdin": [
+        "0"
+      ],
+      "expectedOutput": "0\n"
+    }
+  ]
+}

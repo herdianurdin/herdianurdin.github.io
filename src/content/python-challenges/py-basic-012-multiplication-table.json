@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "challengeId": "py-basic-012",
+  "challengeVersion": 1,
+  "slug": "multiplication-table",
+  "order": 120,
+  "difficulty": "easy",
+  "tags": [
+    "output",
+    "arithmetic",
+    "loops"
+  ],
+  "title": {
+    "id": "Tabel Perkalian",
+    "en": "Multiplication Table"
+  },
+  "problemStatement": {
+    "id": "Baca satu bilangan bulat. Tampilkan tabel perkalian bilangan tersebut dari 1 sampai 10 dengan format: angka x pengali = hasil.",
+    "en": "Read an integer. Display its multiplication table from 1 through 10 using this format: number x multiplier = result."
+  },
+  "instructions": {
+    "id": [
+      "Baca satu bilangan bulat.",
+      "Gunakan perulangan for dari 1 sampai 10.",
+      "Pada setiap putaran, tampilkan angka, pengali, dan hasil perkalian dengan format yang diminta."
+    ],
+    "en": [
+      "Read one integer.",
+      "Use a for loop from 1 through 10.",
+      "On each iteration, display the number, multiplier, and product in the required format."
+    ]
+  },
+  "starterCode": "number = int(input())\n\n# Tampilkan tabel perkalian 1 sampai 10\n",
+  "testCases": [
+    {
+      "id": "sample-1",
+      "label": {
+        "id": "Tabel perkalian 2",
+        "en": "Multiplication table for 2"
+      },
+      "stdin": [
+        "2"
+      ],
+      "expectedOutput": "2 x 1 = 2\n2 x 2 = 4\n2 x 3 = 6\n2 x 4 = 8\n2 x 5 = 10\n2 x 6 = 12\n2 x 7 = 14\n2 x 8 = 16\n2 x 9 = 18\n2 x 10 = 20\n"
+    },
+    {
+      "id": "sample-2",
+      "label": {
+        "id": "Tabel perkalian 5",
+        "en": "Multiplication table for 5"
+      },
+      "stdin": [
+        "5"
+      ],
+      "expectedOutput": "5 x 1 = 5\n5 x 2 = 10\n5 x 3 = 15\n5 x 4 = 20\n5 x 5 = 25\n5 x 6 = 30\n5 x 7 = 35\n5 x 8 = 40\n5 x 9 = 45\n5 x 10 = 50\n"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "challengeId": "py-basic-005",
+  "challengeVersion": 1,
+  "slug": "rectangle-perimeter",
+  "order": 50,
+  "difficulty": "beginner",
+  "tags": [
+    "input-output",
+    "arithmetic"
+  ],
+  "title": {
+    "id": "Keliling Persegi Panjang",
+    "en": "Rectangle Perimeter"
+  },
+  "problemStatement": {
+    "id": "Baca panjang dan lebar persegi panjang dalam bilangan bulat, lalu tampilkan kelilingnya.",
+    "en": "Read the integer length and width of a rectangle, then display its perimeter."
+  },
+  "instructions": {
+    "id": [
+      "Baca panjang dan lebar menggunakan input().",
+      "Ubah kedua nilai menjadi bilangan bulat dengan int().",
+      "Hitung keliling menggunakan rumus 2 × (panjang + lebar).",
+      "Tampilkan hasilnya."
+    ],
+    "en": [
+      "Read the length and width using input().",
+      "Convert both values to integers with int().",
+      "Calculate the perimeter using 2 × (length + width).",
+      "Display the result."
+    ]
+  },
+  "starterCode": "length = int(input())\nwidth = int(input())\n\n# Hitung dan tampilkan keliling\n",
+  "testCases": [
+    {
+      "id": "sample-1",
+      "label": {
+        "id": "Ukuran 3 dan 4",
+        "en": "Dimensions 3 and 4"
+      },
+      "stdin": [
+        "3",
+        "4"
+      ],
+      "expectedOutput": "14\n"
+    },
+    {
+      "id": "sample-2",
+      "label": {
+        "id": "Ukuran 5 dan 7",
+        "en": "Dimensions 5 and 7"
+      },
+      "stdin": [
+        "5",
+        "7"
+      ],
+      "expectedOutput": "24\n"
+    }
+  ]
+}

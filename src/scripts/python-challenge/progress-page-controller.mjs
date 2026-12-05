@@ -1,5 +1,6 @@
 import { createPythonChallengeProgressController } from "./storage/progress-controller.mjs";
 import { createPythonChallengeRepository } from "./storage/indexeddb-repository.mjs";
+import { createPythonChallengeCatalogViewController } from "./catalog-view-controller.mjs";
 
 const pagePersistenceControllers = new WeakMap();
 
@@ -108,7 +109,17 @@ export function initializePythonChallengeCatalogProgress({
   const badge = root.querySelector("[data-progress-storage-badge]");
   const notice = root.querySelector("[data-progress-notice]");
   const completedCount = root.querySelector("[data-progress-completed-count]");
-  const attemptCount = root.querySelector("[data-progress-attempt-count]");
+  const challengeCards = [...root.querySelectorAll("[data-challenge-card]")];
+  const catalogView = createPythonChallengeCatalogViewController({ root, cards: challengeCards, pageSize: Number(root.dataset.challengePageSize) || 9 });
+  const attemptLabel = getText(root, "challengeAttemptsLabel", "attempts");
+
+  const setCardAttemptsUnavailable = () => {
+    const unavailable = getText(root, "progressUnavailableValue", "—");
+    for (const card of challengeCards) {
+      const node = card.querySelector("[data-card-attempt-count]");
+      if (node) node.textContent = unavailable;
+    }
+  };
 
   const setStorageState = (state) => {
     if (panel) panel.dataset.progressStorage = state;
@@ -139,7 +150,7 @@ export function initializePythonChallengeCatalogProgress({
   } catch (error) {
     setStorageState("unavailable");
     setMetric(completedCount, getText(root, "progressUnavailableValue", "—"));
-    setMetric(attemptCount, getText(root, "progressUnavailableValue", "—"));
+    setCardAttemptsUnavailable();
     return Promise.resolve({ status: "unavailable", error });
   }
 
@@ -148,7 +159,7 @@ export function initializePythonChallengeCatalogProgress({
       await repository.open();
       const records = await repository.listProgress();
       const currentChallenges = new Map(
-        [...root.querySelectorAll("[data-challenge-card]")].map((card) => [
+        challengeCards.map((card) => [
           `${card.dataset.challengeId}:${card.dataset.challengeVersion}`,
           card,
         ]),
@@ -174,16 +185,19 @@ export function initializePythonChallengeCatalogProgress({
           label.dataset.state = state;
           label.textContent = getText(root, stateKey, state);
         }
+        const attemptNode = card.querySelector("[data-card-attempt-count]");
+        if (attemptNode) attemptNode.textContent = `${record?.attemptCount ?? 0} ${attemptLabel}`;
       }
 
+      catalogView?.refresh();
+
       setMetric(completedCount, currentRecords.filter((record) => record.status === "completed").length);
-      setMetric(attemptCount, currentRecords.reduce((total, record) => total + record.attemptCount, 0));
       setStorageState("ready");
       return { status: "ready", records: currentRecords };
     } catch (error) {
       setStorageState("unavailable");
       setMetric(completedCount, getText(root, "progressUnavailableValue", "—"));
-      setMetric(attemptCount, getText(root, "progressUnavailableValue", "—"));
+      setCardAttemptsUnavailable();
       return { status: "unavailable", error };
     } finally {
       repository?.close?.();

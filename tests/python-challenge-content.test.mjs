@@ -22,6 +22,7 @@ const challenges = challengeFiles.map((filename) => {
 
 test("Python Challenge content has unique IDs and slugs with bilingual copy", () => {
   assert.ok(challenges.length > 0, "at least one sample challenge must exist");
+  assert.ok(challenges.length >= 13, "the catalogue should include the original three and ten additional challenges");
   assert.equal(new Set(challenges.map(({ challengeId }) => challengeId)).size, challenges.length);
   assert.equal(new Set(challenges.map(({ slug }) => slug)).size, challenges.length);
   assert.equal(new Set(challenges.map(({ order }) => order)).size, challenges.length);
@@ -37,6 +38,13 @@ test("Python Challenge content has unique IDs and slugs with bilingual copy", ()
     assert.ok(challenge.testCases.length > 0 && challenge.testCases.length <= 20);
     assert.equal(new Set(challenge.testCases.map(({ id }) => id)).size, challenge.testCases.length);
   }
+});
+
+test("the catalogue includes ten additional bilingual practice challenges", () => {
+  const expectedIds = Array.from({ length: 10 }, (_, index) => `py-basic-${String(index + 4).padStart(3, "0")}`);
+  const actualIds = new Set(challenges.map(({ challengeId }) => challengeId));
+  for (const challengeId of expectedIds) assert.ok(actualIds.has(challengeId), `${challengeId} must be present`);
+  assert.ok(challenges.some(({ order }) => order > 100), "later exercises must extend beyond the first catalogue page");
 });
 
 test("catalog and bilingual detail routes have matching Astro pages", () => {
@@ -70,7 +78,17 @@ test("detail page exposes public cases and connects the Run All Tests controls",
   assert.match(source, /data-expected-output=\{JSON\.stringify\(testCase\.expectedOutput\)\}/);
   assert.match(source, /data-runner-translations=\{JSON\.stringify\(t\)\}/);
   assert.match(source, /data-run-all-tests/);
-  assert.match(source, /data-stop-tests/);
+  assert.match(source, /data-run-label=\{t\.runButton\}/);
+  assert.match(source, /data-stop-label=\{t\.stopButton\}/);
+  assert.doesNotMatch(source, /data-stop-tests/);
+  assert.doesNotMatch(source, /data-challenge-progress-status/);
+  const runnerController = readFileSync(
+    path.join(root, "src/scripts/python-challenge/runner-controller.mjs"),
+    "utf8",
+  );
+  assert.match(runnerController, /if \(isRunning\)/);
+  assert.match(runnerController, /void runner\.stop\(\)/);
+  assert.doesNotMatch(runnerController, /data-stop-tests/);
   assert.match(source, /pythonPlaygroundRuntimeAssets\.codeMirror/);
 });
 
@@ -136,7 +154,8 @@ test("detail page restores and saves the solution with IndexedDB-backed progress
 
   assert.match(detail, /data-challenge-version=\{data\.challengeVersion\}/);
   assert.match(detail, /data-challenge-save-status/);
-  assert.match(detail, /data-challenge-progress-status/);
+  assert.doesNotMatch(detail, /data-challenge-progress-status/);
+  assert.match(detail, /data-progress-status-not-started=\{t\.progressStatusNotStarted\}/);
   assert.match(editor, /initializePythonChallengePersistence/);
   assert.match(editor, /onChange:\s*\(\)\s*=>\s*scheduleSave/);
   assert.match(controller, /persistence\?\.beginAttempt/);

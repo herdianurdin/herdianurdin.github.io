@@ -115,10 +115,9 @@ export function initializePythonChallengeRunner({ pageRoot, editor = null, persi
   if (!pageRoot || pageRoot.dataset.runnerInitialized === "true") return null;
 
   const runButton = pageRoot.querySelector("[data-run-all-tests]");
-  const stopButton = pageRoot.querySelector("[data-stop-tests]");
   const textarea = pageRoot.querySelector("[data-python-challenge-editor] textarea");
   const caseItems = [...pageRoot.querySelectorAll("[data-test-case]")];
-  if (!runButton || !stopButton || !textarea || caseItems.length === 0) return null;
+  if (!runButton || !textarea || caseItems.length === 0) return null;
 
   pageRoot.dataset.runnerInitialized = "true";
   let editorHandle = editor;
@@ -139,10 +138,28 @@ export function initializePythonChallengeRunner({ pageRoot, editor = null, persi
     },
   });
 
+  let isRunning = false;
+  const setRunButtonState = (running) => {
+    const label = running
+      ? runButton.dataset.stopLabel ?? "Stop"
+      : runButton.dataset.runLabel ?? "Run All Tests";
+    runButton.textContent = label;
+    runButton.setAttribute("aria-label", label);
+    runButton.dataset.state = running ? "running" : "idle";
+    runButton.classList.toggle("ui-button--primary", !running);
+    runButton.classList.toggle("ui-button--secondary", running);
+  };
+
   runButton.disabled = false;
-  stopButton.disabled = true;
+  setRunButtonState(false);
 
   runButton.addEventListener("click", async () => {
+    if (isRunning) {
+      if (runButton.disabled) return;
+      runButton.disabled = true;
+      void runner.stop();
+      return;
+    }
     if (runButton.disabled) return;
 
     let testCases;
@@ -164,7 +181,6 @@ export function initializePythonChallengeRunner({ pageRoot, editor = null, persi
     }
 
     runButton.disabled = true;
-    stopButton.disabled = false;
     pageRoot.setAttribute("aria-busy", "true");
     const output = pageRoot.querySelector("[data-challenge-output]");
     if (output) {
@@ -176,6 +192,9 @@ export function initializePythonChallengeRunner({ pageRoot, editor = null, persi
       persistence?.scheduleSourceSave?.(source);
       await persistence?.flushSource?.();
       await persistence?.beginAttempt?.(testCases.length);
+      isRunning = true;
+      setRunButtonState(true);
+      runButton.disabled = false;
       const result = await runner.runAll({
         source,
         testCases,
@@ -201,15 +220,11 @@ export function initializePythonChallengeRunner({ pageRoot, editor = null, persi
       if (output) output.textContent = error instanceof Error ? error.message : String(error);
       console.error("Python Challenge: test run failed.", error);
     } finally {
+      isRunning = false;
       runButton.disabled = false;
-      stopButton.disabled = true;
+      setRunButtonState(false);
       pageRoot.removeAttribute("aria-busy");
     }
-  });
-
-  stopButton.addEventListener("click", () => {
-    stopButton.disabled = true;
-    void runner.stop();
   });
 
   return Object.freeze({

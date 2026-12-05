@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "challengeId": "py-basic-009",
+  "challengeVersion": 1,
+  "slug": "larger-number",
+  "order": 90,
+  "difficulty": "easy",
+  "tags": [
+    "input-output",
+    "conditionals"
+  ],
+  "title": {
+    "id": "Bilangan yang Lebih Besar",
+    "en": "The Larger Number"
+  },
+  "problemStatement": {
+    "id": "Baca dua bilangan bulat dan tampilkan bilangan yang nilainya lebih besar. Jika keduanya sama, tampilkan nilainya satu kali.",
+    "en": "Read two integers and display the one with the greater value. If they are equal, display the value once."
+  },
+  "instructions": {
+    "id": [
+      "Baca dua bilangan bulat.",
+      "Bandingkan kedua nilai menggunakan if dan else.",
+      "Tampilkan nilai yang lebih besar."
+    ],
+    "en": [
+      "Read two integers.",
+      "Compare the values using if and else.",
+      "Display the larger value."
+    ]
+  },
+  "starterCode": "first = int(input())\nsecond = int(input())\n\n# Tampilkan bilangan yang lebih besar\n",
+  "testCases": [
+    {
+      "id": "sample-1",
+      "label": {
+        "id": "Angka pertama lebih besar",
+        "en": "The first number is larger"
+      },
+      "stdin": [
+        "10",
+        "7"
+      ],
+      "expectedOutput": "10\n"
+    },
+    {
+      "id": "sample-2",
+      "label": {
+        "id": "Angka kedua lebih besar",
+        "en": "The second number is larger"
+      },
+      "stdin": [
+        "4",
+        "9"
+      ],
+      "expectedOutput": "9\n"
+    },
+    {
+      "id": "sample-3",
+      "label": {
+        "id": "Kedua angka sama",
+        "en": "Both numbers are equal"
+      },
+      "stdin": [
+        "6",
+        "6"
+      ],
+      "expectedOutput": "6\n"
+    }
+  ]
+}

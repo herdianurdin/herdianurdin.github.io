@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "challengeId": "py-basic-004",
+  "challengeVersion": 1,
+  "slug": "greeting-by-name",
+  "order": 40,
+  "difficulty": "beginner",
+  "tags": [
+    "fundamentals",
+    "input-output",
+    "variables"
+  ],
+  "title": {
+    "id": "Salam Berdasarkan Nama",
+    "en": "Greeting by Name"
+  },
+  "problemStatement": {
+    "id": "Baca nama pengguna, simpan ke dalam variabel, lalu tampilkan salam dengan format: Hello, NAMA!",
+    "en": "Read the user name, store it in a variable, then display a greeting in this format: Hello, NAME!"
+  },
+  "instructions": {
+    "id": [
+      "Baca satu baris nama menggunakan input().",
+      "Simpan hasil input ke dalam variabel.",
+      "Tampilkan teks `Hello, ` diikuti nama dan tanda seru."
+    ],
+    "en": [
+      "Read one line containing a name using input().",
+      "Store the input in a variable.",
+      "Display `Hello, ` followed by the name and an exclamation mark."
+    ]
+  },
+  "starterCode": "# Baca nama pengguna\nname = input()\n\n# Tampilkan salam\n",
+  "testCases": [
+    {
+      "id": "sample-1",
+      "label": {
+        "id": "Nama sederhana",
+        "en": "A simple name"
+      },
+      "stdin": [
+        "Alya"
+      ],
+      "expectedOutput": "Hello, Alya!\n"
+    },
+    {
+      "id": "sample-2",
+      "label": {
+        "id": "Nama dua kata",
+        "en": "A two-word name"
+      },
+      "stdin": [
+        "Budi Santoso"
+      ],
+      "expectedOutput": "Hello, Budi Santoso!\n"
+    }
+  ]
+}

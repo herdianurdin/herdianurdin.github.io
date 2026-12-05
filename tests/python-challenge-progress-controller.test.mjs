@@ -173,7 +173,8 @@ test("keeps completion sticky when a later attempt fails", async () => {
   assert.equal(failed.progress.status, "completed");
   assert.equal(failed.progress.completedAt, complete.progress.completedAt);
   assert.equal(failed.progress.lastRunStatus, "failed");
-  assert.equal(failed.progress.attemptCount, 2);
+  assert.equal(failed.progress.attemptCount, 1);
+  assert.equal(failed.progress.lastAttemptAt, complete.progress.lastAttemptAt);
   repository.close();
 });
 

@@ -1,8 +1,9 @@
 # Python Challenge — Log Pengembangan
 
-**Status:** Tahap 6 — patch backup/restore dan source export disiapkan; penerapan lokal serta verifikasi masih menunggu
-**Terakhir diperbarui:** 4 Desember 2026
+**Status:** Tahap 7.2 diterapkan; verifikasi akhir setelah perbaikan kartu selesai dan production build masih menunggu; Stage 7.3 baru berupa spesifikasi UI.
+**Terakhir diperbarui:** 6 Desember 2026
 **Repository:** `herdianurdin/herdianurdin.github.io`
+**Checkpoint Stage 6:** branch `feat/python-challenge`, commit `c0f6ce14469fcf5c99df6feb57b92e8e1a9f890f` (dipush oleh pemilik proyek)
 **Baseline audit:** remote `main`, commit `2fd65377c4264e647276ff460781b8ca1293460e` (`refactor(scripts): process page enhancements through Astro`)
 **Baseline patch Stage 6:** branch `feat/python-challenge`, commit `755d0938a5d5b941e78bf588b69cf57e67a267b2`
 
@@ -451,11 +452,10 @@ Ini perkiraan perencanaan, bukan perubahan aktual. Lokasi akhir ditetapkan setel
 - [x] Record memakai compound key `challengeId` + `challengeVersion` dan validasi sebelum baca/tulis.
 - [x] Autosave solusi debounce 500 ms, restore saat halaman dibuka, serta flush sebelum Run dan ketika halaman disembunyikan.
 - [x] Progress attempt/completion disimpan; completion bersifat sticky untuk challenge version yang sama.
-- [x] Dashboard katalog membaca status challenge dan total percobaan dari IndexedDB.
+- [x] Dashboard katalog membaca status challenge dan jumlah percobaan setiap challenge dari IndexedDB.
 - [x] Tes repository, merge record, progress controller, dan dashboard telah tersedia di branch.
-- [ ] Jalankan kembali seluruh tes dan Astro build pada working tree lokal setelah patch Stage 6 diterapkan.
 
-**Catatan verifikasi:** source Stage 5 sudah ada pada snapshot remote branch yang menjadi baseline patch. Saya belum menjalankan suite di working tree lokal pemilik proyek; hasil yang tercatat pada bagian sebelumnya adalah hasil yang dilaporkan selama pengembangan.
+**Catatan verifikasi:** pemilik proyek melaporkan seluruh tes Stage 6 lulus pada working tree lokal; jumlah percobaan akan ditampilkan per challenge, bukan sebagai total agregat di dashboard.
 
 ### Tahap 6 — Backup, restore, dan source export
 
@@ -466,15 +466,18 @@ Ini perkiraan perencanaan, bukan perubahan aktual. Lokasi akhir ditetapkan setel
 - [x] Patch menambahkan download source `.py` dari editor aktif dan ZIP seluruh solusi tersimpan dengan README serta manifest.
 - [x] ZIP memakai `fflate` `0.8.3` melalui dynamic import saat pengguna meminta ekspor ZIP.
 - [x] Tes unit untuk backup/preview/ZIP, transaksi merge/replace/rollback, UI, dan kesetaraan dictionary ID/EN ditambahkan.
-- [ ] Terapkan `python-challenge-stage6.patch` pada branch lokal.
-- [ ] Jalankan `npm ci`, `npm test`, `npx astro check`, dan `npm run build`.
-- [ ] QA browser: backup JSON, import merge, import Replace, error file invalid, ZIP, `.py`, locale ID/EN, desktop dan mobile.
+- [x] Patch diterapkan pada branch lokal; dependency `fflate@0.8.3` terpasang.
+- [x] `npm test`: 223/223 tes lulus setelah perbaikan transaksi import.
+- [x] `npx astro check`: 0 errors, 0 warnings, 0 hints; `npm run build` lulus.
+- [x] QA browser: backup JSON, import merge, import Replace, file invalid, ZIP, `.py`, locale ID/EN, desktop dan mobile — pemilik proyek melaporkan seluruh skenario berhasil.
 
-**Status aktual:** patch disiapkan terhadap baseline `755d0938a5d5b941e78bf588b69cf57e67a267b2`; patch belum diterapkan atau diuji pada repository lokal. Jangan tandai Stage 6 selesai sebelum semua verifikasi di atas lulus.
+**Status aktual:** Stage 6 selesai, diverifikasi lokal, dan dipush oleh pemilik proyek sebagai checkpoint `c0f6ce14469fcf5c99df6feb57b92e8e1a9f890f`.
 
 ### Tahap 7 — Final QA & release
 
-- [ ] Perbaiki temuan dari test/Astro check/build dan QA browser.
+- [ ] Perbaiki temuan dari final code audit dan QA browser.
+- [x] Terapkan revisi UI pertama dashboard/detail; `npm test` 223/223, Astro check, dan production build lulus.
+- [ ] Verifikasi revisi Stage 7.2: 10 challenge tambahan, paginasi, pemisahan progres selesai/belum, dan layout tablet/mobile.
 - [ ] Periksa accessibility, storage unavailable/quota, backup recovery, serta regresi Python Playground.
 - [ ] Lengkapi dokumentasi pengguna dan catatan batasan local-first.
 - [ ] Review diff, commit pada branch fitur, lalu buka PR ke `main` setelah pemilik proyek menyetujui.
@@ -961,7 +964,73 @@ Hasil `npm test` setelah penerapan Stage 6: 219 lulus, 4 gagal. Seluruh kegagala
 - Import sekarang menjadwalkan operasi tulis secara sinkron di callback `onsuccess` request `getAll()`, ketika transaksi masih aktif. Strategi `replace` mengantrekan `clear()` dan seluruh `put()` langsung dalam transaksi yang sama.
 - `importSnapshot()` ditandai `async` agar kesalahan validasi awal (strategi tidak dikenal/record duplikat) menjadi Promise rejection seperti kontrak API yang diuji, tanpa membuka database atau transaksi.
 
-**Status:** patch perbaikan disiapkan; verifikasi ulang `npm test`, Astro check, build, dan browser masih menunggu hasil lokal.
+**Status:** diterapkan dan diverifikasi lokal: `npm test` 223/223, Astro check 0 errors/0 warnings/0 hints, build dan QA fungsional Stage 6 berhasil menurut laporan pemilik.
+
+### 14.10 Revisi UI pertama — Stage 7.1 — 5 Desember 2026
+
+Menindaklanjuti review pemilik terhadap dashboard dan halaman detail Python Challenge:
+
+- Dashboard: menghapus subjudul `RUANG LATIHAN PYTHON` pada toolbar dan judul/eyebrow katalog yang mengulang nama halaman.
+- Dashboard: menghapus metrik agregat `Total Percobaan`; jumlah percobaan ditampilkan pada kartu masing-masing challenge.
+- Progress: menjalankan ulang test setelah challenge berstatus `completed` tidak menambah `attemptCount` atau mengubah `lastAttemptAt`.
+- Detail: menghapus subjudul ID challenge, label Python, dan status completion di bawah judul.
+- Detail: menyatukan Run All Tests dan Stop menjadi satu tombol yang berganti label dan gaya saat eksekusi berlangsung.
+- Responsif: prioritas konten challenge didahulukan di layar kecil dan overflow halaman detail dipertahankan hingga breakpoint desktop besar.
+- Tidak mengubah schema IndexedDB, backup/restore, ekspor `.py`/ZIP, runtime Skulpt, atau controller Python Playground.
+
+**Baseline:** checkpoint Stage 6 branch `feat/python-challenge`, commit `c0f6ce14469fcf5c99df6feb57b92e8e1a9f890f`.
+
+**File revisi:** komponen katalog/detail, runner controller, progress controller, progress page controller, dictionary ID/EN, tes katalog/content/progress, dan development log.
+
+**Status patch:** diterapkan pada working tree lokal; `npm test` lulus 223/223. Pemeriksaan Astro, build, dan QA visual masih menunggu.
+
+**Verifikasi:** `npm test` 223/223 lulus dan `git diff --check` bersih. Belum ada hasil `npx astro check`, `npm run build`, atau QA visual desktop/mobile. QA harus memastikan jumlah percobaan per challenge tidak bertambah setelah completion dan tombol Run/Stop dapat menghentikan runner yang aktif.
+
+### 14.11 Sepuluh challenge tambahan, paginasi, dan perapian dashboard — Stage 7.2 — 5 Desember 2026
+
+Menindaklanjuti QA visual pemilik pada dashboard Python Challenge:
+
+- Menambahkan 10 latihan bilingual baru (ID/EN), sehingga katalog berisi 13 challenge.
+- Menambahkan paginasi client-side sebanyak 9 challenge per halaman dengan tombol Sebelumnya/Berikutnya dan ringkasan rentang item.
+- Memisahkan challenge selesai ke daftar ringkas satu kolom dengan pemisah visual agar kelompok selesai tidak tampak seperti sisa grid kartu aktif.
+- Mengelompokkan challenge belum selesai lebih dahulu dan challenge selesai pada bagian terpisah; perubahan status dari IndexedDB akan menyegarkan urutan serta halaman aktif.
+- Memindahkan panel progres dan backup/restore ke kolom kiri; pada layar kecil panel tersebut tampil lebih dahulu sebelum daftar challenge.
+- Menumpuk kontrol checkbox dan tombol ekspor backup dalam satu kolom agar tidak timpang pada lebar tablet.
+- Menyederhanakan metadata kartu dengan menghilangkan ID internal yang tidak diperlukan pada tampilan.
+- Menambahkan 10 tes unit untuk batas halaman, navigasi, pengelompokan status, dan pembaruan setelah challenge selesai.
+
+**Status:** implementasi disiapkan melalui skrip lokal; penerapan, tes, Astro check, build, dan QA browser Stage 7.2 masih menunggu verifikasi pemilik proyek.
+
+### 14.12 Audit kartu selesai dan handoff Stage 7.3 — 6 Desember 2026
+
+Hasil penerapan Stage 7.2 dan QA visual terakhir:
+
+- Pemilik proyek melaporkan skrip Stage 7.2 lolos validasi dan diterapkan: 7 file lama diperbarui dan 12 file baru dibuat (10 data challenge, 1 controller tampilan katalog, dan 1 file tes katalog).
+- Katalog bertambah dari 3 menjadi 13 challenge. Paginasi disesuaikan menjadi 9 challenge per halaman; grid kartu belum selesai tetap responsif (2 kolom pada ukuran menengah dan 3 kolom pada layar sangat lebar).
+- Challenge belum selesai dan selesai dipisahkan. Panel progres serta backup/restore berada di kolom kiri; tombol ekspor disusun vertikal untuk menghindari layout timpang di tablet.
+- Perbaikan tampilan challenge selesai diterapkan melalui skrip layout fix v2. Skrip melaporkan 3 file diperbarui dan 3 file sudah sesuai sehingga dilewati. Perubahan mengarahkan kelompok selesai ke daftar satu kolom yang lebih ringkas.
+- Sebelum layout fix v2 diterapkan, pemilik menjalankan `npm test`: 235 tes, 234 lulus dan 1 gagal. Kegagalan ada pada assertion regex kelas Tailwind arbitrary grid di `tests/python-challenge-catalog.test.mjs:47`; skrip layout fix v2 juga memperbaiki assertion tersebut. Tes belum dilaporkan ulang setelah skrip v2 diterapkan.
+- `npx astro check` setelah penerapan awal Stage 7.2 menghasilkan 0 errors, 0 warnings, dan 0 hints pada 186 file Astro. Pemeriksaan ini dilakukan sebelum layout fix v2; perlu diulang.
+- `npm run build` belum dilaporkan setelah perubahan Stage 7.2. Hasil build 76 halaman yang tercatat sebelumnya berasal dari verifikasi Stage 7.1, bukan verifikasi Stage 7.2.
+- Screenshot terakhir menunjukkan kelompok `SUDAH SELESAI` sudah terpisah dan kartu menjadi horizontal, tetapi tombol `BUKA TANTANGAN` terlalu besar/tinggi sehingga menjadi bidang hijau dominan. Proporsi kartu selesai masih perlu diperbaiki.
+
+**Spesifikasi UX Stage 7.3 — belum diimplementasikan:**
+
+- Pertahankan daftar challenge selesai satu kolom; jangan kembalikan ke grid tiga kolom.
+- Perkecil CTA desktop menjadi tinggi sekitar 44–48 px dan lebar intrinsik sekitar 180–200 px, bukan meregang mengisi tinggi kartu.
+- Pusatkan CTA secara vertikal di sisi kanan kartu desktop; rapatkan padding dan jarak internal agar tinggi kartu lebih proporsional.
+- Perjelas status selesai dengan aksen hijau secara terukur, tanpa menambah dekorasi yang tidak diperlukan.
+- Pada mobile, letakkan CTA di bawah konten dan boleh dibuat selebar kartu, tetapi pertahankan tinggi tombol tetap ringkas.
+- Jangan mengubah runner, IndexedDB, backup/restore, atau logika paginasi untuk pekerjaan UI ini kecuali audit menemukan kebutuhan nyata.
+
+**Urutan kerja untuk percakapan berikutnya:**
+
+1. Jalankan ulang `npm test`, `npx astro check`, dan `npm run build` pada kondisi setelah layout fix v2.
+2. Implementasikan Stage 7.3 secara terisolasi pada komponen kartu selesai dan style terkait; dokumentasikan setiap patch.
+3. QA visual desktop, tablet, dan mobile, termasuk 1, 3, dan seluruh challenge selesai.
+4. Periksa `git diff --check`, `git status --short`, dan seluruh diff. Pastikan helper `.mjs` sementara serta backup log lokal tidak ikut commit.
+5. Jangan commit/push sebelum pemilik proyek menyetujui hasil QA.
+
 
 ## 15. Sumber teknis eksternal
 

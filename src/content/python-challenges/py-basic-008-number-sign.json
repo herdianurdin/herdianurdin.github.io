@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "challengeId": "py-basic-008",
+  "challengeVersion": 1,
+  "slug": "number-sign",
+  "order": 80,
+  "difficulty": "easy",
+  "tags": [
+    "input-output",
+    "conditionals"
+  ],
+  "title": {
+    "id": "Positif, Negatif, atau Nol",
+    "en": "Positive, Negative, or Zero"
+  },
+  "problemStatement": {
+    "id": "Baca sebuah bilangan bulat dan tentukan apakah nilainya positif, negatif, atau nol.",
+    "en": "Read an integer and determine whether its value is positive, negative, or zero."
+  },
+  "instructions": {
+    "id": [
+      "Baca sebuah bilangan bulat.",
+      "Gunakan if, elif, dan else untuk memeriksa nilainya.",
+      "Tampilkan POSITIVE, NEGATIVE, atau ZERO sesuai hasil pemeriksaan."
+    ],
+    "en": [
+      "Read an integer.",
+      "Use if, elif, and else to check its value.",
+      "Display POSITIVE, NEGATIVE, or ZERO according to the result."
+    ]
+  },
+  "starterCode": "number = int(input())\n\n# Tentukan tanda bilangan\n",
+  "testCases": [
+    {
+      "id": "sample-1",
+      "label": {
+        "id": "Bilangan positif",
+        "en": "Positive number"
+      },
+      "stdin": [
+        "12"
+      ],
+      "expectedOutput": "POSITIVE\n"
+    },
+    {
+      "id": "sample-2",
+      "label": {
+        "id": "Bilangan negatif",
+        "en": "Negative number"
+      },
+      "stdin": [
+        "-5"
+      ],
+      "expectedOutput": "NEGATIVE\n"
+    },
+    {
+      "id": "sample-3",
+      "label": {
+        "id": "Bilangan nol",
+        "en": "Zero"
+      },
+      "stdin": [
+        "0"
+      ],
+      "expectedOutput": "ZERO\n"
+    }
+  ]
+}

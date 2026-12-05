@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "challengeId": "py-basic-010",
+  "challengeVersion": 1,
+  "slug": "pass-or-retry",
+  "order": 100,
+  "difficulty": "easy",
+  "tags": [
+    "input-output",
+    "conditionals"
+  ],
+  "title": {
+    "id": "Lulus atau Perlu Remedial",
+    "en": "Pass or Retry"
+  },
+  "problemStatement": {
+    "id": "Baca nilai siswa dari 0 sampai 100. Tampilkan PASS jika nilai minimal 75, selain itu tampilkan TRY AGAIN.",
+    "en": "Read a student score from 0 to 100. Display PASS when the score is at least 75; otherwise display TRY AGAIN."
+  },
+  "instructions": {
+    "id": [
+      "Baca nilai sebagai bilangan bulat.",
+      "Gunakan if untuk memeriksa apakah nilai lebih besar atau sama dengan 75.",
+      "Tampilkan PASS atau TRY AGAIN."
+    ],
+    "en": [
+      "Read the score as an integer.",
+      "Use if to check whether the score is greater than or equal to 75.",
+      "Display PASS or TRY AGAIN."
+    ]
+  },
+  "starterCode": "score = int(input())\n\n# Tentukan hasil berdasarkan nilai\n",
+  "testCases": [
+    {
+      "id": "sample-1",
+      "label": {
+        "id": "Nilai di atas batas",
+        "en": "Above the threshold"
+      },
+      "stdin": [
+        "90"
+      ],
+      "expectedOutput": "PASS\n"
+    },
+    {
+      "id": "sample-2",
+      "label": {
+        "id": "Nilai tepat pada batas",
+        "en": "Exactly at the threshold"
+      },
+      "stdin": [
+        "75"
+      ],
+      "expectedOutput": "PASS\n"
+    },
+    {
+      "id": "sample-3",
+      "label": {
+        "id": "Nilai di bawah batas",
+        "en": "Below the threshold"
+      },
+      "stdin": [
+        "74"
+      ],
+      "expectedOutput": "TRY AGAIN\n"
+    }
+  ]
+}

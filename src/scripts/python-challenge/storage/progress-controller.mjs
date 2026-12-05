@@ -179,19 +179,24 @@ export function createPythonChallengeProgressController({
     const now = isoNow(clock);
     attemptRecordedForCurrentRun = false;
     try {
-      currentProgress = await storage.updateProgress(challengeId, challengeVersion, (previous) => ({
-        challengeId,
-        challengeVersion,
-        status: previous?.status === "completed" ? "completed" : "in_progress",
-        attemptCount: (previous?.attemptCount ?? 0) + 1,
-        firstAttemptAt: readTimestamp(previous?.firstAttemptAt) ?? now,
-        lastAttemptAt: now,
-        ...(previous?.lastRunStatus ? { lastRunStatus: previous.lastRunStatus } : {}),
-        passedTestCount: previous?.passedTestCount ?? 0,
-        totalTestCount,
-        ...(previous?.completedAt ? { completedAt: previous.completedAt } : {}),
-        updatedAt: now,
-      }));
+      currentProgress = await storage.updateProgress(challengeId, challengeVersion, (previous) => {
+        const alreadyCompleted = previous?.status === "completed";
+        return {
+          challengeId,
+          challengeVersion,
+          status: alreadyCompleted ? "completed" : "in_progress",
+          attemptCount: (previous?.attemptCount ?? 0) + (alreadyCompleted ? 0 : 1),
+          firstAttemptAt: readTimestamp(previous?.firstAttemptAt) ?? now,
+          lastAttemptAt: alreadyCompleted
+            ? readTimestamp(previous?.lastAttemptAt) ?? now
+            : now,
+          ...(previous?.lastRunStatus ? { lastRunStatus: previous.lastRunStatus } : {}),
+          passedTestCount: previous?.passedTestCount ?? 0,
+          totalTestCount,
+          ...(previous?.completedAt ? { completedAt: previous.completedAt } : {}),
+          updatedAt: now,
+        };
+      });
       attemptRecordedForCurrentRun = true;
       notify("progress_saved", { progress: currentProgress });
       void requestPersistentStorageBestEffort();
@@ -219,14 +224,15 @@ export function createPythonChallengeProgressController({
     const now = isoNow(clock);
     try {
       currentProgress = await storage.updateProgress(challengeId, challengeVersion, (previous) => {
-        const completed = previous?.status === "completed" || summary.status === "passed";
+        const alreadyCompleted = previous?.status === "completed";
+        const completed = alreadyCompleted || summary.status === "passed";
         return {
           challengeId,
           challengeVersion,
           status: completed ? "completed" : "in_progress",
-          attemptCount: (previous?.attemptCount ?? 0) + (attemptRecordedForCurrentRun ? 0 : 1),
+          attemptCount: (previous?.attemptCount ?? 0) + (alreadyCompleted || attemptRecordedForCurrentRun ? 0 : 1),
           firstAttemptAt: readTimestamp(previous?.firstAttemptAt) ?? now,
-          lastAttemptAt: attemptRecordedForCurrentRun
+          lastAttemptAt: alreadyCompleted || attemptRecordedForCurrentRun
             ? readTimestamp(previous?.lastAttemptAt) ?? now
             : now,
           lastRunStatus: summary.status,

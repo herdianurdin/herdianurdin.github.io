@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "challengeId": "py-basic-013",
+  "challengeVersion": 1,
+  "slug": "count-vowels",
+  "order": 130,
+  "difficulty": "easy",
+  "tags": [
+    "input-output",
+    "strings",
+    "loops"
+  ],
+  "title": {
+    "id": "Menghitung Huruf Vokal",
+    "en": "Count Vowels"
+  },
+  "problemStatement": {
+    "id": "Baca satu baris teks, lalu hitung jumlah huruf vokal a, i, u, e, dan o. Huruf besar dan kecil dihitung sama.",
+    "en": "Read one line of text, then count the vowels a, i, u, e, and o. Uppercase and lowercase letters count equally."
+  },
+  "instructions": {
+    "id": [
+      "Baca satu baris teks menggunakan input().",
+      "Siapkan penghitung dengan nilai awal 0.",
+      "Periksa setiap karakter setelah diubah menjadi huruf kecil.",
+      "Tambahkan penghitung jika karakter termasuk a, i, u, e, atau o.",
+      "Tampilkan jumlah huruf vokal."
+    ],
+    "en": [
+      "Read one line of text using input().",
+      "Create a counter with an initial value of 0.",
+      "Check each character after converting it to lowercase.",
+      "Increase the counter when a character is a, i, u, e, or o.",
+      "Display the number of vowels."
+    ]
+  },
+  "starterCode": "text = input()\ncount = 0\n\n# Hitung jumlah huruf vokal\n\nprint(count)\n",
+  "testCases": [
+    {
+      "id": "sample-1",
+      "label": {
+        "id": "Teks campuran",
+        "en": "Mixed-case text"
+      },
+      "stdin": [
+        "Python Challenge"
+      ],
+      "expectedOutput": "4\n"
+    },
+    {
+      "id": "sample-2",
+      "label": {
+        "id": "Huruf kapital",
+        "en": "Uppercase letters"
+      },
+      "stdin": [
+        "BELAJAR"
+      ],
+      "expectedOutput": "3\n"
+    },
+    {
+      "id": "sample-3",
+      "label": {
+        "id": "Tanpa huruf vokal",
+        "en": "No vowels"
+      },
+      "stdin": [
+        "rhythm"
+      ],
+      "expectedOutput": "0\n"
+    }
+  ]
+}

@@ -37,10 +37,26 @@ test("Python Challenge catalog presents the challenge list and a progress dashbo
   assert.match(catalog, /data-challenge-version=\{data\.challengeVersion\}/);
   assert.match(catalog, /data-card-progress/);
   assert.match(catalog, /data-progress-completed-count/);
-  assert.match(catalog, /data-progress-attempt-count/);
+  assert.match(catalog, /data-card-attempt-count/);
+  assert.doesNotMatch(catalog, /data-progress-attempt-count/);
   assert.match(catalog, /python-challenge-catalog\.js/);
   assert.match(catalog, /challenges\.length/);
   assert.match(catalog, /categoryRoutes\[language\]/);
+});
+
+test("catalog separates progress groups, paginates, and places the sidebar first", () => {
+  assert.match(catalog, /data-challenge-page-size="9"/);
+  assert.match(catalog, /data-challenge-group="unfinished"/);
+  assert.match(catalog, /data-challenge-group="completed"/);
+  assert.match(catalog, /data-completed-card-layout/);
+  assert.match(catalog, /data-card-tags/);
+  assert.match(catalog, /data-card-meta/);
+  assert.match(catalog, /data-challenge-pagination/);
+  assert.match(catalog, /xl:grid-cols-\[minmax\(19rem,22rem\)_minmax\(0,1fr\)\]/);
+  assert.match(catalog, /<aside class="order-1[^"]*xl:order-1"/);
+  assert.match(catalog, /<div class="order-2[^"]*xl:order-2"/);
+  assert.match(catalog, /grid grid-cols-1 gap-2/);
+  assert.match(catalog, /class="grid gap-4 md:grid-cols-2 2xl:grid-cols-3"/);
 });
 
 test("catalog progress reads persisted completion and attempt metrics from IndexedDB", () => {
@@ -69,7 +85,7 @@ test("catalog progress controller counts only the current challenge versions", (
   assert.match(controller, /repository\.listProgress\(\)/);
   assert.match(controller, /dataset\.challengeVersion/);
   assert.match(controller, /record\.status === "completed"/);
-  assert.match(controller, /record\.attemptCount/);
+  assert.match(controller, /record\?\.attemptCount/);
   assert.match(controller, /progressStorageNoticeFailed/);
   assert.doesNotMatch(controller, /document\.addEventListener\("DOMContentLoaded"/);
   assert.match(
@@ -84,14 +100,16 @@ test("hydrates dashboard metrics and challenge labels from current-version Index
   const makeLabel = () => ({ dataset: {}, textContent: "" });
   const cardOneLabel = makeLabel();
   const cardTwoLabel = makeLabel();
+  const cardOneAttempts = makeLabel();
+  const cardTwoAttempts = makeLabel();
   const cards = [
     {
       dataset: { challengeId: "py-basic-001", challengeVersion: "1" },
-      querySelector: () => cardOneLabel,
+      querySelector: (selector) => selector === "[data-card-progress]" ? cardOneLabel : cardOneAttempts,
     },
     {
       dataset: { challengeId: "py-basic-002", challengeVersion: "1" },
-      querySelector: () => cardTwoLabel,
+      querySelector: (selector) => selector === "[data-card-progress]" ? cardTwoLabel : cardTwoAttempts,
     },
   ];
   const nodes = {
@@ -99,7 +117,6 @@ test("hydrates dashboard metrics and challenge labels from current-version Index
     "[data-progress-storage-badge]": makeLabel(),
     "[data-progress-notice]": makeLabel(),
     "[data-progress-completed-count]": makeLabel(),
-    "[data-progress-attempt-count]": makeLabel(),
   };
   const root = {
     dataset: {
@@ -113,6 +130,7 @@ test("hydrates dashboard metrics and challenge labels from current-version Index
       progressStatusNotStarted: "Not started",
       progressStatusInProgress: "In progress",
       progressStatusCompleted: "Completed",
+      challengeAttemptsLabel: "attempts",
     },
     querySelector: (selector) => nodes[selector] ?? null,
     querySelectorAll: () => cards,
@@ -146,7 +164,8 @@ test("hydrates dashboard metrics and challenge labels from current-version Index
 
   assert.equal(result.status, "ready");
   assert.equal(nodes["[data-progress-completed-count]"].textContent, "1");
-  assert.equal(nodes["[data-progress-attempt-count]"].textContent, "7");
+  assert.equal(cardOneAttempts.textContent, "3 attempts");
+  assert.equal(cardTwoAttempts.textContent, "4 attempts");
   assert.equal(cardOneLabel.textContent, "Completed");
   assert.equal(cardTwoLabel.textContent, "In progress");
   assert.equal(nodes["[data-progress-storage-badge]"].textContent, "Storage ready");

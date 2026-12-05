@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "challengeId": "py-basic-011",
+  "challengeVersion": 1,
+  "slug": "sum-to-n",
+  "order": 110,
+  "difficulty": "easy",
+  "tags": [
+    "input-output",
+    "arithmetic",
+    "loops"
+  ],
+  "title": {
+    "id": "Jumlah dari 1 sampai N",
+    "en": "Sum from 1 to N"
+  },
+  "problemStatement": {
+    "id": "Baca bilangan bulat N yang tidak negatif. Hitung jumlah semua bilangan dari 1 sampai N, lalu tampilkan hasilnya. Jika N adalah 0, hasilnya 0.",
+    "en": "Read a non-negative integer N. Calculate the sum of all numbers from 1 through N, then display the result. If N is 0, the result is 0."
+  },
+  "instructions": {
+    "id": [
+      "Baca nilai N sebagai bilangan bulat.",
+      "Siapkan variabel total dengan nilai awal 0.",
+      "Gunakan perulangan for untuk menjumlahkan bilangan dari 1 sampai N.",
+      "Tampilkan nilai total."
+    ],
+    "en": [
+      "Read N as an integer.",
+      "Create a total variable with an initial value of 0.",
+      "Use a for loop to add the numbers from 1 through N.",
+      "Display the total."
+    ]
+  },
+  "starterCode": "n = int(input())\ntotal = 0\n\n# Jumlahkan bilangan dari 1 sampai n\n\nprint(total)\n",
+  "testCases": [
+    {
+      "id": "sample-1",
+      "label": {
+        "id": "N sama dengan 5",
+        "en": "N equals 5"
+      },
+      "stdin": [
+        "5"
+      ],
+      "expectedOutput": "15\n"
+    },
+    {
+      "id": "sample-2",
+      "label": {
+        "id": "N sama dengan 1",
+        "en": "N equals 1"
+      },
+      "stdin": [
+        "1"
+      ],
+      "expectedOutput": "1\n"
+    },
+    {
+      "id": "sample-3",
+      "label": {
+        "id": "N sama dengan 0",
+        "en": "N equals 0"
+      },
+      "stdin": [
+        "0"
+      ],
+      "expectedOutput": "0\n"
+    }
+  ]
+}

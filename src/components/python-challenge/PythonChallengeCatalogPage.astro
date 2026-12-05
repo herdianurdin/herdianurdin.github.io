@@ -29,6 +29,10 @@ const tagLabels = {
   output: t.tagOutput,
   "input-output": t.tagInputOutput,
   arithmetic: t.tagArithmetic,
+  variables: t.tagVariables,
+  conditionals: t.tagConditionals,
+  loops: t.tagLoops,
+  strings: t.tagStrings,
 };
 const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? tag.replaceAll("-", " ");
 ---
@@ -52,6 +56,10 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
     data-progress-status-not-started={t.progressStatusNotStarted}
     data-progress-status-in-progress={t.progressStatusInProgress}
     data-progress-status-completed={t.progressStatusCompleted}
+    data-challenge-attempts-label={t.challengeAttemptsLabel}
+    data-challenge-page-size="9"
+    data-challenge-page-label={t.challengePageLabel}
+    data-challenge-page-summary={t.challengePageSummary}
     data-portability-translations={JSON.stringify(t)}
   >
     <header class="z-20 shrink-0 border-b-4 border-brand-cyan bg-surface-card px-3 py-2 sm:px-4 md:px-6">
@@ -70,9 +78,6 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
             <h1 id="playground-heading" tabindex="-1" class="truncate text-sm font-black uppercase tracking-wide text-white sm:text-lg md:text-xl">
               {t.catalogTitle}
             </h1>
-            <p class="truncate font-mono text-[0.6rem] font-bold uppercase tracking-widest text-copy-muted sm:text-xs">
-              {t.dashboardEyebrow}
-            </p>
           </div>
         </div>
         <a
@@ -86,23 +91,15 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
     </header>
 
     <div class="min-h-0 flex-1 overflow-y-auto">
-      <div class="mx-auto grid w-full max-w-[1680px] gap-5 p-3 sm:p-5 md:gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(19rem,22rem)] xl:gap-7 xl:p-6">
-        <div class="order-2 min-w-0 xl:order-1">
-          <section class="mb-6 border-b-4 border-white pb-5 md:mb-8 md:pb-7">
-            <p class="mb-2 font-mono text-xs font-black uppercase tracking-widest text-brand-cyan">
-              {t.catalogEyebrow}
-            </p>
-            <div class="flex flex-wrap items-end justify-between gap-3">
-              <h2 class="text-3xl font-black uppercase tracking-tight text-white sm:text-4xl md:text-5xl">
-                {t.catalogTitle}
-              </h2>
-              <span class="border-2 border-brand-cyan px-3 py-1 font-mono text-xs font-black uppercase text-brand-cyan">
-                {challenges.length} {t.challengeCountLabel}
-              </span>
-            </div>
-            <p class="mt-3 max-w-3xl text-sm leading-relaxed text-neutral-300 md:text-base">
+      <div class="mx-auto grid w-full max-w-[1680px] gap-4 p-3 sm:gap-5 sm:p-5 xl:grid-cols-[minmax(19rem,22rem)_minmax(0,1fr)] xl:gap-6 xl:p-6">
+        <div class="order-2 min-w-0 xl:order-2">
+          <section class="mb-5 flex flex-wrap items-start justify-between gap-3 border-b-2 border-white pb-4 md:mb-6">
+            <p class="max-w-3xl text-sm leading-relaxed text-neutral-300 md:text-base">
               {t.catalogDescription}
             </p>
+            <span class="border-2 border-brand-cyan px-3 py-1 font-mono text-xs font-black uppercase text-brand-cyan">
+              {challenges.length} {t.challengeCountLabel}
+            </span>
           </section>
 
           <section aria-labelledby="python-challenge-list-heading">
@@ -114,7 +111,9 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
             </div>
 
             {challenges.length > 0 ? (
-              <div class="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+              <section data-challenge-group="unfinished" aria-labelledby="unfinished-challenges-heading">
+                <h3 id="unfinished-challenges-heading" class="mb-4 border-l-4 border-brand-cyan pl-3 text-base font-black uppercase text-white">{t.unfinishedChallengesHeading}</h3>
+                <div data-challenge-group-items="unfinished" class="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
                 {challenges.map((challenge, index) => {
                   const data = challenge.data;
                   const href = `${categoryRoutes[language]}${data.slug}/`;
@@ -149,7 +148,7 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
                         {data.problemStatement[language]}
                       </p>
 
-                      <div class="mb-5 flex flex-wrap gap-2">
+                      <div data-card-tags class="mb-5 flex flex-wrap gap-2">
                         {data.tags.map((tag) => (
                           <span class="border-2 border-black bg-brand-lime px-2 py-1 font-mono text-[0.6rem] font-black uppercase text-black">
                             {formatTag(tag)}
@@ -157,9 +156,9 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
                         ))}
                       </div>
 
-                      <div class="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t-2 border-border-muted pt-4 font-mono text-xs font-bold uppercase text-copy-muted">
+                      <div data-card-meta class="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t-2 border-border-muted pt-4 font-mono text-xs font-bold uppercase text-copy-muted">
                         <span>{data.testCases.length} {t.testCasesHeading}</span>
-                        <span>{t.challengeLabel}: {data.challengeId}</span>
+                        <span data-card-attempt-count>—</span>
                       </div>
 
                       <a href={href} data-astro-prefetch="hover" class="ui-button ui-button--primary mt-auto">
@@ -169,7 +168,20 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
                     </article>
                   );
                 })}
-              </div>
+                </div>
+              </section>
+              <section data-challenge-group="completed" data-completed-card-layout class="mt-8 border-t-4 border-brand-lime pt-6" aria-labelledby="completed-challenges-heading" hidden>
+                <h3 id="completed-challenges-heading" class="mb-4 border-l-4 border-brand-lime pl-3 text-base font-black uppercase text-white">{t.completedChallengesHeading}</h3>
+                <div data-challenge-group-items="completed" class="grid grid-cols-1 gap-3"></div>
+              </section>
+              <nav data-challenge-pagination hidden aria-label={t.challengePaginationAriaLabel} class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t-2 border-border-muted pt-4">
+                <button type="button" data-challenge-pagination-previous class="ui-button ui-button--secondary min-h-11">{t.previousPageButton}</button>
+                <div class="min-w-0 text-center">
+                  <p data-challenge-page-label class="font-mono text-sm font-black text-white" role="status" aria-live="polite"></p>
+                  <p data-challenge-page-summary class="mt-1 text-xs text-copy-muted"></p>
+                </div>
+                <button type="button" data-challenge-pagination-next class="ui-button ui-button--secondary min-h-11">{t.nextPageButton}</button>
+              </nav>
             ) : (
               <p class="border-4 border-dashed border-border-muted p-8 text-center text-neutral-300">
                 {t.emptyCatalog}
@@ -178,7 +190,7 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
           </section>
         </div>
 
-        <aside class="order-1 min-w-0 space-y-5 xl:order-2" aria-label={t.progressHeading}>
+        <aside class="order-1 min-w-0 space-y-5 xl:order-1" aria-label={t.progressHeading}>
           <section data-progress-panel data-progress-storage="pending" aria-labelledby="python-progress-heading" class="ui-card ui-card--cyan p-4 sm:p-5">
             <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
               <h2 id="python-progress-heading" class="text-lg font-black uppercase text-white md:text-xl">
@@ -202,12 +214,6 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
                 </p>
                 <p data-progress-completed-count class="text-2xl font-black text-copy-muted">—</p>
               </div>
-              <div class="col-span-2 border-2 border-border-muted bg-surface-panel p-3">
-                <p class="mb-1 font-mono text-[0.65rem] font-bold uppercase tracking-wide text-copy-muted">
-                  {t.attemptsLabel}
-                </p>
-                <p data-progress-attempt-count class="text-2xl font-black text-copy-muted">—</p>
-              </div>
             </div>
 
             <p data-progress-notice class="mt-4 text-sm leading-relaxed text-neutral-300" role="status" aria-live="polite">
@@ -221,7 +227,7 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
             </h2>
             <p class="mb-4 text-sm leading-relaxed text-neutral-300">{t.portabilityDescription}</p>
 
-            <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
+            <div class="grid grid-cols-1 gap-2">
               <label class="flex min-h-11 items-center gap-2 text-sm text-neutral-200">
                 <input data-backup-include-solutions type="checkbox" checked class="h-4 w-4 accent-brand-cyan" />
                 <span>{t.backupIncludeSolutions}</span>
@@ -297,4 +303,67 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
     </div>
   </div>
   <script src="../../scripts/python-challenge-catalog.js"></script>
+
+<style is:global>
+  /* Stage 7.2 completed-card layout */
+  [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    min-height: 0;
+    padding: 1rem 1.25rem;
+    border-left: 4px solid #c6ff00;
+    border-color: #f5f5f5;
+    border-left-color: #c6ff00;
+    box-shadow: 6px 6px 0 #c6ff00;
+  }
+
+  [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > div:first-child,
+  [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > h3 {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > p,
+  [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > [data-card-tags],
+  [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > [data-card-meta] {
+    grid-column: 1;
+    margin-bottom: 0;
+  }
+
+  [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > [data-card-meta] {
+    padding-top: 0.75rem;
+  }
+
+  [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > a[data-astro-prefetch="hover"] {
+    grid-column: 2;
+    grid-row: 3 / span 3;
+    align-self: stretch;
+    min-width: 12rem;
+    margin: 0;
+  }
+
+  @media (max-width: 767px) {
+    [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+
+    [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > div:first-child,
+    [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > h3,
+    [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > p,
+    [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > [data-card-tags],
+    [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > [data-card-meta],
+    [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > a[data-astro-prefetch="hover"] {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > a[data-astro-prefetch="hover"] {
+      width: 100%;
+      min-width: 0;
+    }
+  }
+</style>
 </PlaygroundLayout>

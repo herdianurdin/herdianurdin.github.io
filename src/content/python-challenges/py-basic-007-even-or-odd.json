@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "challengeId": "py-basic-007",
+  "challengeVersion": 1,
+  "slug": "even-or-odd",
+  "order": 70,
+  "difficulty": "easy",
+  "tags": [
+    "input-output",
+    "conditionals"
+  ],
+  "title": {
+    "id": "Genap atau Ganjil",
+    "en": "Even or Odd"
+  },
+  "problemStatement": {
+    "id": "Baca sebuah bilangan bulat. Tampilkan EVEN jika habis dibagi dua, atau ODD jika tidak.",
+    "en": "Read an integer. Display EVEN if it is divisible by two, or ODD otherwise."
+  },
+  "instructions": {
+    "id": [
+      "Baca satu bilangan bulat.",
+      "Gunakan operator sisa bagi (%) untuk memeriksa apakah bilangan habis dibagi 2.",
+      "Gunakan if dan else untuk memilih teks EVEN atau ODD."
+    ],
+    "en": [
+      "Read one integer.",
+      "Use the remainder operator (%) to check whether the number is divisible by 2.",
+      "Use if and else to choose the text EVEN or ODD."
+    ]
+  },
+  "starterCode": "number = int(input())\n\n# Periksa genap atau ganjil\n",
+  "testCases": [
+    {
+      "id": "sample-1",
+      "label": {
+        "id": "Bilangan genap",
+        "en": "Even number"
+      },
+      "stdin": [
+        "8"
+      ],
+      "expectedOutput": "EVEN\n"
+    },
+    {
+      "id": "sample-2",
+      "label": {
+        "id": "Bilangan ganjil",
+        "en": "Odd number"
+      },
+      "stdin": [
+        "7"
+      ],
+      "expectedOutput": "ODD\n"
+    },
+    {
+      "id": "sample-3",
+      "label": {
+        "id": "Nol",
+        "en": "Zero"
+      },
+      "stdin": [
+        "0"
+      ],
+      "expectedOutput": "EVEN\n"
+    }
+  ]
+}
