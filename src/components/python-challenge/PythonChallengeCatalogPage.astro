@@ -319,6 +319,10 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
     box-shadow: 6px 6px 0 #c6ff00;
   }
 
+  [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] [data-card-progress][data-state="completed"] {
+    color: var(--color-brand-lime);
+  }
+
   [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > div:first-child,
   [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > h3 {
     grid-column: 1 / -1;
@@ -339,9 +343,13 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
   [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > a[data-astro-prefetch="hover"] {
     grid-column: 2;
     grid-row: 3 / span 3;
-    align-self: stretch;
-    min-width: 12rem;
+    align-self: center;
+    justify-self: end;
+    width: fit-content;
+    min-height: 3rem;
+    min-width: 11.25rem;
     margin: 0;
+    padding: 0.5rem 0.75rem;
   }
 
   @media (max-width: 767px) {
@@ -363,6 +371,7 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
     [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > a[data-astro-prefetch="hover"] {
       width: 100%;
       min-width: 0;
+      justify-self: stretch;
     }
   }
 </style>

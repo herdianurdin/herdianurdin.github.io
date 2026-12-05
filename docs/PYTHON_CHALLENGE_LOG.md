@@ -1031,6 +1031,42 @@ Hasil penerapan Stage 7.2 dan QA visual terakhir:
 4. Periksa `git diff --check`, `git status --short`, dan seluruh diff. Pastikan helper `.mjs` sementara serta backup log lokal tidak ikut commit.
 5. Jangan commit/push sebelum pemilik proyek menyetujui hasil QA.
 
+### 14.13 Patch Stage 7.3 — proporsi kartu selesai — 6 Desember 2026
+
+Patch UI Stage 7.3 memperbaiki proporsi kartu challenge yang telah selesai tanpa mengubah struktur katalog, controller paginasi, runner, atau persistence.
+
+**Perubahan implementasi:**
+
+- CTA desktop tidak lagi meregang mengikuti tinggi konten. Tombol dipusatkan secara vertikal di kolom kanan, menggunakan lebar intrinsik dengan minimum 180 px serta tinggi minimum 48 px.
+- Padding horizontal dan vertikal CTA diringkas.
+- Pada mobile, CTA tetap berada setelah konten, menggunakan lebar kartu dan mempertahankan tinggi yang ringkas.
+- Label status `completed` menggunakan aksen hijau brand.
+- Aksen border kiri dan shadow kartu tetap dipertahankan.
+
+**File yang berubah:**
+
+- `src/components/python-challenge/PythonChallengeCatalogPage.astro`
+- `tests/python-challenge-catalog.test.mjs`
+- `docs/PYTHON_CHALLENGE_LOG.md`
+
+**Batas perubahan:** tidak mengubah runner Skulpt, adapter runtime, IndexedDB, backup/restore, ekspor `.py`/ZIP, data challenge, atau logika paginasi.
+
+**Hasil verifikasi lokal berdasarkan laporan pemilik proyek:**
+
+- `npm test`: 235 tes lulus sebelum regression test khusus Stage 7.3 ditambahkan kembali.
+- `npx astro check`: dilaporkan aman.
+- `npm run build`: berhasil.
+- `git diff --check`: bersih.
+- QA visual desktop: CTA berada di sisi kanan, proporsional, dan tidak stretch.
+- QA visual tablet: susunan dua kolom tetap terjaga.
+- QA visual mobile: satu kolom, CTA full-width, dan tinggi tombol tetap ringkas.
+
+**Cakupan QA:** variasi satu challenge selesai sudah diperiksa. Variasi tiga dan seluruh 13 challenge selesai belum dilaporkan diuji secara terpisah.
+
+**Status:** implementasi dan QA visual utama Stage 7.3 selesai. Regression test khusus dan pencatatan final ini ditambahkan untuk melengkapi checkpoint. Belum dilakukan commit atau push.
+
+**Tindak lanjut:** jalankan ulang `npm test` setelah regression test ditambahkan, lalu periksa `git diff --check`, `git status --short`, dan seluruh diff. Minta persetujuan pemilik proyek sebelum membuat checkpoint commit.
+
 
 ## 15. Sumber teknis eksternal
 

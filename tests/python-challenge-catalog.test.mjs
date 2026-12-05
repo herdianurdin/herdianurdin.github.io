@@ -59,6 +59,49 @@ test("catalog separates progress groups, paginates, and places the sidebar first
   assert.match(catalog, /class="grid gap-4 md:grid-cols-2 2xl:grid-cols-3"/);
 });
 
+test("completed challenge cards keep a compact CTA and a clear completion accent", () => {
+  const desktopButtonRule = catalog.match(
+    /\[data-completed-card-layout\] > \[data-challenge-group-items="completed"\] > \[data-challenge-card\] > a\[data-astro-prefetch="hover"\]\s*\{([^}]*)\}/,
+  );
+  assert.ok(desktopButtonRule, "completed-card CTA styles should exist");
+  assert.match(desktopButtonRule[1], /align-self:\s*center;/);
+  assert.match(desktopButtonRule[1], /justify-self:\s*end;/);
+  assert.match(desktopButtonRule[1], /width:\s*fit-content;/);
+  assert.match(desktopButtonRule[1], /min-height:\s*3rem;/);
+  assert.match(desktopButtonRule[1], /min-width:\s*11\.25rem;/);
+  assert.match(desktopButtonRule[1], /padding:\s*0\.5rem\s+0\.75rem;/);
+  assert.doesNotMatch(desktopButtonRule[1], /align-self:\s*stretch;/);
+
+  const completedStatusRule = catalog.match(
+    /\[data-completed-card-layout\] > \[data-challenge-group-items="completed"\] > \[data-challenge-card\] \[data-card-progress\]\[data-state="completed"\]\s*\{([^}]*)\}/,
+  );
+  assert.ok(
+    completedStatusRule,
+    "completed status should have a dedicated visual style",
+  );
+  assert.match(completedStatusRule[1], /color:\s*var\(--color-brand-lime\);/);
+
+  const mobileStyles = catalog.slice(
+    catalog.indexOf("@media (max-width: 767px)"),
+  );
+  const mobileButtonRules = [
+    ...mobileStyles.matchAll(
+      /\[data-completed-card-layout\] > \[data-challenge-group-items="completed"\] > \[data-challenge-card\] > a\[data-astro-prefetch="hover"\]\s*\{([^}]*)\}/g,
+    ),
+  ].map((match) => match[1]);
+
+  const mobileButtonRule = mobileButtonRules.find((rule) =>
+    /width:\s*100%;/.test(rule),
+  );
+
+  assert.ok(
+    mobileButtonRule,
+    "mobile completed-card CTA should have a full-width rule",
+  );
+  assert.match(mobileButtonRule, /min-width:\s*0;/);
+  assert.match(mobileButtonRule, /justify-self:\s*stretch;/);
+});
+
 test("catalog progress reads persisted completion and attempt metrics from IndexedDB", () => {
   assert.match(catalog, /progressStorageNotice/);
   assert.match(idDictionary, /progressStorageNotice/);
