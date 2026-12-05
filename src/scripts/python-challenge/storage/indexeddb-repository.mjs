@@ -1,5 +1,7 @@
 import {
   getChallengeRecordKey,
+  mergeProgressRecords,
+  mergeSolutionRecords,
   validateProgressRecord,
   validateSolutionRecord,
 } from "./records.mjs";
@@ -284,6 +286,114 @@ export function createPythonChallengeRepository({
         PYTHON_CHALLENGE_OBJECT_STORES.solutions,
         validateSolutionRecord(record),
         "save solution",
+      );
+    },
+    async importSnapshot(snapshot, strategy = "merge") {
+      if (strategy !== "merge" && strategy !== "replace") {
+        throw new TypeError("Import strategy must be merge or replace.");
+      }
+      if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) {
+        throw new TypeError("Import snapshot must be an object.");
+      }
+      if (!Array.isArray(snapshot.progress) || !Array.isArray(snapshot.solutions)) {
+        throw new TypeError("Import snapshot must contain progress and solutions arrays.");
+      }
+
+      const validateUniqueRecords = (records, validate, label) => {
+        const seen = new Set();
+        return records.map((record, index) => {
+          const valid = validate(record);
+          const key = JSON.stringify(getChallengeRecordKey(valid.challengeId, valid.challengeVersion));
+          if (seen.has(key)) throw new TypeError(`Duplicate ${label} record at index ${index}.`);
+          seen.add(key);
+          return valid;
+        });
+      };
+
+      const incomingProgress = validateUniqueRecords(snapshot.progress, validateProgressRecord, "progress");
+      const incomingSolutions = validateUniqueRecords(snapshot.solutions, validateSolutionRecord, "solution");
+
+      return withTransaction(
+        [PYTHON_CHALLENGE_OBJECT_STORES.progress, PYTHON_CHALLENGE_OBJECT_STORES.solutions],
+        "readwrite",
+        "import snapshot",
+        (transaction) => new Promise((resolve, reject) => {
+          const progressStore = transaction.objectStore(PYTHON_CHALLENGE_OBJECT_STORES.progress);
+          const solutionsStore = transaction.objectStore(PYTHON_CHALLENGE_OBJECT_STORES.solutions);
+
+          const queueWrites = (nextProgress, nextSolutions) => {
+            try {
+              for (const record of nextProgress) progressStore.put(record);
+              for (const record of nextSolutions) solutionsStore.put(record);
+              resolve({
+                strategy,
+                progressCount: nextProgress.length,
+                solutionCount: nextSolutions.length,
+              });
+            } catch (error) {
+              reject(error);
+            }
+          };
+
+          if (strategy === "replace") {
+            try {
+              progressStore.clear();
+              solutionsStore.clear();
+              queueWrites(incomingProgress, incomingSolutions);
+            } catch (error) {
+              reject(error);
+            }
+            return;
+          }
+
+          let localProgress = null;
+          let localSolutions = null;
+          let completedReads = 0;
+
+          const finishRead = () => {
+            completedReads += 1;
+            if (completedReads !== 2) return;
+
+            try {
+              const progressByKey = new Map(localProgress.map((record) => [
+                JSON.stringify(getChallengeRecordKey(record.challengeId, record.challengeVersion)),
+                validateProgressRecord(record),
+              ]));
+              const solutionsByKey = new Map(localSolutions.map((record) => [
+                JSON.stringify(getChallengeRecordKey(record.challengeId, record.challengeVersion)),
+                validateSolutionRecord(record),
+              ]));
+
+              for (const record of incomingProgress) {
+                const key = JSON.stringify(getChallengeRecordKey(record.challengeId, record.challengeVersion));
+                const local = progressByKey.get(key);
+                progressByKey.set(key, local ? mergeProgressRecords(local, record) : record);
+              }
+              for (const record of incomingSolutions) {
+                const key = JSON.stringify(getChallengeRecordKey(record.challengeId, record.challengeVersion));
+                const local = solutionsByKey.get(key);
+                solutionsByKey.set(key, local ? mergeSolutionRecords(local, record) : record);
+              }
+
+              queueWrites([...progressByKey.values()], [...solutionsByKey.values()]);
+            } catch (error) {
+              reject(error);
+            }
+          };
+
+          const progressRequest = progressStore.getAll();
+          const solutionsRequest = solutionsStore.getAll();
+          progressRequest.onsuccess = () => {
+            localProgress = progressRequest.result;
+            finishRead();
+          };
+          solutionsRequest.onsuccess = () => {
+            localSolutions = solutionsRequest.result;
+            finishRead();
+          };
+          progressRequest.onerror = () => reject(progressRequest.error ?? new Error("Unable to read progress for import."));
+          solutionsRequest.onerror = () => reject(solutionsRequest.error ?? new Error("Unable to read solutions for import."));
+        }),
       );
     },
     readSnapshot() {

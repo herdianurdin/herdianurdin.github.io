@@ -45,6 +45,16 @@ class FakeObjectStore {
     return this.transaction.enqueue(() => [...this.definition.records.values()].map(clone));
   }
 
+  clear() {
+    if (this.transaction.mode !== "readwrite" && this.transaction.mode !== "versionchange") {
+      throw makeError("ReadOnlyError", "Cannot clear in a readonly transaction.");
+    }
+    return this.transaction.enqueue(() => {
+      this.definition.records.clear();
+      return undefined;
+    });
+  }
+
   put(record) {
     if (this.transaction.mode !== "readwrite" && this.transaction.mode !== "versionchange") {
       throw makeError("ReadOnlyError", "Cannot write in a readonly transaction.");

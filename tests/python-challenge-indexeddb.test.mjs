@@ -237,3 +237,76 @@ test("chooses the most recently updated solution during a backup merge", () => {
   const newer = solution({ source: "print('new')", updatedAt: "2026-12-04T00:02:00.000Z" });
   assert.equal(mergeSolutionRecords(older, newer), newer);
 });
+
+test("imports backup records with merge semantics in one repository operation", async () => {
+  const { repository } = createRepository();
+  await repository.saveProgress(progress({
+    status: "completed",
+    attemptCount: 3,
+    passedTestCount: 1,
+    totalTestCount: 1,
+    completedAt: "2026-12-04T00:03:00.000Z",
+    updatedAt: "2026-12-04T00:03:00.000Z",
+  }));
+  await repository.saveSolution(solution({
+    source: "print('local')",
+    updatedAt: "2026-12-04T00:04:00.000Z",
+  }));
+
+  const result = await repository.importSnapshot({
+    progress: [progress({ attemptCount: 5, lastRunStatus: "failed", updatedAt: "2026-12-04T00:05:00.000Z" })],
+    solutions: [solution({ source: "print('incoming')", updatedAt: "2026-12-04T00:02:00.000Z" })],
+  }, "merge");
+
+  assert.deepEqual(result, { strategy: "merge", progressCount: 1, solutionCount: 1 });
+  const restoredProgress = await repository.getProgress("py-basic-001", 1);
+  assert.equal(restoredProgress.status, "completed");
+  assert.equal(restoredProgress.attemptCount, 5);
+  assert.equal(restoredProgress.lastRunStatus, "failed");
+  assert.equal((await repository.getSolution("py-basic-001", 1)).source, "print('local')");
+  repository.close();
+});
+
+test("replace strategy explicitly replaces both object stores", async () => {
+  const { repository } = createRepository();
+  await repository.saveProgress(progress());
+  await repository.saveSolution(solution());
+  const result = await repository.importSnapshot({
+    progress: [progress({ challengeId: "py-basic-002" })],
+    solutions: [],
+  }, "replace");
+  assert.deepEqual(result, { strategy: "replace", progressCount: 1, solutionCount: 0 });
+  assert.equal(await repository.getProgress("py-basic-001", 1), null);
+  assert.ok(await repository.getProgress("py-basic-002", 1));
+  assert.equal(await repository.getSolution("py-basic-001", 1), null);
+  repository.close();
+});
+
+test("rolls back a two-store import if any write fails", async () => {
+  const { repository } = createRepository();
+  await repository.saveProgress(progress());
+  await repository.saveSolution(solution());
+  const database = await repository.open();
+  database.failNextWrite = true;
+
+  await assert.rejects(repository.importSnapshot({
+    progress: [progress({ challengeId: "py-basic-002" })],
+    solutions: [solution({ challengeId: "py-basic-002" })],
+  }, "replace"));
+
+  assert.ok(await repository.getProgress("py-basic-001", 1));
+  assert.ok(await repository.getSolution("py-basic-001", 1));
+  assert.equal(await repository.getProgress("py-basic-002", 1), null);
+  repository.close();
+});
+
+test("rejects unsupported strategies and duplicate records before opening a write", async () => {
+  const { repository, indexedDB } = createRepository();
+  await assert.rejects(repository.importSnapshot({ progress: [], solutions: [] }, "overwrite"), /strategy/);
+  await assert.rejects(repository.importSnapshot({
+    progress: [progress(), progress()],
+    solutions: [],
+  }), /Duplicate progress/);
+  assert.equal(indexedDB.databases.has(PYTHON_CHALLENGE_DATABASE_NAME), false);
+  repository.close();
+});

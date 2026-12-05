@@ -40,7 +40,7 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
   <link
     rel="stylesheet"
     media="print"
-    onload="this.media='all'"
+    data-activate-after-load
     href={pythonPlaygroundRuntimeAssets.codeMirror.stylesheet.url}
     integrity={pythonPlaygroundRuntimeAssets.codeMirror.stylesheet.integrity}
     crossorigin="anonymous"
@@ -56,7 +56,7 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
   <link
     rel="stylesheet"
     media="print"
-    onload="this.media='all'"
+    data-activate-after-load
     href={pythonPlaygroundRuntimeAssets.codeMirror.themeStylesheet.url}
     integrity={pythonPlaygroundRuntimeAssets.codeMirror.themeStylesheet.integrity}
     crossorigin="anonymous"
@@ -69,12 +69,25 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
       crossorigin="anonymous"
     />
   </noscript>
+  <script is:inline>
+    document.querySelectorAll('link[data-activate-after-load]').forEach((stylesheet) => {
+      const activate = () => {
+        stylesheet.media = "all";
+      };
+
+      if (stylesheet.sheet) activate();
+      else stylesheet.addEventListener("load", activate, { once: true });
+    });
+  </script>
 
   <div
     class="flex min-h-0 w-full flex-1 flex-col"
     data-python-challenge-page
     data-challenge-id={data.challengeId}
     data-challenge-version={data.challengeVersion}
+    data-download-filename={data.slug}
+    data-download-status-ready={t.downloadSolutionReady}
+    data-download-status-failed={t.downloadSolutionFailed}
     data-runtime-translations={JSON.stringify(messages[language].features.pythonPlayground)}
     data-runner-translations={JSON.stringify(t)}
     data-status-pending={t.pendingResult}
@@ -146,6 +159,13 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
               {difficultyLabels[data.difficulty]}
             </span>
           </div>
+          <button
+            type="button"
+            data-download-solution
+            class="inline-flex min-h-11 items-center justify-center border-2 border-brand-lime bg-surface-panel px-3 font-mono text-[0.65rem] font-black uppercase text-brand-lime transition-colors hover:bg-brand-lime hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            {t.downloadSolutionButton}
+          </button>
           <a
             href={translationHref}
             aria-label={playgroundUi.languageSwitchAriaLabel}
@@ -154,6 +174,7 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
             {playgroundUi.languageSwitchText}
           </a>
         </div>
+        <p data-download-status class="sr-only" role="status" aria-live="polite"></p>
       </div>
     </header>
 
@@ -351,4 +372,5 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
   </style>
 
   <script src="../../scripts/python-challenge-editor.js"></script>
+  <script src="../../scripts/python-challenge-download.js"></script>
 </PlaygroundLayout>

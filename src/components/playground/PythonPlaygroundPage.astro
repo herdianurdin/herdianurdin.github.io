@@ -18,7 +18,7 @@ const t = messages[language].features.pythonPlayground;
   <link
     rel="stylesheet"
     media="print"
-    onload="this.media='all'"
+    data-activate-after-load
     href={pythonPlaygroundRuntimeAssets.codeMirror.stylesheet.url}
     integrity={pythonPlaygroundRuntimeAssets.codeMirror.stylesheet.integrity}
     crossorigin="anonymous"
@@ -34,7 +34,7 @@ const t = messages[language].features.pythonPlayground;
   <link
     rel="stylesheet"
     media="print"
-    onload="this.media='all'"
+    data-activate-after-load
     href={pythonPlaygroundRuntimeAssets.codeMirror.themeStylesheet.url}
     integrity={pythonPlaygroundRuntimeAssets.codeMirror.themeStylesheet.integrity}
     crossorigin="anonymous"
@@ -47,6 +47,16 @@ const t = messages[language].features.pythonPlayground;
       crossorigin="anonymous"
     />
   </noscript>
+  <script is:inline>
+    document.querySelectorAll('link[data-activate-after-load]').forEach((stylesheet) => {
+      const activate = () => {
+        stylesheet.media = "all";
+      };
+
+      if (stylesheet.sheet) activate();
+      else stylesheet.addEventListener("load", activate, { once: true });
+    });
+  </script>
   <script
     is:inline
     defer

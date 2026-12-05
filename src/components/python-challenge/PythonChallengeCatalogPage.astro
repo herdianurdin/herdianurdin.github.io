@@ -52,6 +52,7 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
     data-progress-status-not-started={t.progressStatusNotStarted}
     data-progress-status-in-progress={t.progressStatusInProgress}
     data-progress-status-completed={t.progressStatusCompleted}
+    data-portability-translations={JSON.stringify(t)}
   >
     <header class="z-20 shrink-0 border-b-4 border-brand-cyan bg-surface-card px-3 py-2 sm:px-4 md:px-6">
       <div class="flex w-full min-w-0 items-center justify-between gap-2 sm:gap-4">
@@ -124,6 +125,7 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
                       data-challenge-card
                       data-challenge-id={data.challengeId}
                       data-challenge-version={data.challengeVersion}
+                      data-challenge-title={data.title[language]}
                       class="ui-card ui-card--stack ui-card--cyan ui-card--interactive ui-card--cyan-hover flex min-h-full flex-col p-5 md:p-6"
                     >
                       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -210,6 +212,73 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
 
             <p data-progress-notice class="mt-4 text-sm leading-relaxed text-neutral-300" role="status" aria-live="polite">
               {t.progressStorageNoticeLoading}
+            </p>
+          </section>
+
+          <section class="ui-card p-4 sm:p-5" aria-labelledby="python-challenge-portability-heading" data-portability-panel>
+            <h2 id="python-challenge-portability-heading" class="mb-3 text-lg font-black uppercase text-white md:text-xl">
+              {t.portabilityHeading}
+            </h2>
+            <p class="mb-4 text-sm leading-relaxed text-neutral-300">{t.portabilityDescription}</p>
+
+            <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
+              <label class="flex min-h-11 items-center gap-2 text-sm text-neutral-200">
+                <input data-backup-include-solutions type="checkbox" checked class="h-4 w-4 accent-brand-cyan" />
+                <span>{t.backupIncludeSolutions}</span>
+              </label>
+              <button type="button" data-export-backup class="ui-button ui-button--secondary min-h-11">
+                {t.exportBackupButton}
+              </button>
+              <button type="button" data-export-solutions-zip class="ui-button ui-button--secondary min-h-11">
+                {t.exportSolutionsZipButton}
+              </button>
+            </div>
+
+            <div class="mt-5 border-t-2 border-border-muted pt-4">
+              <h3 class="mb-2 font-mono text-xs font-black uppercase tracking-wide text-brand-cyan">
+                {t.importBackupHeading}
+              </h3>
+              <label for="python-challenge-backup-file" class="mb-2 block text-sm font-bold text-white">
+                {t.importBackupFileLabel}
+              </label>
+              <input
+                id="python-challenge-backup-file"
+                data-import-backup-file
+                type="file"
+                accept=".json,application/json"
+                class="block min-h-11 w-full text-sm text-neutral-200 file:mr-3 file:min-h-11 file:border-2 file:border-white file:bg-surface-panel file:px-3 file:font-mono file:text-xs file:font-black file:uppercase file:text-white"
+              />
+
+              <section data-import-preview hidden class="mt-4 border-2 border-brand-cyan bg-surface-panel p-3" aria-labelledby="python-challenge-import-preview-heading">
+                <h4 id="python-challenge-import-preview-heading" class="mb-2 font-mono text-xs font-black uppercase text-brand-cyan">
+                  {t.importPreviewHeading}
+                </h4>
+                <p data-import-preview-summary class="text-sm leading-relaxed text-neutral-200"></p>
+                <p data-import-preview-conflicts class="mt-2 text-sm leading-relaxed text-neutral-300"></p>
+                <p data-import-preview-archives class="mt-2 text-sm leading-relaxed text-neutral-300"></p>
+                <label class="mt-4 block text-sm font-bold text-white" for="python-challenge-import-strategy">
+                  {t.importStrategyLabel}
+                </label>
+                <select id="python-challenge-import-strategy" data-import-strategy class="mt-1 min-h-11 w-full border-2 border-white bg-surface-card px-3 text-sm text-white">
+                  <option value="merge">{t.importStrategyMerge}</option>
+                  <option value="replace">{t.importStrategyReplace}</option>
+                </select>
+                <label data-replace-confirmation hidden class="mt-3 flex items-start gap-2 text-sm leading-relaxed text-neutral-200">
+                  <input data-replace-confirm type="checkbox" class="mt-1 h-4 w-4 shrink-0 accent-brand-cyan" />
+                  <span>{t.replaceConfirmLabel}</span>
+                </label>
+                <div class="mt-4 flex flex-wrap gap-2">
+                  <button type="button" data-import-confirm disabled class="ui-button ui-button--primary min-h-11 disabled:cursor-not-allowed disabled:opacity-50">
+                    {t.importConfirmButton}
+                  </button>
+                  <button type="button" data-import-cancel class="ui-button ui-button--secondary min-h-11">
+                    {t.cancelButton}
+                  </button>
+                </div>
+              </section>
+            </div>
+            <p data-portability-status class="mt-4 text-sm leading-relaxed text-neutral-300" role="status" aria-live="polite">
+              {t.portabilityIdleStatus}
             </p>
           </section>
 

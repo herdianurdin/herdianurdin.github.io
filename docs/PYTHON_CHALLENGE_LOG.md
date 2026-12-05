@@ -1,9 +1,10 @@
 # Python Challenge — Log Pengembangan
 
-**Status:** Tahap 4 — runner dan workspace khusus diimplementasikan; validasi lanjutan serta QA browser menunggu verifikasi lokal
+**Status:** Tahap 6 — patch backup/restore dan source export disiapkan; penerapan lokal serta verifikasi masih menunggu
 **Terakhir diperbarui:** 4 Desember 2026
 **Repository:** `herdianurdin/herdianurdin.github.io`
 **Baseline audit:** remote `main`, commit `2fd65377c4264e647276ff460781b8ca1293460e` (`refactor(scripts): process page enhancements through Astro`)
+**Baseline patch Stage 6:** branch `feat/python-challenge`, commit `755d0938a5d5b941e78bf588b69cf57e67a267b2`
 
 > Dokumen ini adalah catatan berjalan. Setiap tahap harus memperbarui keputusan, file yang berubah, hasil verifikasi, risiko, dan checklist. Tahap analisis tidak mengubah source code fitur. Tidak ada branch, commit, atau push yang dibuat oleh asisten.
 
@@ -444,11 +445,39 @@ Ini perkiraan perencanaan, bukan perubahan aktual. Lokasi akhir ditetapkan setel
 - [ ] Terapkan patch Tahap 4 dan jalankan seluruh `npm test`, `npx astro check`, serta `npm run build` pada repository lokal.
 - [ ] QA browser dengan runtime Skulpt aktual dan seluruh contoh challenge.
 
-### Tahap berikutnya
+### Tahap 5 — IndexedDB progress/solution persistence
 
-- [ ] Tahap 5 — IndexedDB progress/solution persistence.
-- [ ] Tahap 6 — backup/restore JSON dan source export `.py`/ZIP.
-- [ ] Tahap 7 — QA penuh, dokumentasi pengguna, dan PR.
+- [x] Repository IndexedDB native menggunakan database `jurnal-it-python-challenge` dengan object store `progress` dan `solutions`.
+- [x] Record memakai compound key `challengeId` + `challengeVersion` dan validasi sebelum baca/tulis.
+- [x] Autosave solusi debounce 500 ms, restore saat halaman dibuka, serta flush sebelum Run dan ketika halaman disembunyikan.
+- [x] Progress attempt/completion disimpan; completion bersifat sticky untuk challenge version yang sama.
+- [x] Dashboard katalog membaca status challenge dan total percobaan dari IndexedDB.
+- [x] Tes repository, merge record, progress controller, dan dashboard telah tersedia di branch.
+- [ ] Jalankan kembali seluruh tes dan Astro build pada working tree lokal setelah patch Stage 6 diterapkan.
+
+**Catatan verifikasi:** source Stage 5 sudah ada pada snapshot remote branch yang menjadi baseline patch. Saya belum menjalankan suite di working tree lokal pemilik proyek; hasil yang tercatat pada bagian sebelumnya adalah hasil yang dilaporkan selama pengembangan.
+
+### Tahap 6 — Backup, restore, dan source export
+
+- [x] Patch menambahkan JSON backup dengan format `jurnal-it-python-challenge-backup`, `schemaVersion: 1`, `exportedAt`, `progress`, dan `solutions`.
+- [x] Patch menambahkan validasi ukuran file, bentuk record, timestamp, jumlah record, duplikasi key, dan ukuran source sebelum import.
+- [x] Patch menambahkan preview jumlah record, konflik, versi arsip, dan dampak Replace terhadap data lokal.
+- [x] Merge menjadi default; Replace memerlukan checkbox konfirmasi dan mengganti kedua object store dalam satu transaksi.
+- [x] Patch menambahkan download source `.py` dari editor aktif dan ZIP seluruh solusi tersimpan dengan README serta manifest.
+- [x] ZIP memakai `fflate` `0.8.3` melalui dynamic import saat pengguna meminta ekspor ZIP.
+- [x] Tes unit untuk backup/preview/ZIP, transaksi merge/replace/rollback, UI, dan kesetaraan dictionary ID/EN ditambahkan.
+- [ ] Terapkan `python-challenge-stage6.patch` pada branch lokal.
+- [ ] Jalankan `npm ci`, `npm test`, `npx astro check`, dan `npm run build`.
+- [ ] QA browser: backup JSON, import merge, import Replace, error file invalid, ZIP, `.py`, locale ID/EN, desktop dan mobile.
+
+**Status aktual:** patch disiapkan terhadap baseline `755d0938a5d5b941e78bf588b69cf57e67a267b2`; patch belum diterapkan atau diuji pada repository lokal. Jangan tandai Stage 6 selesai sebelum semua verifikasi di atas lulus.
+
+### Tahap 7 — Final QA & release
+
+- [ ] Perbaiki temuan dari test/Astro check/build dan QA browser.
+- [ ] Periksa accessibility, storage unavailable/quota, backup recovery, serta regresi Python Playground.
+- [ ] Lengkapi dokumentasi pengguna dan catatan batasan local-first.
+- [ ] Review diff, commit pada branch fitur, lalu buka PR ke `main` setelah pemilik proyek menyetujui.
 
 **Backlog setelah dependensi siap:** SQL Challenge — mulai setelah SQL Playground selesai. Gunakan pengalaman workspace SQL Playground untuk merancang editor, eksekusi query, fixture database, expected result, dan batas runtime khusus SQL. Jangan tampilkan kategori SQL pada direktori sebelum implementasi tersebut tersedia.
 
@@ -891,6 +920,48 @@ Menanggapi review pemilik setelah halaman detail memakai ruang kerja khusus:
 **Batas perubahan:** tidak ada perubahan pada Python Playground, runtime Skulpt, runner detail, atau kontrak IndexedDB. Tahap ini menyiapkan shell dashboard katalog; persistence tetap pekerjaan Tahap 5.
 
 ---
+
+### 14.8 Tahap 6 — backup, restore, dan source export
+
+Patch Stage 6 menambahkan kemampuan portabilitas data tanpa backend, akun, kredensial, maupun GitHub API.
+
+**Komponen implementasi:**
+
+- `src/scripts/python-challenge/backup.mjs` — pembuatan/serialisasi backup JSON, parser dan validator, preview import, serta generator ZIP.
+- `src/scripts/python-challenge/download.mjs` — helper download Blob untuk JSON, ZIP, dan source `.py` dengan filename aman.
+- `src/scripts/python-challenge/portability-controller.mjs` — wiring UI katalog untuk export/import, preview, strategi merge/replace, dan status.
+- `src/scripts/python-challenge/storage/indexeddb-repository.mjs` — `importSnapshot()` untuk menerapkan snapshot lintas dua object store dalam satu readwrite transaction.
+- `src/scripts/python-challenge-download.js` dan `PythonChallengeDetailPage.astro` — download source dari editor terkini melalui getter editor yang sudah ada, dengan fallback textarea.
+- `PythonChallengeCatalogPage.astro` — panel export/import/preview di dashboard katalog.
+- Dictionary ID/EN — seluruh kontrol dan feedback portabilitas.
+
+**Aturan implementasi:**
+
+- Backup JSON menggunakan format `jurnal-it-python-challenge-backup`, schema version `1`, timestamp ekspor, dan dua array record.
+- Ekspor menyertakan solusi secara default; checkbox dapat mengecualikan source code.
+- File backup dibatasi 10 MiB, masing-masing array maksimal 1.000 record, dan setiap source maksimal 512 KiB ketika source disertakan. Ekspor progres tanpa source tetap dapat berjalan meskipun ada draft source yang terlalu besar.
+- ZIP dibatasi maksimal 50 MiB total source tak terkompresi. Generator juga menolak dua challenge ID yang berubah menjadi path ZIP aman yang sama.
+- Import memvalidasi semua data sebelum transaksi tulis. Challenge/version yang tidak ada pada katalog aktif tetap diterima sebagai arsip.
+- Merge menjadi default. `attemptCount` memakai maksimum; completion dipertahankan; solusi lokal menang bila `updatedAt` sama.
+- Replace membersihkan kedua object store dan hanya dapat dijalankan setelah checkbox konfirmasi dicentang. Operasi clear/write untuk dua store berada dalam satu transaksi agar gagal berarti rollback.
+- ZIP berisi `README.md`, `manifest.json`, dan satu `solution.py` untuk setiap challenge-version. `fflate@0.8.3` dimuat dengan dynamic import hanya setelah pengguna menekan tombol ZIP.
+- Download `.py` memakai source editor terkini, tidak hanya data yang telah tersimpan. Backup JSON dan ZIP memakai snapshot IndexedDB.
+
+**File yang diperkirakan berubah pada patch:** `package.json`, `package-lock.json`, repository IndexedDB, helper fake IndexedDB, dua komponen Astro, dua browser entry/controller, dua dictionary, modul backup/download/portability, dan tes terkait.
+
+**Verifikasi:** patch menambahkan tes unit backup parser/preview/ZIP, merge/replace/rollback IndexedDB, UI, dan dictionary. Pemeriksaan runtime Skulpt tidak berubah. Belum ada `npm test`, `astro check`, `npm run build`, atau QA browser yang dijalankan pada working tree lokal; semuanya masih menjadi checklist penerapan.
+
+---
+
+### 14.9 Perbaikan transaksi import Stage 6 — 4 Desember 2026
+
+Hasil `npm test` setelah penerapan Stage 6: 219 lulus, 4 gagal. Seluruh kegagalan berasal dari `importSnapshot()`:
+
+- Operasi import sebelumnya menunggu Promise request di tengah transaksi, kemudian baru menjadwalkan `put()`/`clear()` lanjutan. Fake IndexedDB mengakhiri transaksi saat antrean request kosong, sehingga operasi berikutnya menerima `InvalidStateError`.
+- Import sekarang menjadwalkan operasi tulis secara sinkron di callback `onsuccess` request `getAll()`, ketika transaksi masih aktif. Strategi `replace` mengantrekan `clear()` dan seluruh `put()` langsung dalam transaksi yang sama.
+- `importSnapshot()` ditandai `async` agar kesalahan validasi awal (strategi tidak dikenal/record duplikat) menjadi Promise rejection seperti kontrak API yang diuji, tanpa membuka database atau transaksi.
+
+**Status:** patch perbaikan disiapkan; verifikasi ulang `npm test`, Astro check, build, dan browser masih menunggu hasil lokal.
 
 ## 15. Sumber teknis eksternal
 
