@@ -1,5 +1,7 @@
 # Python Challenge — QA Follow-up
 
+> Arsip historis hasil tindak lanjut Stage 6 pada 5 Desember 2026. Angka test dan baseline di bawah hanya berlaku untuk checkpoint tersebut; dokumen ini bukan status QA Stage 7.4 atau hasil audit kualitas terkini. Lihat `backlog/python-challenge/` untuk pekerjaan audit aktif.
+
 **Tanggal:** 5 Desember 2026
 **Konteks:** tindak lanjut validasi lokal Stage 6
 **Baseline source:** `feat/python-challenge` pada `755d0938a5d5b941e78bf588b69cf57e67a267b2`, ditambah patch Stage 6, import-fix, dan perbaikan Astro hints yang diterapkan lokal oleh pemilik proyek.

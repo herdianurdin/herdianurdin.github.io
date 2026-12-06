@@ -1,13 +1,13 @@
 # Python Challenge — Log Pengembangan
 
-**Status:** Tahap 7.2 diterapkan; verifikasi akhir setelah perbaikan kartu selesai dan production build masih menunggu; Stage 7.3 baru berupa spesifikasi UI.
+**Status:** Stage 7.4 telah di-commit pada branch `feat/python-challenge` (commit `e99e8c4ad8d21c995db3efa5c8f362062ee28fdd`). Audit kualitas menyeluruh masih menjadi pekerjaan backlog.
 **Terakhir diperbarui:** 6 Desember 2026
 **Repository:** `herdianurdin/herdianurdin.github.io`
 **Checkpoint Stage 6:** branch `feat/python-challenge`, commit `c0f6ce14469fcf5c99df6feb57b92e8e1a9f890f` (dipush oleh pemilik proyek)
 **Baseline audit:** remote `main`, commit `2fd65377c4264e647276ff460781b8ca1293460e` (`refactor(scripts): process page enhancements through Astro`)
 **Baseline patch Stage 6:** branch `feat/python-challenge`, commit `755d0938a5d5b941e78bf588b69cf57e67a267b2`
 
-> Dokumen ini adalah catatan berjalan. Setiap tahap harus memperbarui keputusan, file yang berubah, hasil verifikasi, risiko, dan checklist. Tahap analisis tidak mengubah source code fitur. Tidak ada branch, commit, atau push yang dibuat oleh asisten.
+> Arsip ini mempertahankan spesifikasi awal, keputusan, dan rincian tahapan historis. Jangan gunakan status lama di bagian tengah dokumen sebagai status pekerjaan saat ini. Peta dokumentasi aktif ada di `docs/python-challenge/README.md`, sedangkan pekerjaan tertunda ada di `backlog/python-challenge/`.
 
 ---
 
@@ -44,7 +44,7 @@ Audit dilakukan terhadap remote `main` pada commit di bagian metadata. File loka
 
 Rujukan repository:
 - [`astro.config.mjs`](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/astro.config.mjs)
-- [`docs/DEPLOYMENT.md`](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/docs/DEPLOYMENT.md)
+- [`docs/project/DEPLOYMENT.md`](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/docs/project/DEPLOYMENT.md)
 - [`package.json`](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/package.json)
 
 ### 2.2 Python Playground dan runtime
@@ -72,7 +72,7 @@ Rujukan repository:
 - [`PythonPlaygroundPage.astro`](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/src/components/playground/PythonPlaygroundPage.astro)
 - [`python-playground.js`](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/src/scripts/python-playground.js)
 - [`skulpt-python-runtime-adapter.mjs`](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/src/scripts/playground/adapters/python/skulpt-python-runtime-adapter.mjs)
-- [`PLAYGROUND-PYTHON-ADAPTERS.md`](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/docs/PLAYGROUND-PYTHON-ADAPTERS.md)
+- [`PYTHON-ADAPTERS.md`](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/docs/python-playground/PYTHON-ADAPTERS.md)
 
 ### 2.3 Navigasi dan lokalisasi
 
@@ -86,8 +86,8 @@ Implikasi: navigasi utama hanya memiliki satu item Challenges/Tantangan. Halaman
 Rujukan repository:
 - [`routes.ts`](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/src/i18n/routes.ts)
 - [`Header.astro`](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/src/components/Header.astro)
-- [`PLAYGROUND-CATALOG.md`](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/docs/PLAYGROUND-CATALOG.md)
-- [`PLAYGROUND-ADDING.md`](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/docs/PLAYGROUND-ADDING.md)
+- [`CATALOG.md`](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/docs/python-playground/CATALOG.md)
+- [`ADDING-PLAYGROUND.md`](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/docs/python-playground/ADDING-PLAYGROUND.md)
 
 ### 2.4 Penyimpanan dan pengujian
 
@@ -99,7 +99,7 @@ Rujukan repository:
 Implikasi: progres dan solusi Challenge harus memakai namespace, schema, dan repository sendiri. Jangan mengubah format/key workspace Python yang sudah ada.
 
 Rujukan repository:
-- [`PLAYGROUND-STORAGE.md`](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/docs/PLAYGROUND-STORAGE.md)
+- [`STORAGE.md`](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/docs/python-playground/STORAGE.md)
 - [`python-playground-storage.mjs`](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/src/scripts/python-playground-storage.mjs)
 - [`python-playground-storage.test.mjs`](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/tests/python-playground-storage.test.mjs)
 

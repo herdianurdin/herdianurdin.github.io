@@ -111,7 +111,7 @@ test("Challenges directory only displays categories that are ready to use", () =
     path.join(root, "src/components/python-challenge/PythonChallengeCatalogPage.astro"),
     "utf8",
   );
-  const log = readFileSync(path.join(root, "docs/PYTHON_CHALLENGE_LOG.md"), "utf8");
+  const log = readFileSync(path.join(root, "docs/python-challenge/DEVELOPMENT-LOG-ARCHIVE.md"), "utf8");
 
   assert.match(directory, /localizedRoutes\.challengeCategories\.python\[language\]/);
   assert.doesNotMatch(directory, /plannedCategories|sqlTitle|SQL Challenge/i);

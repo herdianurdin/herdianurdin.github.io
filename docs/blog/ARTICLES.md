@@ -89,7 +89,7 @@ print(nama)
 ```
 ```
 
-Template siap salin ada pada [article-template.id.md](examples/article-template.id.md). Artikel contoh lebih lengkap ada pada [sample-article.id.md](examples/sample-article.id.md).
+Template siap salin ada pada [article-template.id.md](../examples/article-template.id.md). Artikel contoh lebih lengkap ada pada [sample-article.id.md](../examples/sample-article.id.md).
 
 ## 4. Cara membuat versi Inggris
 
@@ -111,7 +111,7 @@ idSlug: "variabel-python"
 
 Kedua slug harus sama persis dengan content ID file pasangan. Kedua artikel juga harus memiliki nilai `isDraft` yang sama. Jika pasangan belum tersedia, jangan menambahkan slug relasi secara spekulatif; artikel boleh diterbitkan tanpa pasangan.
 
-Contoh lengkap: [sample-article.en.md](examples/sample-article.en.md).
+Contoh lengkap: [sample-article.en.md](../examples/sample-article.en.md).
 
 ## 5. Menulis isi artikel
 
@@ -315,6 +315,6 @@ npm run build
 npm run preview
 ```
 
-`npm run validate` menjalankan unit test, validasi relasi konten, dan validasi link artikel. `npm run build` juga menjalankan pemeriksaan tipe Astro, static build, serta pemeriksaan SEO, route, metadata, JSON-LD, gambar, dan on-page terhadap output. Untuk daftar detail dan fungsi tiap pemeriksaan, lihat [DEVELOPMENT.md](DEVELOPMENT.md).
+`npm run validate` menjalankan unit test, validasi relasi konten, dan validasi link artikel. `npm run build` juga menjalankan pemeriksaan tipe Astro, static build, serta pemeriksaan SEO, route, metadata, JSON-LD, gambar, dan on-page terhadap output. Untuk daftar detail dan fungsi tiap pemeriksaan, lihat [DEVELOPMENT.md](../project/DEVELOPMENT.md).
 
 Untuk standar pemeriksaan fakta, bukti pengalaman, dan kualitas referensi sebelum publikasi, lihat [EDITORIAL-QUALITY.md](EDITORIAL-QUALITY.md).

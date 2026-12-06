@@ -843,4 +843,4 @@ Web Playground dan SQL Playground tetap berada di luar cakupan ini. Masing-masin
 - [Python Archive](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/src/scripts/python-playground-archive.mjs)
 - [Playground Layout](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/src/layouts/PlaygroundLayout.astro)
 - [Playground Directory](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/src/components/playgrounds/PlaygroundsDirectory.astro)
-- [Architecture documentation](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/docs/ARCHITECTURE.md)
+- [Architecture documentation](https://github.com/herdianurdin/herdianurdin.github.io/blob/main/docs/project/ARCHITECTURE.md)

@@ -40,7 +40,7 @@ Konfigurasi `tsconfig.json` mewarisi preset strict milik Astro dan menetapkan op
 }
 ```
 
-Jangan mengganti preset strict atau melonggarkan pemeriksaan tipe hanya untuk menghilangkan error. Lihat [Development & scripts](docs/DEVELOPMENT.md#konfigurasi-typescript) untuk penjelasan.
+Jangan mengganti preset strict atau melonggarkan pemeriksaan tipe hanya untuk menghilangkan error. Lihat [Development & scripts](docs/project/DEVELOPMENT.md#konfigurasi-typescript) untuk penjelasan.
 
 ## Prasyarat
 
@@ -78,7 +78,7 @@ npm run check:production-seo
 npm run report:build-size
 ```
 
-Daftar pemeriksaan, urutan kerja, dan troubleshooting ada di [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+Daftar pemeriksaan, urutan kerja, dan troubleshooting ada di [docs/DEVELOPMENT.md](docs/project/DEVELOPMENT.md).
 
 ## Aset gambar
 
@@ -105,21 +105,21 @@ src/content/en/how-computers-work.md
 → https://herdianurdin.my.id/en/blog/how-computers-work/
 ```
 
-Sebelum menerbitkan, ikuti [Panduan Penulisan Artikel](docs/ARTICLES.md) dan gunakan [template frontmatter](docs/examples/article-template.id.md). Skema metadata resmi didefinisikan di `src/content.config.ts`.
+Sebelum menerbitkan, ikuti [Panduan Penulisan Artikel](docs/blog/ARTICLES.md) dan gunakan [template frontmatter](docs/examples/article-template.id.md). Skema metadata resmi didefinisikan di `src/content.config.ts`.
 
 ## Dokumentasi
 
 | Dokumen | Isi |
 |---|---|
 | [Peta dokumentasi](docs/README.md) | Indeks semua dokumentasi |
-| [Lisensi & batas penggunaan](docs/LICENSING.md) | Ketentuan proprietary, izin penggunaan, dan batasan repository publik |
-| [Arsitektur proyek](docs/ARCHITECTURE.md) | Struktur folder, routing, content collections, rendering, integrasi |
-| [Design system](docs/DESIGN_SYSTEM.md) | Warna, tipografi, shadow, komponen, Markdown styling, aksesibilitas |
-| [Panduan artikel](docs/ARTICLES.md) | Cara membuat artikel dari awal sampai publikasi |
-| [SEO & metadata](docs/SEO.md) | Canonical, hreflang, social metadata, JSON-LD, sitemap, RSS |
-| [Development & scripts](docs/DEVELOPMENT.md) | Setup, scripts, validasi, build, troubleshooting |
-| [Deployment](docs/DEPLOYMENT.md) | GitHub Actions, permissions, branch, release |
-| [Setup template](docs/TEMPLATE-SETUP.md) | Mengganti identitas, domain, integrasi, konten, dan deployment untuk situs baru |
+| [Lisensi & batas penggunaan](docs/project/LICENSING.md) | Ketentuan proprietary, izin penggunaan, dan batasan repository publik |
+| [Arsitektur proyek](docs/project/ARCHITECTURE.md) | Struktur folder, routing, content collections, rendering, integrasi |
+| [Design system](docs/project/DESIGN_SYSTEM.md) | Warna, tipografi, shadow, komponen, Markdown styling, aksesibilitas |
+| [Panduan artikel](docs/blog/ARTICLES.md) | Cara membuat artikel dari awal sampai publikasi |
+| [SEO & metadata](docs/seo/SEO.md) | Canonical, hreflang, social metadata, JSON-LD, sitemap, RSS |
+| [Development & scripts](docs/project/DEVELOPMENT.md) | Setup, scripts, validasi, build, troubleshooting |
+| [Deployment](docs/project/DEPLOYMENT.md) | GitHub Actions, permissions, branch, release |
+| [Setup template](docs/project/TEMPLATE-SETUP.md) | Mengganti identitas, domain, integrasi, konten, dan deployment untuk situs baru |
 | [Contoh artikel ID](docs/examples/sample-article.id.md) | Contoh artikel lengkap dengan isi |
 | [Contoh artikel EN](docs/examples/sample-article.en.md) | Contoh artikel Inggris dan relasi terjemahan |
 | [Contoh frontmatter minimal](docs/examples/article-template.id.md) | Template siap salin |
@@ -136,7 +136,7 @@ Sebelum menerbitkan, ikuti [Panduan Penulisan Artikel](docs/ARTICLES.md) dan gun
 
 ## Lisensi dan penggunaan konten
 
-Repository ini menggunakan ketentuan **Proprietary — All Rights Reserved**, bukan lisensi open source. Penggunaan ulang, penyalinan independen, modifikasi, distribusi, penerbitan, hosting, atau deployment materi milik proyek memerlukan izin tertulis terlebih dahulu dari pemegang hak cipta. Baca [`LICENSE.md`](LICENSE.md) dan [penjelasan lisensi](docs/LICENSING.md).
+Repository ini menggunakan ketentuan **Proprietary — All Rights Reserved**, bukan lisensi open source. Penggunaan ulang, penyalinan independen, modifikasi, distribusi, penerbitan, hosting, atau deployment materi milik proyek memerlukan izin tertulis terlebih dahulu dari pemegang hak cipta. Baca [`LICENSE.md`](LICENSE.md) dan [penjelasan lisensi](docs/project/LICENSING.md).
 
 **Catatan repository publik:** GitHub tetap memberikan hak kepada pengguna untuk melihat dan melakukan fork repository publik di dalam layanan GitHub sesuai Terms of Service. Lisensi ini tidak mengklaim dapat menonaktifkan fitur tersebut. Apabila pemilik ingin membatasi akses dan fork publik, repository perlu diubah menjadi private.
 
