@@ -1,6 +1,8 @@
 # Backlog Python Challenge
 
-Backlog ini mencatat pekerjaan setelah Stage 7.4. Implementasi fitur utama sudah berada pada checkpoint branch, tetapi belum ada bukti audit menyeluruh yang membenarkan status production-ready.
+Backlog ini mencatat pekerjaan setelah Stage 7.4. Implementasi utama dan dua temuan spesifik pada baseline awal sudah ditindaklanjuti, tetapi belum ada bukti audit menyeluruh yang membenarkan status production-ready.
+
+Temuan `PC-DATA-002` (ketidaksesuaian batas 512 KiB per solusi) dan `PC-RUNTIME-002` (mode bahasa Skulpt implisit) ditandai selesai pada source checkpoint `0813d0c`. Penutupan temuan tersebut tidak menutup audit yang lebih luas: `PC-DATA-001` dan `PC-RUNTIME-001` tetap terbuka sampai seluruh acceptance criteria serta QA browser dipenuhi.
 
 ## Paket pekerjaan
 
@@ -12,6 +14,7 @@ Backlog ini mencatat pekerjaan setelah Stage 7.4. Implementasi fitur utama sudah
 - [Content quality](CONTENT-QUALITY.md): review 13 soal dan kurikulum tantangan.
 - [Security & privacy](SECURITY-PRIVACY.md): batas eksekusi client-side dan risiko data lokal.
 - [Baseline audit](AUDIT-BASELINE-2026-12-06.md): temuan awal audit statis, batas verifikasi, dan tindak lanjut.
+- [Audit follow-up](AUDIT-FOLLOWUP-2026-12-06.md): resolusi PC-DATA-002 dan PC-RUNTIME-002 pada checkpoint 6 Desember 2026.
 
 ## Aturan
 

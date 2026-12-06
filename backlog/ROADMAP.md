@@ -1,6 +1,6 @@
 # Roadmap dan Prioritas
 
-**Baseline:** branch `feat/python-challenge`, commit `e99e8c4ad8d21c995db3efa5c8f362062ee28fdd` (6 Desember 2026).
+**Baseline dokumentasi:** branch `feat/python-challenge`, commit `0813d0c5ffeb87b884addfcf4138c8e8b2cbb3e5` (6 Desember 2026). Patch regression test IndexedDB untuk source di atas 512 KiB diterapkan pada working tree lokal setelah commit ini.
 
 Roadmap ini adalah urutan kerja yang disepakati untuk meningkatkan tata kelola dan kualitas Python Challenge. Status hanya berubah setelah pekerjaan benar-benar diverifikasi.
 
@@ -19,7 +19,9 @@ Roadmap ini adalah urutan kerja yang disepakati untuk meningkatkan tata kelola d
 |---|---|---:|---|
 | PC-FUNC-001 | Audit alur katalog, runner, sequential unlock, dan navigasi | P0 | Todo |
 | PC-DATA-001 | Audit IndexedDB, autosave, completion, backup/restore, dan konflik import | P0 | Todo |
+| PC-DATA-002 | Samakan kebijakan ukuran source antara penyimpanan dan jalur ekspor | P1 | Done |
 | PC-RUNTIME-001 | Audit perilaku Skulpt aktual di browser, timeout, stop, dan isolasi test case | P0 | Todo |
+| PC-RUNTIME-002 | Tetapkan mode bahasa Skulpt secara eksplisit untuk runtime Python | P1 | Done |
 
 ## Tahap C — Quality audits
 

@@ -1,5 +1,7 @@
 # Backlog Dokumentasi Python Challenge
 
+Dokumentasi [Penyimpanan dan Pemulihan Data](../../docs/python-challenge/DATA-AND-RECOVERY.md) sudah mencakup kontrak IndexedDB, autosave, batas ekspor, backup/restore, dan simulasi kegagalan source save. Dokumen tersebut belum menggantikan kebutuhan arsitektur menyeluruh pada `PC-DOC-001`.
+
 ### [PC-DOC-001] Dokumentasikan arsitektur aktif Python Challenge
 - **Status:** Todo
 - **Prioritas:** P0

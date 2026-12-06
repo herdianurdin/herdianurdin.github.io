@@ -62,6 +62,27 @@ test("saves and reads progress and solution records by challenge version", async
   repository.close();
 });
 
+test("round-trips UTF-8 solution source above the former 512 KiB cap through IndexedDB", async () => {
+  const { repository } = createRepository();
+  const source = "é".repeat(256 * 1024 + 1);
+  const saved = solution({ source });
+
+  assert.equal(new TextEncoder().encode(source).byteLength, 512 * 1024 + 2);
+
+  await repository.saveSolution(saved);
+  assert.deepEqual(await repository.getSolution("py-basic-001", 1), saved);
+  assert.deepEqual((await repository.readSnapshot()).solutions, [saved]);
+
+  const imported = solution({
+    source: `${source}\n# restored from backup\n`,
+    updatedAt: "2026-12-05T00:02:00.000Z",
+  });
+  await repository.importSnapshot({ progress: [], solutions: [imported] }, "replace");
+  assert.deepEqual(await repository.getSolution("py-basic-001", 1), imported);
+
+  repository.close();
+});
+
 test("keeps progress and solutions isolated between challenge versions", async () => {
   const { repository } = createRepository();
   await repository.saveProgress(progress());
