@@ -151,6 +151,7 @@ export const idPythonChallenge = {
   runCancelledMessage: "Pengujian dihentikan sebelum seluruh test case selesai. Progres belum ditandai selesai.",
   runSavedFailedTitle: "Test Lulus, Progres Belum Tersimpan",
   runSavedFailedMessage: "Semua test case lulus, tetapi progres gagal disimpan ke browser ini. Periksa penyimpanan lalu coba lagi; tantangan berikutnya belum dibuka.",
+  runSolutionNotSavedMessage: "Kode solusi belum tersimpan di browser ini. Unduh file .py sebelum meninggalkan halaman agar perubahan tidak hilang.",
   runResultCounts: "{passed} dari {total} test case lulus.",
   nextChallengeButton: "Tantangan Berikutnya",
   returnToCatalog: "Kembali ke Katalog",

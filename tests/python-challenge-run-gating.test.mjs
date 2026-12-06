@@ -8,6 +8,19 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const detail = readFileSync(path.join(root, "src/components/python-challenge/PythonChallengeDetailPage.astro"), "utf8");
 const runner = readFileSync(path.join(root, "src/scripts/python-challenge/runner-controller.mjs"), "utf8");
 const progress = readFileSync(path.join(root, "src/scripts/python-challenge/progress-page-controller.mjs"), "utf8");
+const progressStorage = readFileSync(path.join(root, "src/scripts/python-challenge/storage/progress-controller.mjs"), "utf8");
+
+test("shows a source-save warning without discarding successfully saved progress", () => {
+  assert.match(progressStorage, /const sourceSaveResult = await flushSource\(\)/);
+  assert.match(progressStorage, /sourceSaveResult\s*\}/);
+  assert.match(runner, /sourceSaveResult = attemptStartResult\?\.sourceSaveResult/);
+  assert.match(runner, /dialogs\.show\(result\.status, result, persistenceResult, sourceSaveResult\)/);
+  assert.match(runner, /data-result-save-warning/);
+  assert.match(runner, /data-result-download/);
+  assert.match(detail, /data-result-save-warning/);
+  assert.match(detail, /data-result-download/);
+  assert.match(runner, /downloadButton\?\.click\(\)/);
+});
 
 test("result success requires completed progress to be persisted", () => {
   assert.match(runner, /persistenceResult\.status === "saved"/);

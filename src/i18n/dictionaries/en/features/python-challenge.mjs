@@ -151,6 +151,7 @@ export const enPythonChallenge = {
   runCancelledMessage: "The test run stopped before every case finished. This challenge was not marked complete.",
   runSavedFailedTitle: "Tests Passed, Progress Not Saved",
   runSavedFailedMessage: "All test cases passed, but progress could not be saved in this browser. Check browser storage and try again; the next challenge remains locked.",
+  runSolutionNotSavedMessage: "Your solution code was not saved in this browser. Download the .py file before leaving this page to keep your changes.",
   runResultCounts: "{passed} of {total} test cases passed.",
   nextChallengeButton: "Next challenge",
   returnToCatalog: "Back to catalog",

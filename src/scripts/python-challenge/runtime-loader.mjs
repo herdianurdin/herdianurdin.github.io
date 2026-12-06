@@ -1,3 +1,5 @@
+import { isSkulptRuntimeCompatible } from "../playground/adapters/python/skulpt-python-runtime-adapter.mjs";
+
 const scriptPromises = new Map();
 
 function loadScript(asset, documentRef) {
@@ -45,13 +47,8 @@ export async function loadSkulptRuntimeAssets({
   await loadScript(runtimeAssets.script, documentRef);
   await loadScript(runtimeAssets.standardLibrary, documentRef);
 
-  if (
-    !globalRef.Sk ||
-    typeof globalRef.Sk.configure !== "function" ||
-    typeof globalRef.Sk.importMainWithBody !== "function" ||
-    typeof globalRef.Sk.misceval?.asyncToPromise !== "function"
-  ) {
-    throw new Error("Skulpt did not initialize a compatible runtime after its assets loaded.");
+  if (!isSkulptRuntimeCompatible(globalRef.Sk)) {
+    throw new Error("Skulpt did not initialize a compatible Python 3 runtime after its assets loaded.");
   }
 
   return globalRef.Sk;

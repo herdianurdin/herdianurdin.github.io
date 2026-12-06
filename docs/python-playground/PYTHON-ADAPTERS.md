@@ -31,6 +31,8 @@ Aset CodeMirror dimuat saat halaman editor dibuka karena editor diperlukan untuk
 
 Adapter menerima `Skulpt`, pembaca file workspace, callback input DOM, dan translator melalui dependency injection. `execute({ source, output })` mengonfigurasi Skulpt, menjalankan `main.py`, serta mengembalikan status `completed` atau error terstruktur. Error memuat informasi diagnostik seperti tipe error, kategori, lokasi sumber bila tersedia, dan error asli untuk kebutuhan debugging. Pesan yang ditampilkan kepada pengguna dipetakan ke key terjemahan adapter Python untuk bahasa Indonesia dan Inggris; bukan lagi sekadar memakai pesan generik dari key lama.
 
+**Mode bahasa:** adapter secara eksplisit memakai `Skulpt.python3` melalui opsi `__future__`. Mode ini berlaku pada Python Playground dan Python Challenge karena keduanya memakai adapter yang sama. Contoh perilaku yang harus dipertahankan: `print(7 / 2)` menghasilkan `3.5`, dan `print("A", end="")` memungkinkan output dilanjutkan pada baris yang sama. Pemeriksaan kompatibilitas menolak runtime yang tidak menyediakan flag Python 3, agar konfigurasi tidak diam-diam jatuh kembali ke default Python 2 Skulpt.
+
 `read()` tetap memprioritaskan file built-in Skulpt dan menggunakan file workspace untuk modul proyek. `inputfunTakesPrompt`, batas eksekusi 10 detik, dan yield interval 25 ms dipertahankan.
 
 Skulpt 1.2.0 tidak menyediakan cancellation handle umum untuk pemanggilan `asyncToPromise`. Adapter memakai opsi `killableWhile`, `killableFor`, dan callback `breakpoints` milik Skulpt untuk melakukan cooperative cancellation pada loop `while` dan `for`. Callback memeriksa permintaan berhenti dan menghasilkan suspension berkala agar browser sempat memproses interaksi pengguna. Ketika program menunggu `input()`, adapter meneruskan `AbortSignal` sehingga prompt dapat dibatalkan juga.
@@ -64,3 +66,5 @@ npm test
 ```
 
 Tes adapter menggunakan mock CodeMirror dan Skulpt. Tes tersebut memverifikasi kontrak API dan wiring, bukan eksekusi browser/CDN aktual. Uji manual dua bahasa, input dan pembatalan saat prompt aktif, import modul, output panjang, timeout, pembatalan loop `while`/`for`, serta tampilan desktop/mobile tetap diperlukan. Pada 2 Desember 2026, pengembang melaporkan QA browser untuk pesan diagnostik ID/EN dan pemulihan eksekusi setelah error telah berhasil.
+
+**Smoke test Python 3 setelah perubahan runtime:** jalankan `print(7 / 2)` dan pastikan output `3.5`; jalankan `print("A", end="")` diikuti `print("B")` dan pastikan output `AB`; jalankan tantangan yang menggunakan `input()` untuk memastikan fixture input masih berfungsi. Tes unit dengan mock hanya memastikan `Skulpt.python3` diteruskan; tes tersebut tidak menggantikan smoke test pada Skulpt 1.2.0 aktual di browser.

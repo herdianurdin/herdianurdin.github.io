@@ -159,8 +159,11 @@ test("detail page restores and saves the solution with IndexedDB-backed progress
   assert.match(editor, /initializePythonChallengePersistence/);
   assert.match(editor, /onChange:\s*\(\)\s*=>\s*scheduleSave/);
   assert.match(controller, /persistence\?\.beginAttempt/);
+  assert.match(controller, /show\(status, summary, persistenceResult, sourceSaveResult\)/);
   assert.match(controller, /persistence\?\.finishAttempt/);
-  assert.match(controller, /persistence\?\.flushSource/);
+  assert.match(controller, /sourceSaveResult = attemptStartResult\?\.sourceSaveResult/);
+  assert.match(controller, /dialogs\.show\(result\.status, result, persistenceResult, sourceSaveResult\)/);
+  assert.match(persistence, /const sourceSaveResult = await flushSource\(\)/);
   assert.match(persistence, /DEFAULT_DEBOUNCE_MS = 500/);
   assert.match(persistence, /requestPersistentStorageBestEffort/);
 });

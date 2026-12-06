@@ -128,8 +128,13 @@ function initializeDialogs({ pageRoot, editor, translate }) {
   const openInfoButton = pageRoot.querySelector("[data-open-challenge-info]");
   const resultNext = resultDialog?.querySelector("[data-result-next]");
   const resultRetry = resultDialog?.querySelector("[data-result-retry]");
+  const resultDownload = resultDialog?.querySelector("[data-result-download]");
 
   openInfoButton?.addEventListener("click", () => openDialog(infoDialog));
+  resultDownload?.addEventListener("click", () => {
+    const downloadButton = pageRoot.querySelector("[data-download-solution]");
+    downloadButton?.click();
+  });
   for (const button of dialogScope.querySelectorAll("[data-dialog-close]")) {
     button.addEventListener("click", () => closeDialog(button.closest("dialog")));
   }
@@ -148,15 +153,20 @@ function initializeDialogs({ pageRoot, editor, translate }) {
   });
 
   return {
-    show(status, summary, persistenceResult) {
+    show(status, summary, persistenceResult, sourceSaveResult) {
       if (!resultDialog) return;
       const title = resultDialog.querySelector("[data-result-title]");
       const message = resultDialog.querySelector("[data-result-message]");
       const counts = resultDialog.querySelector("[data-result-counts]");
+      const saveWarning = resultDialog.querySelector("[data-result-save-warning]");
       const passed = summary?.passedCount ?? 0;
       const total = summary?.totalCount ?? 0;
       const saved = persistenceResult?.status === "saved" && persistenceResult.progress?.status === "completed";
       const succeeded = status === "passed" && saved;
+      const sourceSaveFailed = ["failed", "unavailable"].includes(sourceSaveResult?.status);
+      setHidden(saveWarning, !sourceSaveFailed);
+      setHidden(resultDownload, !sourceSaveFailed);
+      if (sourceSaveFailed && saveWarning) saveWarning.textContent = translate("runSolutionNotSavedMessage", {}, "Your solution was not saved in this browser. Download the .py file before leaving this page.");
       resultDialog.dataset.resultState = succeeded ? "success" : status === "cancelled" ? "cancelled" : "failure";
       let titleKey = "runFailureTitle";
       let messageKey = "runFailureMessage";
@@ -273,10 +283,11 @@ export function initializePythonChallengeRunner({ pageRoot, editor = null, persi
 
     let result = null;
     let persistenceResult = null;
+    let sourceSaveResult = null;
     try {
       persistence?.scheduleSourceSave?.(source);
-      await persistence?.flushSource?.();
-      await persistence?.beginAttempt?.(testCases.length);
+      const attemptStartResult = await persistence?.beginAttempt?.(testCases.length);
+      sourceSaveResult = attemptStartResult?.sourceSaveResult ?? null;
       isRunning = true;
       setRunButtonState(true);
       runButton.disabled = false;
@@ -321,7 +332,7 @@ export function initializePythonChallengeRunner({ pageRoot, editor = null, persi
       pageRoot.removeAttribute("aria-busy");
     }
 
-    if (result) dialogs.show(result.status, result, persistenceResult);
+    if (result) dialogs.show(result.status, result, persistenceResult, sourceSaveResult);
   });
 
   return Object.freeze({

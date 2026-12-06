@@ -5,6 +5,35 @@ import { getChallengeAccessState } from "./progression.mjs";
 
 const pagePersistenceControllers = new WeakMap();
 
+function isDevelopmentSourceSaveFailureSimulationEnabled() {
+  // Vite replaces import.meta.env.DEV with a build-time boolean.
+  // The URL flag is deliberately ignored outside the local development server.
+  if (import.meta.env?.DEV !== true) return false;
+
+  const search = globalThis.location?.search ?? "";
+  return new URLSearchParams(search).get("debugPythonChallengeSave") === "fail";
+}
+
+function createPersistenceRepositoryFactory({ simulateSourceSaveFailure } = {}) {
+  return () => {
+    const repository = createPythonChallengeRepository();
+    if (!simulateSourceSaveFailure) return repository;
+
+    return new Proxy(repository, {
+      get(target, property) {
+        if (property === "saveSolution") {
+          return async () => {
+            throw new Error("Simulated Python Challenge solution save failure (development mode).");
+          };
+        }
+
+        const value = Reflect.get(target, property, target);
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    });
+  };
+}
+
 const PROGRESS_LABEL_KEYS = Object.freeze({
   not_started: "progressStatusNotStarted",
   in_progress: "progressStatusInProgress",
@@ -65,10 +94,18 @@ export function initializePythonChallengePersistence({ pageRoot, textarea } = {}
   const existing = pagePersistenceControllers.get(pageRoot);
   if (existing) return existing;
 
+  const simulateSourceSaveFailure = isDevelopmentSourceSaveFailureSimulationEnabled();
+  if (simulateSourceSaveFailure) {
+    console.warn(
+      "[Python Challenge DEV] Simulating solution-save failures. Progress writes remain real.",
+    );
+  }
+
   const controller = createPythonChallengeProgressController({
     challengeId: pageRoot.dataset.challengeId,
     challengeVersion: Number(pageRoot.dataset.challengeVersion),
     starterCode: textarea.value,
+    repositoryFactory: createPersistenceRepositoryFactory({ simulateSourceSaveFailure }),
     onStatus(event) {
       if (["saving", "saved", "failed", "unavailable"].includes(event.status)) {
         setStorageLabel(pageRoot, event.status, event.error);

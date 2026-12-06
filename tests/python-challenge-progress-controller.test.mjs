@@ -257,6 +257,27 @@ test("rejects invalid attempt summaries before writing progress", async () => {
 });
 
 
+test("keeps source-save failure distinct when progress can still be saved", async () => {
+  const { repository } = makeTestRepository();
+  const controller = createController({ repository });
+  await controller.initialize();
+
+  const database = await repository.open();
+  database.failNextWrite = true;
+  controller.scheduleSourceSave("print('not persisted')\n");
+
+  const started = await controller.beginAttempt(1);
+  assert.equal(started.status, "saved");
+  assert.equal(started.sourceSaveResult.status, "failed");
+  assert.equal(started.progress.status, "in_progress");
+  assert.equal(await repository.getSolution("py-basic-001", 1), null);
+
+  const finished = await controller.finishAttempt({ status: "passed", passedCount: 1, totalCount: 1 });
+  assert.equal(finished.status, "saved");
+  assert.equal(finished.progress.status, "completed");
+  repository.close();
+});
+
 test("finishing a run records its timestamp when the initial attempt write failed", async () => {
   const { repository } = makeTestRepository();
   const clock = createClock();

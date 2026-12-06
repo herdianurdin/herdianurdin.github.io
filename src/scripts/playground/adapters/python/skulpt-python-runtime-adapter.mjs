@@ -30,7 +30,8 @@ export function isSkulptRuntimeCompatible(Skulpt) {
     Skulpt &&
       typeof Skulpt.configure === "function" &&
       typeof Skulpt.importMainWithBody === "function" &&
-      typeof Skulpt.misceval?.asyncToPromise === "function",
+      typeof Skulpt.misceval?.asyncToPromise === "function" &&
+      Skulpt.python3?.python3 === true,
   );
 }
 
@@ -509,6 +510,7 @@ export function createSkulptPythonRuntimeAdapter({
 
       try {
         Skulpt.configure({
+          __future__: Skulpt.python3,
           output,
           read,
           inputfun: (promptText) => requestInput(promptText, {

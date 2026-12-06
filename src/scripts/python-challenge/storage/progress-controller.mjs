@@ -171,9 +171,9 @@ export function createPythonChallengeProgressController({
     if (!Number.isSafeInteger(totalTestCount) || totalTestCount < 1) {
       throw new TypeError("totalTestCount must be a positive safe integer.");
     }
-    await flushSource();
+    const sourceSaveResult = await flushSource();
     if (!ready || unavailableError || disposed) {
-      return { status: "unavailable", progress: currentProgress, error: unavailableError };
+      return { status: "unavailable", progress: currentProgress, error: unavailableError, sourceSaveResult };
     }
 
     const now = isoNow(clock);
@@ -200,10 +200,10 @@ export function createPythonChallengeProgressController({
       attemptRecordedForCurrentRun = true;
       notify("progress_saved", { progress: currentProgress });
       void requestPersistentStorageBestEffort();
-      return { status: "saved", progress: currentProgress };
+      return { status: "saved", progress: currentProgress, sourceSaveResult };
     } catch (error) {
       notify("failed", { error });
-      return { status: "failed", progress: currentProgress, error };
+      return { status: "failed", progress: currentProgress, error, sourceSaveResult };
     }
   }
 

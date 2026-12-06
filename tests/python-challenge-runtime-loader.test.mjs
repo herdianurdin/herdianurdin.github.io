@@ -26,7 +26,7 @@ function createDocumentMock() {
 
 test("loads Skulpt and its standard library sequentially with SRI", async () => {
   const documentRef = createDocumentMock();
-  const Sk = { configure() {}, importMainWithBody() {}, misceval: { asyncToPromise() {} } };
+  const Sk = { configure() {}, importMainWithBody() {}, misceval: { asyncToPromise() {} }, python3: { python3: true } };
   const runtimeAssets = {
     script: { url: "https://runtime.example/skulpt.js", integrity: "sha384-runtime" },
     standardLibrary: { url: "https://runtime.example/stdlib.js", integrity: "sha384-stdlib" },
@@ -52,7 +52,7 @@ test("loads Skulpt and its standard library sequentially with SRI", async () => 
 
 test("reuses successfully loaded assets on later calls", async () => {
   const documentRef = createDocumentMock();
-  const Sk = { configure() {}, importMainWithBody() {}, misceval: { asyncToPromise() {} } };
+  const Sk = { configure() {}, importMainWithBody() {}, misceval: { asyncToPromise() {} }, python3: { python3: true } };
   const runtimeAssets = {
     script: { url: "https://cache.example/skulpt.js", integrity: "sha384-runtime" },
     standardLibrary: { url: "https://cache.example/stdlib.js", integrity: "sha384-stdlib" },
@@ -82,4 +82,18 @@ test("rejects when the runtime script does not initialize Skulpt", async () => {
     documentRef,
     globalRef: {},
   }), /did not initialize/);
+});
+
+test("rejects a Skulpt runtime that does not expose Python 3 semantics", async () => {
+  const documentRef = createDocumentMock();
+  await assert.rejects(loadSkulptRuntimeAssets({
+    runtimeAssets: {
+      script: { url: "https://legacy.example/skulpt.js", integrity: "sha384-runtime" },
+      standardLibrary: { url: "https://legacy.example/stdlib.js", integrity: "sha384-stdlib" },
+    },
+    documentRef,
+    globalRef: {
+      Sk: { configure() {}, importMainWithBody() {}, misceval: { asyncToPromise() {} } },
+    },
+  }), /compatible Python 3 runtime/);
 });

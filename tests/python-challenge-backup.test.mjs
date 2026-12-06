@@ -43,13 +43,44 @@ test("creates and parses the approved JSON backup format", () => {
   assert.deepEqual(restored.solutions, [solution()]);
 });
 
-test("can export progress without including solution source, even when a draft exceeds the source limit", () => {
+test("exports and restores UTF-8 solutions larger than 512 KiB through JSON and ZIP", async () => {
   const oversized = snapshot();
-  oversized.solutions[0].source = "x".repeat(512 * 1024 + 1);
-  const backup = createPythonChallengeBackup(oversized, { includeSolutions: false });
+  oversized.solutions[0].source = "é".repeat(256 * 1024 + 1);
+  const sourceBytes = new TextEncoder().encode(oversized.solutions[0].source).byteLength;
+  assert.equal(sourceBytes, 512 * 1024 + 2);
+
+  const backup = createPythonChallengeBackup(oversized, {
+    exportedAt: "2026-12-04T00:02:00.000Z",
+  });
+  const serialized = serializePythonChallengeBackup(backup);
+  const restored = parsePythonChallengeBackup(serialized);
+  assert.equal(restored.solutions[0].source, oversized.solutions[0].source);
+
+  let receivedFiles;
+  await createPythonChallengeSolutionsZip({ progress: [], solutions: oversized.solutions }, [], {
+    zipModuleLoader: async () => ({
+      strToU8: (value) => new TextEncoder().encode(value),
+      zipSync: (files) => {
+        receivedFiles = files;
+        return new Uint8Array([80, 75, 3, 4]);
+      },
+    }),
+  });
+  assert.equal(receivedFiles["solutions/py-basic-001-v1/solution.py"].byteLength, sourceBytes);
+});
+
+test("can export progress without including saved solution source", () => {
+  const backup = createPythonChallengeBackup(snapshot(), { includeSolutions: false });
   assert.equal(backup.progress.length, 1);
   assert.deepEqual(backup.solutions, []);
-  assert.throws(() => createPythonChallengeBackup(oversized), /512 KiB limit/);
+});
+
+test("keeps the global 10 MiB JSON backup size limit", () => {
+  const oversized = {
+    progress: [],
+    solutions: [solution({ source: "x".repeat(10 * 1024 * 1024) })],
+  };
+  assert.throws(() => createPythonChallengeBackup(oversized), /10 MiB file size limit/);
 });
 
 test("rejects invalid JSON, wrong format, and unsupported schema versions", () => {

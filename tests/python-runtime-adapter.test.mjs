@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   createSkulptPythonRuntimeAdapter,
+  isSkulptRuntimeCompatible,
   PYTHON_RUNTIME_DEFAULTS,
 } from "../src/scripts/playground/adapters/python/skulpt-python-runtime-adapter.mjs";
 
@@ -9,6 +10,7 @@ function createSkulptMock({ execute = async () => undefined } = {}) {
   const state = { config: null, calls: [], execute };
   const Skulpt = {
     builtinFiles: { files: { "src/lib/math.js": "builtin-math" } },
+    python3: { python3: true, division: true, print_function: true },
     configure(config) { state.config = config; state.calls.push(["configure", config]); },
     importMainWithBody(...args) { state.calls.push(["importMainWithBody", ...args]); return state.execute(...args); },
     misceval: {
@@ -73,6 +75,9 @@ test("configures Skulpt with output, Python input, file reader, and execution li
   const result = await runtime.execute({ source: files["main.py"], output: (value) => outputs.push(value) });
   assert.equal(result.status, "completed");
   assert.equal(Object.hasOwn(result, "message"), false, "normal execution must not add a diagnostic spacer");
+  assert.equal(mock.state.config.__future__, mock.Skulpt.python3);
+  assert.equal(mock.state.config.__future__.python3, true);
+  assert.equal(mock.state.config.__future__.division, true);
   assert.equal(mock.state.config.execLimit, PYTHON_RUNTIME_DEFAULTS.executionLimitMs);
   assert.equal(mock.state.config.yieldLimit, PYTHON_RUNTIME_DEFAULTS.yieldIntervalMs);
   mock.state.config.output("shown");
@@ -310,6 +315,7 @@ test("requests cancellation and interrupts a cooperative Skulpt loop", async () 
   const state = { config: null, calls: [], loop: true };
   const Skulpt = {
     builtinFiles: { files: {} },
+    python3: { python3: true, division: true, print_function: true },
     configure(config) { state.config = config; },
     importMainWithBody() {},
     misceval: {
@@ -388,4 +394,16 @@ test("rejects invalid runtime dependencies, limits, and execution requests", asy
   const runtime = createSkulptPythonRuntimeAdapter({ Skulpt: mock.Skulpt, getFiles: () => files, requestInput() {} });
   assert.deepEqual(await runtime.execute({ source: 3, output() {} }), { status: "invalid", reason: "invalid_source" });
   assert.deepEqual(await runtime.execute({ source: "" }), { status: "invalid", reason: "invalid_output" });
+});
+
+test("requires Skulpt's Python 3 future flags instead of silently falling back to Python 2", () => {
+  const mock = createSkulptMock();
+  assert.equal(isSkulptRuntimeCompatible(mock.Skulpt), true);
+  assert.equal(isSkulptRuntimeCompatible({ ...mock.Skulpt, python3: undefined }), false);
+  assert.equal(isSkulptRuntimeCompatible({ ...mock.Skulpt, python3: { python3: false } }), false);
+  assert.throws(() => createSkulptPythonRuntimeAdapter({
+    Skulpt: { ...mock.Skulpt, python3: undefined },
+    getFiles: () => files,
+    requestInput: async () => "",
+  }), /Skulpt runtime/);
 });

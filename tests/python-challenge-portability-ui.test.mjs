@@ -55,6 +55,7 @@ test("the two locale dictionaries expose exactly the same Stage 6 keys", () => {
     "importStrategyReplace",
     "replaceConfirmLabel",
     "downloadSolutionButton",
+    "runSolutionNotSavedMessage",
   ]) {
     assert.ok(idPythonChallenge[key], `Indonesian translation ${key} must exist`);
     assert.ok(enPythonChallenge[key], `English translation ${key} must exist`);

@@ -11,6 +11,7 @@ Backlog ini mencatat pekerjaan setelah Stage 7.4. Implementasi fitur utama sudah
 - [SEO](SEO.md): katalog dan halaman detail ID/EN.
 - [Content quality](CONTENT-QUALITY.md): review 13 soal dan kurikulum tantangan.
 - [Security & privacy](SECURITY-PRIVACY.md): batas eksekusi client-side dan risiko data lokal.
+- [Baseline audit](AUDIT-BASELINE-2026-12-06.md): temuan awal audit statis, batas verifikasi, dan tindak lanjut.
 
 ## Aturan
 

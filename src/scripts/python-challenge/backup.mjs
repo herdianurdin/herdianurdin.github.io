@@ -7,7 +7,6 @@ export const PYTHON_CHALLENGE_BACKUP_FORMAT = "jurnal-it-python-challenge-backup
 export const PYTHON_CHALLENGE_BACKUP_SCHEMA_VERSION = 1;
 export const MAX_PYTHON_CHALLENGE_BACKUP_BYTES = 10 * 1024 * 1024;
 export const MAX_PYTHON_CHALLENGE_BACKUP_RECORDS = 1_000;
-export const MAX_PYTHON_CHALLENGE_SOLUTION_BYTES = 512 * 1024;
 export const MAX_PYTHON_CHALLENGE_ZIP_SOURCE_BYTES = 50 * 1024 * 1024;
 
 const encoder = new TextEncoder();
@@ -47,11 +46,6 @@ function validateSnapshot(snapshot) {
   assertPlainObject(snapshot, "Snapshot");
   const progress = validateUniqueRecords(snapshot.progress, validateProgressRecord, "progress");
   const solutions = validateUniqueRecords(snapshot.solutions, validateSolutionRecord, "solutions");
-  for (const [index, solution] of solutions.entries()) {
-    if (encoder.encode(solution.source).byteLength > MAX_PYTHON_CHALLENGE_SOLUTION_BYTES) {
-      throw new RangeError(`solutions[${index}].source exceeds the 512 KiB limit.`);
-    }
-  }
   return { progress, solutions };
 }
 
@@ -65,11 +59,6 @@ export function createPythonChallengeBackup(snapshot, {
   const solutions = includeSolutions
     ? validateUniqueRecords(snapshot.solutions, validateSolutionRecord, "solutions")
     : [];
-  for (const [index, solution] of solutions.entries()) {
-    if (encoder.encode(solution.source).byteLength > MAX_PYTHON_CHALLENGE_SOLUTION_BYTES) {
-      throw new RangeError(`solutions[${index}].source exceeds the 512 KiB limit.`);
-    }
-  }
   const backup = {
     format: PYTHON_CHALLENGE_BACKUP_FORMAT,
     schemaVersion: PYTHON_CHALLENGE_BACKUP_SCHEMA_VERSION,
