@@ -1,16 +1,44 @@
 ---
 import { getCollection } from "astro:content";
 import PythonChallengeDetailPage from "../../../components/python-challenge/PythonChallengeDetailPage.astro";
+import { localizedRoutes } from "../../../i18n/routes";
 
 export async function getStaticPaths() {
-  const challenges = await getCollection("pythonChallenges");
-  return challenges.map((challenge) => ({
-    params: { slug: challenge.data.slug },
-    props: { challenge },
-  }));
+  const challenges = (await getCollection("pythonChallenges"))
+    .sort((a, b) => a.data.order - b.data.order);
+  const categoryRoute = localizedRoutes.challengeCategories.python.id;
+
+  return challenges.map((challenge, index) => {
+    const nextChallenge = challenges[index + 1] ?? null;
+    return {
+      params: { slug: challenge.data.slug },
+      props: {
+        challenge,
+        prerequisiteChallenges: challenges.slice(0, index).map((item) => ({
+          challengeId: item.data.challengeId,
+          challengeVersion: item.data.challengeVersion,
+          order: item.data.order,
+          title: item.data.title.id,
+          href: `${categoryRoute}${item.data.slug}/`,
+        })),
+        nextChallengeHref: nextChallenge
+          ? `${categoryRoute}${nextChallenge.data.slug}/`
+          : categoryRoute,
+        nextChallengeTitle: nextChallenge?.data.title.id ?? null,
+        hasNextChallenge: Boolean(nextChallenge),
+      },
+    };
+  });
 }
 
-const { challenge } = Astro.props;
+const { challenge, prerequisiteChallenges, nextChallengeHref, nextChallengeTitle, hasNextChallenge } = Astro.props;
 ---
 
-<PythonChallengeDetailPage language="id" challenge={challenge} />
+<PythonChallengeDetailPage
+  language="id"
+  challenge={challenge}
+  prerequisiteChallenges={prerequisiteChallenges}
+  nextChallengeHref={nextChallengeHref}
+  nextChallengeTitle={nextChallengeTitle}
+  hasNextChallenge={hasNextChallenge}
+/>

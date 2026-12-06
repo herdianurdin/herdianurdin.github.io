@@ -1082,6 +1082,38 @@ Audit aksesibilitas menemukan bahwa CTA pada setiap kartu katalog memakai access
 
 **Verifikasi:** menunggu `npm test`, `npx astro check`, dan production build lokal setelah patch diterapkan.
 
+### 14.15 Revisi dashboard, sequential unlock, dan feedback hasil — Stage 7.4 — 6 Desember 2026
+
+Stage 7.4 menindaklanjuti review UX dashboard dan halaman detail setelah Stage 7.3 dipush pada checkpoint `a22052d9459f9933cb3adf1c30ec1cf9a0047c35`.
+
+**Dashboard:**
+
+- Semua challenge menggunakan satu pola kartu horizontal satu kolom; CTA berada di sisi kanan desktop dan berpindah ke bawah pada mobile.
+- Filter `Belum selesai` / `Selesai` menggantikan dua kelompok yang selalu ditumpuk. Hitungan tiap filter berasal dari progres versi challenge aktif.
+- Paginasi mengikuti kelompok yang sedang dipilih dan kembali ke halaman pertama saat filter berubah. Pada mobile, ringkasan halaman menempati baris atas dan tombol Sebelumnya/Berikutnya berdampingan dengan lebar seimbang.
+- Kartu yang belum lolos prasyarat menampilkan status terkunci. SSR menggunakan default fail-closed: hanya challenge dengan `order` paling awal yang aktif sebelum IndexedDB dibaca.
+
+**Sequential unlock dan kompatibilitas progres:**
+
+- Challenge yang belum selesai hanya terbuka setelah seluruh challenge dengan `order` lebih kecil memiliki record `completed` untuk pasangan `challengeId` + `challengeVersion` aktif.
+- Halaman detail melakukan pemeriksaan yang sama, sehingga membuka URL langsung tidak melewati gate katalog.
+- Challenge yang sudah tercatat selesai pada versi aktif tetap bisa dibuka untuk review meskipun progres lama memiliki celah.
+- Jika IndexedDB tidak tersedia, hanya challenge pertama yang tetap dapat dijalankan; challenge selanjutnya gagal-tertutup. Ini adalah pengaturan alur latihan client-side, bukan anti-cheat atau validasi server-side.
+- Unlock diturunkan dari object store progres yang sudah ada. Tidak ada perubahan schema IndexedDB atau format backup JSON.
+
+**Halaman detail dan feedback runner:**
+
+- Notice runtime panjang dipindahkan ke dialog informasi native yang dibuka melalui tombol info. Status penyimpanan di footer editor dan dialog diperbarui dari status IndexedDB aktual.
+- Dialog hasil membedakan tes lulus dengan progres tersimpan, tes lulus tetapi progres gagal tersimpan, tes gagal/timeout/runtime error, dan pengujian yang dihentikan.
+- Tombol ke challenge berikutnya hanya ditampilkan ketika `finishAttempt()` mengonfirmasi status `saved` dan progres `completed`. Tujuan berikutnya dihasilkan dari urutan collection; challenge terakhir kembali ke katalog.
+- Tombol Coba Lagi menjalankan ulang source pada editor, sedangkan hasil detail tetap tersedia pada panel pengujian.
+
+**File utama yang berubah:** komponen katalog/detail, route statis ID/EN, controller katalog/progres/runner, bootstrap editor, dictionary ID/EN, tes controller/UI, dan development log.
+
+**Verifikasi yang tersedia pada paket patch:** 22 tes terisolasi untuk progression, filter/pagination, dan access gate lulus pada Node test harness. `git apply --numstat` mem-parsing seluruh patch. Ini belum menggantikan `git apply --check` terhadap working tree pemilik, `npm test` penuh, `npx astro check`, production build, atau QA browser.
+
+**Status:** patch Stage 7.4 disiapkan terhadap baseline remote `a22052d`. Belum diterapkan atau diverifikasi pada checkout lokal pemilik proyek. Jangan commit sebelum tes penuh dan QA desktop/tablet/mobile.
+
 ## 15. Sumber teknis eksternal
 
 - [MDN — IndexedDB API](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API): storage terstruktur/asynchronous untuk data browser.

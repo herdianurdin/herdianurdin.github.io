@@ -49,11 +49,6 @@ function updateCaseItem(item, result, root) {
   }
 }
 
-function pageRootSetCompleted(root) {
-  // Completion remains true for the life of this page after a successful run.
-  root.dataset.challengeCompleted = "true";
-}
-
 function setSummary(root, status, summary) {
   const output = root.querySelector("[data-challenge-output]");
   if (!output) return;
@@ -70,8 +65,6 @@ function setSummary(root, status, summary) {
   const template = labels[status] ?? root.dataset.runFailed ?? "The test run did not complete.";
   output.textContent = interpolate(template, { passed, total });
   output.dataset.state = status;
-  if (status === "passed") pageRootSetCompleted(root);
-
 }
 
 function parseTestCases(root) {
@@ -89,11 +82,7 @@ function parseTestCases(root) {
     } catch {
       throw new Error("A test case contains invalid expected output data.");
     }
-    return {
-      id: item.dataset.testId,
-      stdin,
-      expectedOutput,
-    };
+    return { id: item.dataset.testId, stdin, expectedOutput };
   });
 }
 
@@ -104,10 +93,99 @@ function createDictionaryTranslator(root, dataKey) {
   } catch {
     translations = {};
   }
-
   return (key, values = {}, fallback = "") => {
     const template = typeof translations[key] === "string" ? translations[key] : fallback;
     return interpolate(template, values);
+  };
+}
+
+function openDialog(dialog) {
+  if (!dialog) return;
+  if (typeof dialog.showModal === "function") {
+    if (!dialog.open) dialog.showModal();
+    return;
+  }
+  dialog.setAttribute("open", "");
+}
+
+function closeDialog(dialog) {
+  if (!dialog) return;
+  if (typeof dialog.close === "function" && dialog.open) {
+    dialog.close();
+    return;
+  }
+  dialog.removeAttribute("open");
+}
+
+function setHidden(node, hidden) {
+  if (node) node.hidden = hidden;
+}
+
+function initializeDialogs({ pageRoot, editor, translate }) {
+  const dialogScope = pageRoot.parentElement ?? pageRoot;
+  const infoDialog = dialogScope.querySelector("[data-challenge-info-dialog]");
+  const resultDialog = dialogScope.querySelector("[data-challenge-result-dialog]");
+  const openInfoButton = pageRoot.querySelector("[data-open-challenge-info]");
+  const resultNext = resultDialog?.querySelector("[data-result-next]");
+  const resultRetry = resultDialog?.querySelector("[data-result-retry]");
+
+  openInfoButton?.addEventListener("click", () => openDialog(infoDialog));
+  for (const button of dialogScope.querySelectorAll("[data-dialog-close]")) {
+    button.addEventListener("click", () => closeDialog(button.closest("dialog")));
+  }
+  for (const button of resultDialog?.querySelectorAll("[data-result-close]") ?? []) {
+    button.addEventListener("click", () => closeDialog(resultDialog));
+  }
+  resultRetry?.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    closeDialog(resultDialog);
+    if (typeof editor?.focus === "function") {
+      editor.focus();
+    } else {
+      pageRoot.querySelector("textarea")?.focus();
+    }
+  });
+
+  return {
+    show(status, summary, persistenceResult) {
+      if (!resultDialog) return;
+      const title = resultDialog.querySelector("[data-result-title]");
+      const message = resultDialog.querySelector("[data-result-message]");
+      const counts = resultDialog.querySelector("[data-result-counts]");
+      const passed = summary?.passedCount ?? 0;
+      const total = summary?.totalCount ?? 0;
+      const saved = persistenceResult?.status === "saved" && persistenceResult.progress?.status === "completed";
+      const succeeded = status === "passed" && saved;
+      resultDialog.dataset.resultState = succeeded ? "success" : status === "cancelled" ? "cancelled" : "failure";
+      let titleKey = "runFailureTitle";
+      let messageKey = "runFailureMessage";
+      if (status === "passed" && saved) {
+        titleKey = "runSuccessTitle";
+        messageKey = "runSuccessMessage";
+      } else if (status === "passed") {
+        titleKey = "runSavedFailedTitle";
+        messageKey = "runSavedFailedMessage";
+      } else if (status === "cancelled") {
+        titleKey = "runCancelledTitle";
+        messageKey = "runCancelledMessage";
+      }
+
+      if (title) title.textContent = translate(titleKey, {}, titleKey);
+      if (message) message.textContent = translate(messageKey, {}, messageKey);
+      if (counts) counts.textContent = translate("runResultCounts", { passed, total }, `${passed}/${total} tests passed`);
+
+      const hasNext = pageRoot.dataset.challengeHasNext === "true";
+      if (resultNext) {
+        resultNext.href = pageRoot.dataset.nextChallengeHref ?? "#";
+        resultNext.textContent = hasNext
+          ? translate("nextChallengeButton", {}, "Next challenge")
+          : translate("returnToCatalog", {}, "Back to catalog");
+      }
+      setHidden(resultNext, !succeeded);
+      setHidden(resultRetry, succeeded || status === "cancelled");
+      openDialog(resultDialog);
+    },
   };
 }
 
@@ -121,8 +199,14 @@ export function initializePythonChallengeRunner({ pageRoot, editor = null, persi
 
   pageRoot.dataset.runnerInitialized = "true";
   let editorHandle = editor;
+  const translate = createDictionaryTranslator(pageRoot, "runnerTranslations");
+  const dialogs = initializeDialogs({
+    pageRoot,
+    editor: editorHandle,
+    translate,
+  });
   const runner = createPythonChallengeRunner({
-    translate: createDictionaryTranslator(pageRoot, "runnerTranslations"),
+    translate,
     createRuntime: async ({ requestInput }) => {
       const Skulpt = await loadSkulptRuntimeAssets({
         runtimeAssets: pythonPlaygroundRuntimeAssets.skulpt,
@@ -150,7 +234,7 @@ export function initializePythonChallengeRunner({ pageRoot, editor = null, persi
     runButton.classList.toggle("ui-button--secondary", running);
   };
 
-  runButton.disabled = false;
+  runButton.disabled = pageRoot.dataset.challengeAccess !== "unlocked";
   setRunButtonState(false);
 
   runButton.addEventListener("click", async () => {
@@ -160,13 +244,12 @@ export function initializePythonChallengeRunner({ pageRoot, editor = null, persi
       void runner.stop();
       return;
     }
-    if (runButton.disabled) return;
+    if (runButton.disabled || pageRoot.dataset.challengeAccess !== "unlocked") return;
 
     let testCases;
     try {
       testCases = parseTestCases(pageRoot);
     } catch (error) {
-      // Invalid public case data means a run never started; do not create an attempt record.
       setSummary(pageRoot, "runtime_error", { error });
       const output = pageRoot.querySelector("[data-challenge-output]");
       if (output) output.textContent = error instanceof Error ? error.message : String(error);
@@ -188,6 +271,8 @@ export function initializePythonChallengeRunner({ pageRoot, editor = null, persi
       output.dataset.state = "loading";
     }
 
+    let result = null;
+    let persistenceResult = null;
     try {
       persistence?.scheduleSourceSave?.(source);
       await persistence?.flushSource?.();
@@ -195,7 +280,7 @@ export function initializePythonChallengeRunner({ pageRoot, editor = null, persi
       isRunning = true;
       setRunButtonState(true);
       runButton.disabled = false;
-      const result = await runner.runAll({
+      result = await runner.runAll({
         source,
         testCases,
         onCase: (caseResult) => updateCaseItem(caseItems[caseResult.index], caseResult, pageRoot),
@@ -209,22 +294,34 @@ export function initializePythonChallengeRunner({ pageRoot, editor = null, persi
         },
       });
       setSummary(pageRoot, result.status, result);
-      await persistence?.finishAttempt?.(result);
+      persistenceResult = await persistence?.finishAttempt?.(result) ?? { status: "unavailable" };
+      if (result.status === "passed"
+        && persistenceResult.status === "saved"
+        && persistenceResult.progress?.status === "completed") {
+        pageRoot.dataset.challengeCompleted = "true";
+      }
     } catch (error) {
-      setSummary(pageRoot, "runtime_error", { error });
-      await persistence?.finishAttempt?.({
+      result = {
         status: "runtime_error",
         passedCount: 0,
         totalCount: testCases.length,
-      });
+      };
+      setSummary(pageRoot, "runtime_error", result);
+      try {
+        persistenceResult = await persistence?.finishAttempt?.(result) ?? { status: "unavailable" };
+      } catch {
+        persistenceResult = { status: "failed" };
+      }
       if (output) output.textContent = error instanceof Error ? error.message : String(error);
       console.error("Python Challenge: test run failed.", error);
     } finally {
       isRunning = false;
-      runButton.disabled = false;
+      runButton.disabled = pageRoot.dataset.challengeAccess !== "unlocked";
       setRunButtonState(false);
       pageRoot.removeAttribute("aria-busy");
     }
+
+    if (result) dialogs.show(result.status, result, persistenceResult);
   });
 
   return Object.freeze({

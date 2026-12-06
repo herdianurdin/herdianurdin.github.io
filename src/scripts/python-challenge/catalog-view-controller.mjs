@@ -25,6 +25,11 @@ export function createPythonChallengeCatalogViewController({
   const completedGroup = root.querySelector('[data-challenge-group="completed"]');
   const unfinishedItems = root.querySelector('[data-challenge-group-items="unfinished"]');
   const completedItems = root.querySelector('[data-challenge-group-items="completed"]');
+  const filters = [...(root.querySelectorAll?.("[data-challenge-filter]") ?? [])];
+  const unfinishedCount = root.querySelector('[data-challenge-filter-count="unfinished"]');
+  const completedCount = root.querySelector('[data-challenge-filter-count="completed"]');
+  const unfinishedEmpty = root.querySelector("[data-challenge-empty=unfinished]");
+  const completedEmpty = root.querySelector("[data-challenge-empty=completed]");
   const pagination = root.querySelector("[data-challenge-pagination]");
   const previousButton = root.querySelector("[data-challenge-pagination-previous]");
   const nextButton = root.querySelector("[data-challenge-pagination-next]");
@@ -32,32 +37,43 @@ export function createPythonChallengeCatalogViewController({
   const pageSummary = root.querySelector("[data-challenge-page-summary]");
 
   if (!unfinishedGroup || !completedGroup || !unfinishedItems || !completedItems
-    || !pagination || !previousButton || !nextButton || !pageLabel || !pageSummary) {
+    || !pagination || !previousButton || !nextButton || !pageLabel || !pageSummary
+    || filters.length !== 2) {
     return null;
   }
 
   let currentPage = 1;
+  let activeFilter = "unfinished";
 
   function render() {
     const unfinished = allCards.filter((card) => getCardProgressState(card) !== "completed");
     const completed = allCards.filter((card) => getCardProgressState(card) === "completed");
-    const orderedCards = [...unfinished, ...completed];
-    const totalItems = orderedCards.length;
+    const activeCards = activeFilter === "completed" ? completed : unfinished;
+    const totalItems = activeCards.length;
     const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
     currentPage = Math.min(Math.max(currentPage, 1), totalPages);
 
     const startIndex = (currentPage - 1) * pageSize;
-    const visibleCards = orderedCards.slice(startIndex, startIndex + pageSize);
-    const visibleUnfinished = visibleCards.filter((card) => getCardProgressState(card) !== "completed");
-    const visibleCompleted = visibleCards.filter((card) => getCardProgressState(card) === "completed");
+    const visibleCards = activeCards.slice(startIndex, startIndex + pageSize);
+    const activeIsCompleted = activeFilter === "completed";
 
-    unfinishedItems.replaceChildren(...visibleUnfinished);
-    completedItems.replaceChildren(...visibleCompleted);
-    unfinishedGroup.hidden = visibleUnfinished.length === 0;
-    completedGroup.hidden = visibleCompleted.length === 0;
+    unfinishedItems.replaceChildren(...(activeIsCompleted ? [] : visibleCards));
+    completedItems.replaceChildren(...(activeIsCompleted ? visibleCards : []));
+    unfinishedGroup.hidden = activeIsCompleted;
+    completedGroup.hidden = !activeIsCompleted;
+    if (unfinishedEmpty) unfinishedEmpty.hidden = activeIsCompleted || unfinished.length > 0;
+    if (completedEmpty) completedEmpty.hidden = !activeIsCompleted || completed.length > 0;
     pagination.hidden = totalItems <= pageSize;
     previousButton.disabled = currentPage <= 1;
     nextButton.disabled = currentPage >= totalPages;
+
+    if (unfinishedCount) unfinishedCount.textContent = String(unfinished.length);
+    if (completedCount) completedCount.textContent = String(completed.length);
+    for (const button of filters) {
+      const selected = button.dataset.challengeFilter === activeFilter;
+      button.setAttribute("aria-pressed", String(selected));
+      button.dataset.selected = String(selected);
+    }
 
     pageLabel.textContent = interpolate(
       root.dataset.challengePageLabel || "Page {current} of {total}",
@@ -73,11 +89,13 @@ export function createPythonChallengeCatalogViewController({
     );
 
     return {
+      activeFilter,
       currentPage,
       totalPages,
       totalItems,
-      visibleUnfinished: visibleUnfinished.length,
-      visibleCompleted: visibleCompleted.length,
+      unfinishedCount: unfinished.length,
+      completedCount: completed.length,
+      visibleCards: visibleCards.length,
     };
   }
 
@@ -89,21 +107,37 @@ export function createPythonChallengeCatalogViewController({
     currentPage += 1;
     render();
   };
+  const onFilter = (event) => {
+    const nextFilter = event.currentTarget?.dataset.challengeFilter;
+    if (nextFilter !== "unfinished" && nextFilter !== "completed") return;
+    activeFilter = nextFilter;
+    currentPage = 1;
+    render();
+  };
 
   previousButton.addEventListener("click", onPrevious);
   nextButton.addEventListener("click", onNext);
+  for (const button of filters) button.addEventListener("click", onFilter);
   render();
 
   return Object.freeze({
     refresh: render,
+    getFilter: () => activeFilter,
     goToPage(page) {
       if (!Number.isSafeInteger(page)) return render();
       currentPage = page;
       return render();
     },
+    setFilter(filter) {
+      if (filter !== "unfinished" && filter !== "completed") return render();
+      activeFilter = filter;
+      currentPage = 1;
+      return render();
+    },
     dispose() {
       previousButton.removeEventListener?.("click", onPrevious);
       nextButton.removeEventListener?.("click", onNext);
+      for (const button of filters) button.removeEventListener?.("click", onFilter);
     },
   });
 }

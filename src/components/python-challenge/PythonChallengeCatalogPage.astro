@@ -60,6 +60,9 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
     data-challenge-page-size="9"
     data-challenge-page-label={t.challengePageLabel}
     data-challenge-page-summary={t.challengePageSummary}
+    data-challenge-locked-label={t.challengeLocked}
+    data-challenge-unlock-requires={t.challengeUnlockRequires}
+    data-progress-storage-lock-message={t.challengeStorageLockMessage}
     data-portability-translations={JSON.stringify(t)}
   >
     <header class="z-20 shrink-0 border-b-4 border-brand-cyan bg-surface-card px-3 py-2 sm:px-4 md:px-6">
@@ -111,86 +114,105 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
             </div>
 
             {challenges.length > 0 ? (
-              <section data-challenge-group="unfinished" aria-labelledby="unfinished-challenges-heading">
-                <h3 id="unfinished-challenges-heading" class="mb-4 border-l-4 border-brand-cyan pl-3 text-base font-black uppercase text-white">{t.unfinishedChallengesHeading}</h3>
-                <div data-challenge-group-items="unfinished" class="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
-                {challenges.map((challenge, index) => {
-                  const data = challenge.data;
-                  const href = `${categoryRoutes[language]}${data.slug}/`;
-                  const difficulty = difficultyLabels[data.difficulty];
-
-                  return (
-                    <article
-                      data-challenge-card
-                      data-challenge-id={data.challengeId}
-                      data-challenge-version={data.challengeVersion}
-                      data-challenge-title={data.title[language]}
-                      class="ui-card ui-card--stack ui-card--cyan ui-card--interactive ui-card--cyan-hover flex min-h-full flex-col p-5 md:p-6"
-                    >
-                      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-                        <span class="font-mono text-xs font-black uppercase tracking-widest text-brand-cyan">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <div class="flex flex-wrap items-center justify-end gap-2">
-                          <span data-card-progress data-state="not_started" class="font-mono text-[0.6rem] font-black uppercase text-copy-muted">
-                            {t.progressStatusNotStarted}
-                          </span>
-                          <span class="border-2 border-brand-cyan px-2 py-1 font-mono text-[0.65rem] font-black uppercase text-brand-cyan">
-                            {difficulty}
-                          </span>
-                        </div>
-                      </div>
-
-                      <h3 class="mb-3 text-xl font-black leading-tight text-white md:text-2xl">
-                        {data.title[language]}
-                      </h3>
-                      <p class="mb-5 flex-grow text-sm leading-relaxed text-neutral-300">
-                        {data.problemStatement[language]}
-                      </p>
-
-                      <div data-card-tags class="mb-5 flex flex-wrap gap-2">
-                        {data.tags.map((tag) => (
-                          <span class="border-2 border-black bg-brand-lime px-2 py-1 font-mono text-[0.6rem] font-black uppercase text-black">
-                            {formatTag(tag)}
-                          </span>
-                        ))}
-                      </div>
-
-                      <div data-card-meta class="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t-2 border-border-muted pt-4 font-mono text-xs font-bold uppercase text-copy-muted">
-                        <span>{data.testCases.length} {t.testCasesHeading}</span>
-                        <span data-card-attempt-count>—</span>
-                      </div>
-
-                      <a
-                        href={href}
-                        aria-label={`${t.openChallenge}: ${data.title[language]}`}
-                        data-astro-prefetch="hover"
-                        class="ui-button ui-button--primary mt-auto"
-                      >
-                        {t.openChallenge}
-                        <span aria-hidden="true">→</span>
-                      </a>
-                    </article>
-                  );
-                })}
+              <>
+                <div class="mb-5 grid grid-cols-2 gap-2 border-2 border-border-muted bg-surface-card p-1" role="group" aria-label={t.challengeFilterGroupLabel}>
+                  <button type="button" data-challenge-filter="unfinished" aria-pressed="true" data-selected="true" class="inline-flex min-h-11 items-center justify-center gap-2 border-2 border-transparent px-2 py-2 font-mono text-xs font-black uppercase text-white transition-colors data-[selected=true]:border-brand-cyan data-[selected=true]:bg-brand-cyan data-[selected=true]:text-black">
+                    <span>{t.challengeFilterUnfinished}</span>
+                    <span data-challenge-filter-count="unfinished" class="tabular-nums">{challenges.length}</span>
+                  </button>
+                  <button type="button" data-challenge-filter="completed" aria-pressed="false" data-selected="false" class="inline-flex min-h-11 items-center justify-center gap-2 border-2 border-transparent px-2 py-2 font-mono text-xs font-black uppercase text-white transition-colors data-[selected=true]:border-brand-lime data-[selected=true]:bg-brand-lime data-[selected=true]:text-black">
+                    <span>{t.challengeFilterCompleted}</span>
+                    <span data-challenge-filter-count="completed" class="tabular-nums">0</span>
+                  </button>
                 </div>
-              </section>
-              <section data-challenge-group="completed" data-completed-card-layout class="mt-8 border-t-4 border-brand-lime pt-6" aria-labelledby="completed-challenges-heading" hidden>
-                <h3 id="completed-challenges-heading" class="mb-4 border-l-4 border-brand-lime pl-3 text-base font-black uppercase text-white">{t.completedChallengesHeading}</h3>
-                <div data-challenge-group-items="completed" class="grid grid-cols-1 gap-3"></div>
-              </section>
-              <nav data-challenge-pagination hidden aria-label={t.challengePaginationAriaLabel} class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t-2 border-border-muted pt-4">
-                <button type="button" data-challenge-pagination-previous class="ui-button ui-button--secondary min-h-11">{t.previousPageButton}</button>
-                <div class="min-w-0 text-center">
-                  <p data-challenge-page-label class="font-mono text-sm font-black text-white" role="status" aria-live="polite"></p>
-                  <p data-challenge-page-summary class="mt-1 text-xs text-copy-muted"></p>
-                </div>
-                <button type="button" data-challenge-pagination-next class="ui-button ui-button--secondary min-h-11">{t.nextPageButton}</button>
-              </nav>
+
+                <section data-challenge-group="unfinished" data-horizontal-challenge-cards aria-label={t.challengeFilterUnfinished}>
+                  <p data-challenge-empty="unfinished" hidden class="border-2 border-dashed border-border-muted p-6 text-center text-sm text-copy-muted">{t.emptyUnfinishedFilter}</p>
+                  <div data-challenge-group-items="unfinished" class="grid grid-cols-1 gap-3">
+                    {challenges.map((challenge, index) => {
+                      const data = challenge.data;
+                      const href = `${categoryRoutes[language]}${data.slug}/`;
+                      const difficulty = difficultyLabels[data.difficulty];
+                      const lockedByDefault = index > 0;
+
+                      return (
+                        <article
+                          data-challenge-card
+                          data-challenge-id={data.challengeId}
+                          data-challenge-version={data.challengeVersion}
+                          data-challenge-order={data.order}
+                          data-challenge-title={data.title[language]}
+                          data-challenge-href={href}
+                          data-lock-state={lockedByDefault ? "locked" : "unlocked"}
+                          class="ui-card ui-card--cyan ui-card--interactive ui-card--cyan-hover min-w-0 p-4 md:p-5"
+                        >
+                          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                            <span class="font-mono text-xs font-black uppercase tracking-widest text-brand-cyan">
+                              {String(index + 1).padStart(2, "0")}
+                            </span>
+                            <div class="flex flex-wrap items-center justify-end gap-2">
+                              <span data-card-progress data-state="not_started" class="font-mono text-[0.6rem] font-black uppercase text-copy-muted">
+                                {t.progressStatusNotStarted}
+                              </span>
+                              <span class="border-2 border-brand-cyan px-2 py-1 font-mono text-[0.65rem] font-black uppercase text-brand-cyan">
+                                {difficulty}
+                              </span>
+                            </div>
+                          </div>
+
+                          <h3 class="mb-3 text-xl font-black leading-tight text-white md:text-2xl">{data.title[language]}</h3>
+                          <p class="mb-5 text-sm leading-relaxed text-neutral-300">{data.problemStatement[language]}</p>
+
+                          <div data-card-tags class="mb-5 flex flex-wrap gap-2">
+                            {data.tags.map((tag) => (
+                              <span class="border-2 border-black bg-brand-lime px-2 py-1 font-mono text-[0.6rem] font-black uppercase text-black">
+                                {formatTag(tag)}
+                              </span>
+                            ))}
+                          </div>
+
+                          <div data-card-meta class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t-2 border-border-muted pt-3 font-mono text-xs font-bold uppercase text-copy-muted">
+                            <span>{data.testCases.length} {t.testCasesHeading}</span>
+                            <span data-card-attempt-count>—</span>
+                          </div>
+
+                          <a
+                            href={href}
+                            aria-label={`${t.openChallenge}: ${data.title[language]}`}
+                            data-card-open-link
+                            hidden={lockedByDefault}
+                            data-astro-prefetch="hover"
+                            class="ui-button ui-button--primary min-h-11"
+                          >
+                            {t.openChallenge}
+                            <span aria-hidden="true">→</span>
+                          </a>
+                          <span data-card-locked hidden={!lockedByDefault} class="inline-flex min-h-11 items-center justify-center border-2 border-border-muted bg-surface-panel px-3 font-mono text-xs font-black uppercase text-copy-muted" aria-disabled="true">
+                            {t.challengeLocked}
+                          </span>
+                          <p data-card-lock-message hidden={!lockedByDefault} class="mt-2 text-xs leading-relaxed text-copy-muted">
+                            {lockedByDefault ? t.challengeUnlockRequires.replace("{title}", challenges[0].data.title[language]) : ""}
+                          </p>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
+                <section data-challenge-group="completed" data-horizontal-challenge-cards aria-label={t.challengeFilterCompleted} hidden>
+                  <p data-challenge-empty="completed" hidden class="border-2 border-dashed border-border-muted p-6 text-center text-sm text-copy-muted">{t.emptyCompletedFilter}</p>
+                  <div data-challenge-group-items="completed" class="grid grid-cols-1 gap-3"></div>
+                </section>
+                <nav data-challenge-pagination hidden aria-label={t.challengePaginationAriaLabel} class="mt-6 grid grid-cols-2 gap-3 border-t-2 border-border-muted pt-4 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+                  <div class="col-span-2 row-start-1 min-w-0 text-center sm:col-span-1 sm:col-start-2 sm:row-start-1">
+                    <p data-challenge-page-label class="font-mono text-sm font-black text-white" role="status" aria-live="polite"></p>
+                    <p data-challenge-page-summary class="mt-1 text-xs text-copy-muted"></p>
+                  </div>
+                  <button type="button" data-challenge-pagination-previous class="col-start-1 row-start-2 ui-button ui-button--secondary min-h-11 w-full sm:col-start-1 sm:row-start-1">{t.previousPageButton}</button>
+                  <button type="button" data-challenge-pagination-next class="col-start-2 row-start-2 ui-button ui-button--secondary min-h-11 w-full sm:col-start-3 sm:row-start-1">{t.nextPageButton}</button>
+                </nav>
+              </>
             ) : (
-              <p class="border-4 border-dashed border-border-muted p-8 text-center text-neutral-300">
-                {t.emptyCatalog}
-              </p>
+              <p class="border-4 border-dashed border-border-muted p-8 text-center text-neutral-300">{t.emptyCatalog}</p>
             )}
           </section>
         </div>
@@ -310,42 +332,36 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
   <script src="../../scripts/python-challenge-catalog.js"></script>
 
 <style is:global>
-  /* Stage 7.2 completed-card layout */
-  [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] {
+  [data-horizontal-challenge-cards] > [data-challenge-group-items] > [data-challenge-card] {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 0.75rem 1.5rem;
     min-height: 0;
     padding: 1rem 1.25rem;
-    border-left: 4px solid #c6ff00;
-    border-color: #f5f5f5;
-    border-left-color: #c6ff00;
-    box-shadow: 6px 6px 0 #c6ff00;
+    border-left: 4px solid var(--color-brand-cyan);
+    box-shadow: 6px 6px 0 var(--color-brand-cyan);
   }
 
-  [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] [data-card-progress][data-state="completed"] {
-    color: var(--color-brand-lime);
-  }
-
-  [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > div:first-child,
-  [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > h3 {
+  [data-horizontal-challenge-cards] > [data-challenge-group-items] > [data-challenge-card] > div:first-child,
+  [data-horizontal-challenge-cards] > [data-challenge-group-items] > [data-challenge-card] > h3 {
     grid-column: 1 / -1;
     margin: 0;
   }
 
-  [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > p,
-  [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > [data-card-tags],
-  [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > [data-card-meta] {
+  [data-horizontal-challenge-cards] > [data-challenge-group-items] > [data-challenge-card] > p,
+  [data-horizontal-challenge-cards] > [data-challenge-group-items] > [data-challenge-card] > [data-card-tags],
+  [data-horizontal-challenge-cards] > [data-challenge-group-items] > [data-challenge-card] > [data-card-meta] {
     grid-column: 1;
     margin-bottom: 0;
   }
 
-  [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > [data-card-meta] {
+  [data-horizontal-challenge-cards] > [data-challenge-group-items] > [data-challenge-card] > [data-card-meta] {
     padding-top: 0.75rem;
   }
 
-  [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > a[data-astro-prefetch="hover"] {
+  [data-horizontal-challenge-cards] > [data-challenge-group-items] > [data-challenge-card] > a[data-card-open-link],
+  [data-horizontal-challenge-cards] > [data-challenge-group-items] > [data-challenge-card] > [data-card-locked] {
     grid-column: 2;
     grid-row: 3 / span 3;
     align-self: center;
@@ -357,23 +373,43 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
     padding: 0.5rem 0.75rem;
   }
 
+  [data-horizontal-challenge-cards] > [data-challenge-group-items] > [data-challenge-card][data-lock-state="locked"] {
+    border-left-color: var(--color-border-muted);
+    box-shadow: 4px 4px 0 var(--color-border-muted);
+  }
+
+  [data-horizontal-challenge-cards] > [data-challenge-group-items] > [data-challenge-card][data-lock-state="locked"] [data-card-progress] {
+    color: var(--color-copy-muted);
+  }
+
+  [data-horizontal-challenge-cards] > [data-challenge-group-items="completed"] > [data-challenge-card] {
+    border-left-color: var(--color-brand-lime);
+    box-shadow: 6px 6px 0 var(--color-brand-lime);
+  }
+
+  [data-horizontal-challenge-cards] > [data-challenge-group-items="completed"] > [data-challenge-card] [data-card-progress][data-state="completed"] {
+    color: var(--color-brand-lime);
+  }
+
   @media (max-width: 767px) {
-    [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] {
+    [data-horizontal-challenge-cards] > [data-challenge-group-items] > [data-challenge-card] {
       grid-template-columns: minmax(0, 1fr);
       gap: 0.75rem;
     }
 
-    [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > div:first-child,
-    [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > h3,
-    [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > p,
-    [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > [data-card-tags],
-    [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > [data-card-meta],
-    [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > a[data-astro-prefetch="hover"] {
+    [data-horizontal-challenge-cards] > [data-challenge-group-items] > [data-challenge-card] > div:first-child,
+    [data-horizontal-challenge-cards] > [data-challenge-group-items] > [data-challenge-card] > h3,
+    [data-horizontal-challenge-cards] > [data-challenge-group-items] > [data-challenge-card] > p,
+    [data-horizontal-challenge-cards] > [data-challenge-group-items] > [data-challenge-card] > [data-card-tags],
+    [data-horizontal-challenge-cards] > [data-challenge-group-items] > [data-challenge-card] > [data-card-meta],
+    [data-horizontal-challenge-cards] > [data-challenge-group-items] > [data-challenge-card] > a[data-card-open-link],
+    [data-horizontal-challenge-cards] > [data-challenge-group-items] > [data-challenge-card] > [data-card-locked] {
       grid-column: 1;
       grid-row: auto;
     }
 
-    [data-completed-card-layout] > [data-challenge-group-items="completed"] > [data-challenge-card] > a[data-astro-prefetch="hover"] {
+    [data-horizontal-challenge-cards] > [data-challenge-group-items] > [data-challenge-card] > a[data-card-open-link],
+    [data-horizontal-challenge-cards] > [data-challenge-group-items] > [data-challenge-card] > [data-card-locked] {
       width: 100%;
       min-width: 0;
       justify-self: stretch;

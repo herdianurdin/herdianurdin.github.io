@@ -12,12 +12,24 @@ const catalog = readFileSync(
   path.join(root, "src/components/python-challenge/PythonChallengeCatalogPage.astro"),
   "utf8",
 );
+const detail = readFileSync(
+  path.join(root, "src/components/python-challenge/PythonChallengeDetailPage.astro"),
+  "utf8",
+);
 const idDictionary = readFileSync(
   path.join(root, "src/i18n/dictionaries/id/features/python-challenge.mjs"),
   "utf8",
 );
 const enDictionary = readFileSync(
   path.join(root, "src/i18n/dictionaries/en/features/python-challenge.mjs"),
+  "utf8",
+);
+const idRoute = readFileSync(
+  path.join(root, "src/pages/challenges/python/[slug].astro"),
+  "utf8",
+);
+const enRoute = readFileSync(
+  path.join(root, "src/pages/en/challenges/python/[slug].astro"),
   "utf8",
 );
 
@@ -43,64 +55,51 @@ test("Python Challenge catalog presents the challenge list and a progress dashbo
   assert.match(catalog, /challenges\.length/);
   assert.match(catalog, /categoryRoutes\[language\]/);
   assert.ok(catalog.includes('aria-label={`${t.openChallenge}: ${data.title[language]}`}'));
+  assert.match(catalog, /data-challenge-order=\{data\.order\}/);
+  assert.match(catalog, /const lockedByDefault = index > 0;/);
+  assert.match(catalog, /data-lock-state=\{lockedByDefault \? "locked" : "unlocked"\}/);
+  assert.match(catalog, /hidden=\{lockedByDefault\}/);
 });
 
-test("catalog separates progress groups, paginates, and places the sidebar first", () => {
+test("catalog uses filter tabs, one-column horizontal cards, and responsive pagination", () => {
   assert.match(catalog, /data-challenge-page-size="9"/);
   assert.match(catalog, /data-challenge-group="unfinished"/);
   assert.match(catalog, /data-challenge-group="completed"/);
-  assert.match(catalog, /data-completed-card-layout/);
+  assert.match(catalog, /data-challenge-filter="unfinished"/);
+  assert.match(catalog, /data-challenge-filter="completed"/);
+  assert.match(catalog, /data-challenge-filter-count="unfinished"/);
+  assert.match(catalog, /data-challenge-filter-count="completed"/);
+  assert.match(catalog, /data-horizontal-challenge-cards/);
   assert.match(catalog, /data-card-tags/);
   assert.match(catalog, /data-card-meta/);
+  assert.match(catalog, /data-card-locked/);
+  assert.match(catalog, /data-card-lock-message/);
+  assert.match(catalog, /data-challenge-empty="unfinished"/);
+  assert.match(catalog, /data-challenge-empty="completed"/);
+  assert.match(idDictionary, /emptyUnfinishedFilter/);
+  assert.match(enDictionary, /emptyCompletedFilter/);
+  assert.match(catalog, /class="grid grid-cols-1 gap-3"/);
   assert.match(catalog, /data-challenge-pagination/);
+  assert.match(catalog, /grid-cols-2 gap-3 border-t-2/);
+  assert.match(catalog, /col-start-1 row-start-2/);
+  assert.match(catalog, /col-start-2 row-start-2/);
+  assert.match(catalog, /sm:grid-cols-\[auto_minmax\(0,1fr\)_auto\]/);
   assert.match(catalog, /xl:grid-cols-\[minmax\(19rem,22rem\)_minmax\(0,1fr\)\]/);
   assert.match(catalog, /<aside class="order-1[^"]*xl:order-1"/);
   assert.match(catalog, /<div class="order-2[^"]*xl:order-2"/);
-  assert.match(catalog, /grid grid-cols-1 gap-2/);
-  assert.match(catalog, /class="grid gap-4 md:grid-cols-2 2xl:grid-cols-3"/);
 });
 
-test("completed challenge cards keep a compact CTA and a clear completion accent", () => {
-  const desktopButtonRule = catalog.match(
-    /\[data-completed-card-layout\] > \[data-challenge-group-items="completed"\] > \[data-challenge-card\] > a\[data-astro-prefetch="hover"\]\s*\{([^}]*)\}/,
-  );
-  assert.ok(desktopButtonRule, "completed-card CTA styles should exist");
-  assert.match(desktopButtonRule[1], /align-self:\s*center;/);
-  assert.match(desktopButtonRule[1], /justify-self:\s*end;/);
-  assert.match(desktopButtonRule[1], /width:\s*fit-content;/);
-  assert.match(desktopButtonRule[1], /min-height:\s*3rem;/);
-  assert.match(desktopButtonRule[1], /min-width:\s*11\.25rem;/);
-  assert.match(desktopButtonRule[1], /padding:\s*0\.5rem\s+0\.75rem;/);
-  assert.doesNotMatch(desktopButtonRule[1], /align-self:\s*stretch;/);
-
-  const completedStatusRule = catalog.match(
-    /\[data-completed-card-layout\] > \[data-challenge-group-items="completed"\] > \[data-challenge-card\] \[data-card-progress\]\[data-state="completed"\]\s*\{([^}]*)\}/,
-  );
-  assert.ok(
-    completedStatusRule,
-    "completed status should have a dedicated visual style",
-  );
-  assert.match(completedStatusRule[1], /color:\s*var\(--color-brand-lime\);/);
-
-  const mobileStyles = catalog.slice(
-    catalog.indexOf("@media (max-width: 767px)"),
-  );
-  const mobileButtonRules = [
-    ...mobileStyles.matchAll(
-      /\[data-completed-card-layout\] > \[data-challenge-group-items="completed"\] > \[data-challenge-card\] > a\[data-astro-prefetch="hover"\]\s*\{([^}]*)\}/g,
-    ),
-  ].map((match) => match[1]);
-
-  const mobileButtonRule = mobileButtonRules.find((rule) =>
-    /width:\s*100%;/.test(rule),
-  );
-
-  assert.ok(
-    mobileButtonRule,
-    "mobile completed-card CTA should have a full-width rule",
-  );
-  assert.match(mobileButtonRule, /min-width:\s*0;/);
-  assert.match(mobileButtonRule, /justify-self:\s*stretch;/);
+test("all challenge cards share the horizontal compact CTA layout and completion accent", () => {
+  assert.match(catalog, /\[data-horizontal-challenge-cards\] > \[data-challenge-group-items\] > \[data-challenge-card\]\s*\{/);
+  assert.match(catalog, /grid-template-columns:\s*minmax\(0, 1fr\) auto;/);
+  assert.match(catalog, /\[data-horizontal-challenge-cards\] > \[data-challenge-group-items="completed"\] > \[data-challenge-card\]/);
+  assert.match(catalog, /border-left-color:\s*var\(--color-brand-lime\);/);
+  assert.match(catalog, /data-card-open-link/);
+  assert.match(catalog, /min-height:\s*3rem;/);
+  const mobileStyles = catalog.slice(catalog.indexOf("@media (max-width: 767px)"));
+  assert.match(mobileStyles, /grid-template-columns:\s*minmax\(0, 1fr\);/);
+  assert.match(mobileStyles, /width:\s*100%;/);
+  assert.match(mobileStyles, /min-width:\s*0;/);
 });
 
 test("catalog progress reads persisted completion and attempt metrics from IndexedDB", () => {
@@ -118,6 +117,35 @@ test("catalog progress reads persisted completion and attempt metrics from Index
     assert.match(idDictionary, new RegExp(key));
     assert.match(enDictionary, new RegExp(key));
   }
+});
+
+test("the detail page has server-derived sequential prerequisites and a local access gate", () => {
+  assert.match(idRoute, /\.sort\(\(a, b\) => a\.data\.order - b\.data\.order\)/);
+  assert.match(enRoute, /\.sort\(\(a, b\) => a\.data\.order - b\.data\.order\)/);
+  assert.match(idRoute, /prerequisiteChallenges:\s*challenges\.slice\(0, index\)/);
+  assert.match(enRoute, /prerequisiteChallenges:\s*challenges\.slice\(0, index\)/);
+  assert.match(detail, /data-challenge-prerequisites=\{JSON\.stringify\(prerequisiteChallenges\)\}/);
+  assert.match(detail, /data-challenge-locked-panel/);
+  assert.match(detail, /data-challenge-prerequisite-link/);
+  const controller = readFileSync(
+    path.join(root, "src/scripts/python-challenge/progress-page-controller.mjs"),
+    "utf8",
+  );
+  assert.match(controller, /initializePythonChallengeAccess/);
+  assert.match(controller, /getChallengeAccessState/);
+  assert.match(controller, /repository\.listProgress\(\)/);
+});
+
+test("detail page moves the long runtime notice into an info dialog and exposes result states", () => {
+  assert.match(detail, /data-open-challenge-info/);
+  assert.match(detail, /data-challenge-info-dialog/);
+  assert.match(detail, /data-info-storage-copy/);
+  assert.match(detail, /data-challenge-result-dialog/);
+  assert.match(detail, /data-result-next/);
+  assert.match(detail, /data-result-retry/);
+  assert.doesNotMatch(detail, /id="challenge-execution-notice"/);
+  assert.match(idDictionary, /runSavedFailedTitle/);
+  assert.match(enDictionary, /runSavedFailedTitle/);
 });
 
 
@@ -141,19 +169,21 @@ test("catalog progress controller counts only the current challenge versions", (
 
 test("hydrates dashboard metrics and challenge labels from current-version IndexedDB records", async () => {
   const repository = createPythonChallengeRepository({ indexedDB: new FakeIndexedDB() });
-  const makeLabel = () => ({ dataset: {}, textContent: "" });
+  const makeLabel = () => ({ dataset: {}, textContent: "", hidden: false });
   const cardOneLabel = makeLabel();
   const cardTwoLabel = makeLabel();
   const cardOneAttempts = makeLabel();
   const cardTwoAttempts = makeLabel();
   const cards = [
     {
-      dataset: { challengeId: "py-basic-001", challengeVersion: "1" },
-      querySelector: (selector) => selector === "[data-card-progress]" ? cardOneLabel : cardOneAttempts,
+      dataset: { challengeId: "py-basic-001", challengeVersion: "1", challengeOrder: "10" },
+      querySelector: (selector) => selector === "[data-card-progress]" ? cardOneLabel
+        : selector === "[data-card-attempt-count]" ? cardOneAttempts : makeLabel(),
     },
     {
-      dataset: { challengeId: "py-basic-002", challengeVersion: "1" },
-      querySelector: (selector) => selector === "[data-card-progress]" ? cardTwoLabel : cardTwoAttempts,
+      dataset: { challengeId: "py-basic-002", challengeVersion: "1", challengeOrder: "20" },
+      querySelector: (selector) => selector === "[data-card-progress]" ? cardTwoLabel
+        : selector === "[data-card-attempt-count]" ? cardTwoAttempts : makeLabel(),
     },
   ];
   const nodes = {
@@ -177,7 +207,7 @@ test("hydrates dashboard metrics and challenge labels from current-version Index
       challengeAttemptsLabel: "attempts",
     },
     querySelector: (selector) => nodes[selector] ?? null,
-    querySelectorAll: () => cards,
+    querySelectorAll: (selector) => selector === "[data-challenge-card]" ? cards : [],
   };
 
   await repository.saveProgress({

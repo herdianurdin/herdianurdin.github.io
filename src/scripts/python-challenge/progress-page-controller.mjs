@@ -1,6 +1,7 @@
 import { createPythonChallengeProgressController } from "./storage/progress-controller.mjs";
 import { createPythonChallengeRepository } from "./storage/indexeddb-repository.mjs";
 import { createPythonChallengeCatalogViewController } from "./catalog-view-controller.mjs";
+import { getChallengeAccessState } from "./progression.mjs";
 
 const pagePersistenceControllers = new WeakMap();
 
@@ -12,6 +13,12 @@ const PROGRESS_LABEL_KEYS = Object.freeze({
 
 function getText(root, key, fallback = "") {
   return root.dataset[key] || fallback;
+}
+
+function interpolate(template, values = {}) {
+  return String(template).replace(/\{(\w+)\}/g, (match, name) =>
+    Object.hasOwn(values, name) ? String(values[name]) : match,
+  );
 }
 
 function setProgressLabel(root, progress) {
@@ -29,7 +36,8 @@ function setProgressLabel(root, progress) {
 
 function setStorageLabel(root, status, error = null) {
   const node = root.querySelector("[data-challenge-save-status]");
-  if (!node) return;
+  const dialogScope = root.parentElement ?? root;
+  const infoNode = dialogScope.querySelector("[data-info-storage-copy]");
   const key = status === "saved"
     ? "storageStatusSaved"
     : status === "saving"
@@ -39,10 +47,17 @@ function setStorageLabel(root, status, error = null) {
         : status === "restored"
           ? "storageStatusRestored"
           : status === "failed"
-        ? "storageStatusFailed"
-        : "storageStatusUnavailable";
-  node.dataset.state = status;
-  node.textContent = getText(root, key, status === "failed" ? String(error?.message ?? "") : status);
+            ? "storageStatusFailed"
+            : "storageStatusUnavailable";
+  const text = getText(root, key, status === "failed" ? String(error?.message ?? "") : status);
+  if (node) {
+    node.dataset.state = status;
+    node.textContent = text;
+  }
+  if (infoNode) {
+    infoNode.dataset.state = status;
+    infoNode.textContent = text;
+  }
 }
 
 export function initializePythonChallengePersistence({ pageRoot, textarea } = {}) {
@@ -55,7 +70,7 @@ export function initializePythonChallengePersistence({ pageRoot, textarea } = {}
     challengeVersion: Number(pageRoot.dataset.challengeVersion),
     starterCode: textarea.value,
     onStatus(event) {
-      if (event.status === "saving" || event.status === "saved" || event.status === "failed" || event.status === "unavailable") {
+      if (["saving", "saved", "failed", "unavailable"].includes(event.status)) {
         setStorageLabel(pageRoot, event.status, event.error);
       }
       if (event.progress || event.status === "ready") {
@@ -98,6 +113,74 @@ export function initializePythonChallengePersistence({ pageRoot, textarea } = {}
   return persistence;
 }
 
+export async function initializePythonChallengeAccess({
+  pageRoot,
+  repositoryFactory,
+} = {}) {
+  if (!pageRoot) return { status: "unavailable", unlocked: false };
+  let prerequisites = [];
+  try {
+    prerequisites = JSON.parse(pageRoot.dataset.challengePrerequisites ?? "[]");
+    if (!Array.isArray(prerequisites)) throw new TypeError("Challenge prerequisites must be an array.");
+  } catch (error) {
+    pageRoot.dataset.challengeAccess = "unavailable";
+    return { status: "unavailable", unlocked: false, error };
+  }
+
+  const lockPanel = pageRoot.querySelector("[data-challenge-locked-panel]");
+  const runButton = pageRoot.querySelector("[data-run-all-tests]");
+  const lockTitle = pageRoot.querySelector("[data-challenge-locked-title]");
+  const lockMessage = pageRoot.querySelector("[data-challenge-locked-message]");
+  const prerequisiteLink = pageRoot.querySelector("[data-challenge-prerequisite-link]");
+  const setLocked = (prerequisite, status = "locked") => {
+    pageRoot.dataset.challengeAccess = status;
+    if (lockPanel) lockPanel.hidden = false;
+    if (runButton) runButton.disabled = true;
+    if (lockTitle) lockTitle.textContent = getText(pageRoot, "challengeLockedTitle", "Challenge locked");
+    if (lockMessage) {
+      lockMessage.textContent = prerequisite
+        ? interpolate(getText(pageRoot, "challengeLockedMessage", "Complete {title} first."), { title: prerequisite.title })
+        : getText(pageRoot, "challengeStorageLockMessage", "Progress storage is unavailable; this challenge remains locked.");
+    }
+    if (prerequisiteLink) {
+      prerequisiteLink.hidden = !prerequisite?.href;
+      if (prerequisite?.href) prerequisiteLink.href = prerequisite.href;
+      if (prerequisite?.title) prerequisiteLink.textContent = prerequisite.title;
+    }
+    return { status, unlocked: false, prerequisite: prerequisite ?? null };
+  };
+
+  if (prerequisites.length === 0) {
+    pageRoot.dataset.challengeAccess = "unlocked";
+    if (lockPanel) lockPanel.hidden = true;
+    if (runButton) runButton.disabled = false;
+    return { status: "ready", unlocked: true, prerequisite: null };
+  }
+
+  let repository;
+  try {
+    repository = repositoryFactory ? repositoryFactory() : createPythonChallengeRepository();
+    await repository.open();
+    const progressRecords = await repository.listProgress();
+    const current = {
+      challengeId: pageRoot.dataset.challengeId,
+      challengeVersion: Number(pageRoot.dataset.challengeVersion),
+      order: Number(pageRoot.dataset.challengeOrder),
+    };
+    const orderedChallenges = [...prerequisites, current];
+    const access = getChallengeAccessState({ challenge: current, orderedChallenges, progressRecords });
+    if (!access.unlocked) return setLocked(access.prerequisite);
+    pageRoot.dataset.challengeAccess = "unlocked";
+    if (lockPanel) lockPanel.hidden = true;
+    if (runButton) runButton.disabled = false;
+    return { status: "ready", unlocked: true, completed: access.completed };
+  } catch (error) {
+    return setLocked(null, "unavailable");
+  } finally {
+    repository?.close?.();
+  }
+}
+
 export function initializePythonChallengeCatalogProgress({
   root = document.querySelector("[data-python-challenge-catalog]"),
   repositoryFactory,
@@ -118,6 +201,24 @@ export function initializePythonChallengeCatalogProgress({
     for (const card of challengeCards) {
       const node = card.querySelector("[data-card-attempt-count]");
       if (node) node.textContent = unavailable;
+    }
+  };
+
+  const setCardLockState = (card, access) => {
+    card.dataset.lockState = access.unlocked ? "unlocked" : "locked";
+    const openLink = card.querySelector("[data-card-open-link]");
+    const lockedLabel = card.querySelector("[data-card-locked]");
+    const lockMessage = card.querySelector("[data-card-lock-message]");
+    if (openLink) openLink.hidden = !access.unlocked;
+    if (lockedLabel) lockedLabel.hidden = access.unlocked;
+    if (lockMessage) {
+      lockMessage.hidden = access.unlocked;
+      if (!access.unlocked) {
+        lockMessage.textContent = interpolate(
+          getText(root, "challengeUnlockRequires", "Complete {title} first."),
+          { title: access.prerequisite?.title ?? getText(root, "progressStorageFailed", "local progress storage") },
+        );
+      }
     }
   };
 
@@ -144,13 +245,17 @@ export function initializePythonChallengeCatalogProgress({
   let repository;
   try {
     repository = repositoryFactory ? repositoryFactory() : createPythonChallengeRepository();
-    if (!repository) {
-      throw new Error("Python Challenge repository factory did not return a repository.");
-    }
+    if (!repository) throw new Error("Python Challenge repository factory did not return a repository.");
   } catch (error) {
     setStorageState("unavailable");
     setMetric(completedCount, getText(root, "progressUnavailableValue", "—"));
     setCardAttemptsUnavailable();
+    const firstOrder = Math.min(...challengeCards.map((card) => Number(card.dataset.challengeOrder)));
+    for (const card of challengeCards) {
+      const isFirst = Number(card.dataset.challengeOrder) === firstOrder;
+      setCardLockState(card, { unlocked: isFirst, prerequisite: null });
+    }
+    catalogView?.refresh();
     return Promise.resolve({ status: "unavailable", error });
   }
 
@@ -164,33 +269,34 @@ export function initializePythonChallengeCatalogProgress({
           card,
         ]),
       );
-      const currentRecords = records.filter((record) =>
-        currentChallenges.has(`${record.challengeId}:${record.challengeVersion}`),
-      );
+      const currentRecords = records.filter((record) => currentChallenges.has(`${record.challengeId}:${record.challengeVersion}`));
       const byKey = new Map(currentRecords.map((record) => [
         `${record.challengeId}:${record.challengeVersion}`,
         record,
       ]));
-
+      const orderedCards = [...challengeCards].sort((a, b) => Number(a.dataset.challengeOrder) - Number(b.dataset.challengeOrder));
+      const descriptors = orderedCards.map((card) => ({
+        challengeId: card.dataset.challengeId,
+        challengeVersion: Number(card.dataset.challengeVersion),
+        order: Number(card.dataset.challengeOrder),
+        title: card.dataset.challengeTitle,
+      }));
       for (const [key, card] of currentChallenges) {
         const record = byKey.get(key) ?? null;
-        const state = record?.status === "completed"
-          ? "completed"
-          : record?.status === "in_progress"
-            ? "in_progress"
-            : "not_started";
+        const state = record?.status === "completed" ? "completed"
+          : record?.status === "in_progress" ? "in_progress" : "not_started";
         const label = card.querySelector("[data-card-progress]");
         if (label) {
-          const stateKey = PROGRESS_LABEL_KEYS[state];
           label.dataset.state = state;
-          label.textContent = getText(root, stateKey, state);
+          label.textContent = getText(root, PROGRESS_LABEL_KEYS[state], state);
         }
         const attemptNode = card.querySelector("[data-card-attempt-count]");
         if (attemptNode) attemptNode.textContent = `${record?.attemptCount ?? 0} ${attemptLabel}`;
+        const challenge = descriptors.find((item) => `${item.challengeId}:${item.challengeVersion}` === key);
+        const access = getChallengeAccessState({ challenge, orderedChallenges: descriptors, progressRecords: currentRecords });
+        setCardLockState(card, access);
       }
-
       catalogView?.refresh();
-
       setMetric(completedCount, currentRecords.filter((record) => record.status === "completed").length);
       setStorageState("ready");
       return { status: "ready", records: currentRecords };
@@ -198,6 +304,11 @@ export function initializePythonChallengeCatalogProgress({
       setStorageState("unavailable");
       setMetric(completedCount, getText(root, "progressUnavailableValue", "—"));
       setCardAttemptsUnavailable();
+      for (const card of challengeCards) {
+        const isFirst = Number(card.dataset.challengeOrder) === Math.min(...challengeCards.map((item) => Number(item.dataset.challengeOrder)));
+        setCardLockState(card, { unlocked: isFirst, prerequisite: null });
+      }
+      catalogView?.refresh();
       return { status: "unavailable", error };
     } finally {
       repository?.close?.();

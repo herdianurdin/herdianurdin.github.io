@@ -8,9 +8,19 @@ import { localizedRoutes } from "../../i18n/routes";
 export interface Props {
   language: "id" | "en";
   challenge: CollectionEntry<"pythonChallenges">;
+  prerequisiteChallenges: Array<{
+    challengeId: string;
+    challengeVersion: number;
+    order: number;
+    title: string;
+    href: string;
+  }>;
+  nextChallengeHref: string;
+  nextChallengeTitle: string | null;
+  hasNextChallenge: boolean;
 }
 
-const { language, challenge } = Astro.props;
+const { language, challenge, prerequisiteChallenges, nextChallengeHref, nextChallengeTitle, hasNextChallenge } = Astro.props;
 const data = challenge.data;
 const t = messages[language].features.pythonChallenge;
 const playgroundUi = messages[language].features.pythonPlayground;
@@ -85,6 +95,12 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
     data-python-challenge-page
     data-challenge-id={data.challengeId}
     data-challenge-version={data.challengeVersion}
+    data-challenge-order={data.order}
+    data-challenge-prerequisites={JSON.stringify(prerequisiteChallenges)}
+    data-challenge-storage-lock-message={t.challengeStorageLockMessage}
+    data-challenge-has-next={String(hasNextChallenge)}
+    data-next-challenge-href={nextChallengeHref}
+    data-next-challenge-title={nextChallengeTitle ?? ""}
     data-download-filename={data.slug}
     data-download-status-ready={t.downloadSolutionReady}
     data-download-status-failed={t.downloadSolutionFailed}
@@ -153,6 +169,14 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
           </div>
           <button
             type="button"
+            data-open-challenge-info
+            aria-label={t.infoButtonAriaLabel}
+            class="inline-flex min-h-11 min-w-11 items-center justify-center border-2 border-brand-cyan bg-surface-panel px-3 font-mono text-sm font-black text-brand-cyan transition-colors hover:bg-brand-cyan hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-lime"
+          >
+            i
+          </button>
+          <button
+            type="button"
             data-download-solution
             class="inline-flex min-h-11 items-center justify-center border-2 border-brand-lime bg-surface-panel px-3 font-mono text-[0.65rem] font-black uppercase text-brand-lime transition-colors hover:bg-brand-lime hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
@@ -171,6 +195,11 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
     </header>
 
     <div class="min-h-0 flex-1 overflow-y-auto xl:overflow-hidden">
+      <section data-challenge-locked-panel hidden role="alert" aria-labelledby="challenge-locked-heading" class="mx-3 mt-3 border-2 border-border-muted bg-surface-panel p-4 md:mx-4">
+        <h2 data-challenge-locked-title id="challenge-locked-heading" class="text-base font-black uppercase text-white">{t.challengeLockedTitle}</h2>
+        <p data-challenge-locked-message class="mt-2 text-sm leading-relaxed text-neutral-300">{t.challengeLockedMessage}</p>
+        <a data-challenge-prerequisite-link hidden href="#" class="ui-button ui-button--secondary mt-3 min-h-11">{t.challengePrerequisiteButton}</a>
+      </section>
       <div class="grid w-full gap-3 p-3 md:p-4 xl:h-full xl:min-h-0 xl:grid-cols-[minmax(0,1.2fr)_minmax(22rem,0.8fr)] xl:overflow-hidden">
         <div class="grid min-w-0 gap-3 xl:min-h-0 xl:grid-rows-[minmax(12rem,0.8fr)_minmax(20rem,1.2fr)] xl:overflow-hidden">
           <div class="grid min-w-0 gap-3 sm:grid-cols-2 xl:min-h-0">
@@ -222,7 +251,6 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
                 data-run-label={t.runButton}
                 data-stop-label={t.stopButton}
                 disabled
-                aria-describedby="challenge-execution-notice"
                 class="ui-button ui-button--primary min-w-40 disabled:cursor-not-allowed disabled:opacity-50 disabled:transform-none disabled:shadow-none"
               >
                 {t.runButton}
@@ -230,9 +258,6 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
               <div class="min-w-0 max-w-md space-y-1">
                 <p data-challenge-save-status data-state="loading" role="status" aria-live="polite" class="font-mono text-[0.65rem] font-bold text-copy-muted">
                   {t.storageStatusLoading}
-                </p>
-                <p id="challenge-execution-notice" class="text-xs leading-relaxed text-copy-muted">
-                  {t.executionNotice}
                 </p>
               </div>
             </div>
@@ -353,7 +378,66 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
     [data-test-status][data-state="skipped"] {
       color: var(--color-copy-muted);
     }
+
+    [data-challenge-result-dialog][data-result-state="success"] [data-result-title],
+    [data-challenge-result-dialog][data-result-state="success"] [data-result-counts] {
+      color: var(--color-brand-lime);
+      border-left-color: var(--color-brand-lime);
+    }
+
+    [data-challenge-result-dialog][data-result-state="failure"] {
+      border-color: var(--color-brand-danger);
+      box-shadow: 8px 8px 0 var(--color-brand-danger);
+    }
+    [data-challenge-result-dialog][data-result-state="failure"] [data-result-title] {
+      color: var(--color-brand-danger);
+    }
+    [data-challenge-result-dialog][data-result-state="failure"] [data-result-counts] {
+      border-left-color: var(--color-brand-danger);
+    }
+    [data-challenge-result-dialog][data-result-state="failure"] [data-result-retry] {
+      border-color: var(--color-brand-danger);
+      background: var(--color-brand-danger);
+      color: #000;
+      box-shadow: 4px 4px 0 var(--color-brand-danger);
+    }
+
+    [data-challenge-result-dialog][data-result-state="cancelled"] {
+      border-color: var(--color-brand-cyan);
+      box-shadow: 8px 8px 0 var(--color-brand-cyan);
+    }
   </style>
+
+  <dialog data-challenge-info-dialog aria-labelledby="challenge-info-dialog-heading" class="m-auto w-[min(92vw,42rem)] max-w-none border-2 border-brand-cyan bg-surface-card p-0 text-white shadow-[8px_8px_0_var(--color-brand-cyan)] backdrop:bg-black/80">
+    <div class="space-y-4 p-5 sm:p-6">
+      <div class="flex items-start justify-between gap-4">
+        <h2 id="challenge-info-dialog-heading" class="text-lg font-black uppercase text-white">{t.infoDialogTitle}</h2>
+        <button type="button" data-dialog-close aria-label={t.closeDialog} class="inline-flex min-h-10 min-w-10 items-center justify-center border-2 border-white px-3 font-mono font-black text-white hover:bg-white hover:text-black">×</button>
+      </div>
+      <p data-info-storage-copy data-state="loading" class="border-l-4 border-brand-cyan bg-surface-panel p-3 text-sm leading-relaxed text-neutral-200" role="status" aria-live="polite">{t.storageStatusLoading}</p>
+      <p class="text-sm leading-relaxed text-neutral-300">{t.executionNotice}</p>
+      <div class="flex justify-end">
+        <button type="button" data-dialog-close class="ui-button ui-button--secondary min-h-11">{t.closeDialog}</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog data-challenge-result-dialog data-result-state="failure" aria-labelledby="challenge-result-dialog-heading" class="m-auto w-[min(92vw,36rem)] max-w-none border-2 border-brand-lime bg-surface-card p-0 text-white shadow-[8px_8px_0_var(--color-brand-lime)] backdrop:bg-black/80">
+    <div class="space-y-4 p-5 sm:p-6">
+      <div class="flex items-start justify-between gap-4">
+        <h2 data-result-title id="challenge-result-dialog-heading" class="text-lg font-black uppercase text-white">{t.runFailureTitle}</h2>
+        <button type="button" data-result-close aria-label={t.closeDialog} class="inline-flex min-h-10 min-w-10 items-center justify-center border-2 border-white px-3 font-mono font-black text-white hover:bg-white hover:text-black">×</button>
+      </div>
+      <p data-result-message class="text-sm leading-relaxed text-neutral-300"></p>
+      <p data-result-counts class="border-l-4 border-brand-cyan bg-surface-panel p-3 font-mono text-sm font-bold text-white" aria-live="polite"></p>
+      <div class="flex flex-wrap gap-2">
+        <a data-result-next href={nextChallengeHref} hidden class="ui-button ui-button--primary min-h-11">{hasNextChallenge ? t.nextChallengeButton : t.returnToCatalog}</a>
+        <button type="button" data-result-retry hidden class="ui-button ui-button--primary min-h-11">{t.retryRunButton}</button>
+        <button type="button" data-result-close class="ui-button ui-button--secondary min-h-11">{t.closeDialog}</button>
+      </div>
+    </div>
+  </dialog>
+
 
   <script src="../../scripts/python-challenge-editor.js"></script>
   <script src="../../scripts/python-challenge-download.js"></script>

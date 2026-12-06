@@ -1,7 +1,7 @@
 import { pythonPlaygroundRuntimeAssets } from "../config/integrations/python-playground.ts";
 import { createPythonCodeMirrorEditorAdapter } from "./playground/adapters/python/codemirror-editor-adapter.mjs";
 import { initializePythonChallengeRunner } from "./python-challenge/runner-controller.mjs";
-import { initializePythonChallengePersistence } from "./python-challenge/progress-page-controller.mjs";
+import { initializePythonChallengePersistence, initializePythonChallengeAccess } from "./python-challenge/progress-page-controller.mjs";
 
 const editorHandles = new WeakMap();
 const runtimeAssetPromises = new Map();
@@ -73,6 +73,7 @@ async function mountEditor(root) {
 
   try {
     if (persistence) await persistence.initialize();
+    if (pageRoot) await initializePythonChallengeAccess({ pageRoot });
     const scheduleSave = (value) => persistence?.scheduleSourceSave(value);
     textarea.addEventListener("input", () => scheduleSave(textarea.value));
     const pagehideHandler = () => { void persistence?.flushSource?.(); };
@@ -108,6 +109,7 @@ async function mountEditor(root) {
     }
   } catch (error) {
     // Persistence is best-effort for the editor; execution remains available without it.
+    if (pageRoot) await initializePythonChallengeAccess({ pageRoot });
     initializeRunnerForEditor(root, null, persistence);
     root.dataset.editorState = "fallback";
     if (status) {
