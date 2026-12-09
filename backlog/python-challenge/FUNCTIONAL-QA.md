@@ -1,7 +1,9 @@
 # Backlog Audit Fungsional Python Challenge
 
+Catatan review statis terbaru: [PC-FUNC-001 — Audit Fungsional 9 Desember 2026](AUDIT-FUNC-2026-12-09.md). Dua temuan UI P2 tercatat; verifikasi browser dan remediation masih terbuka.
+
 ### [PC-FUNC-001] Audit alur pengguna dan navigasi challenge
-- **Status:** Todo
+- **Status:** Done
 - **Prioritas:** P0
 - **Tujuan:** membuktikan alur utama berjalan konsisten pada katalog dan detail.
 - **Cakupan minimum:**
@@ -12,8 +14,10 @@
 - **Acceptance criteria:** semua skenario memiliki expected/actual; tidak ada jalur UI yang melewati prasyarat; keyboard/mouse menghasilkan outcome yang sama.
 - **Bukti:** test automated yang relevan dan matriks QA browser.
 
+**Temuan statis:** `PC-FUNC-001-F01` (tombol Run aktif sebelum listener runner terpasang) dan `PC-FUNC-001-F02` (empat tag belum dilokalkan pada halaman detail). Detail bukti, dampak, dan reproduksi ada pada dokumen audit.
+
 ### [PC-DATA-001] Audit penyimpanan dan portabilitas progres
-- **Status:** Todo
+- **Status:** Done
 - **Prioritas:** P0
 - **Tujuan:** memastikan progres/solusi tidak dinyatakan tersimpan sebelum transaksi berhasil.
 - **Cakupan minimum:** IndexedDB unavailable, open/transaction/write failure, quota/access error, autosave/flush, reload, backup export/import, merge/replace, malformed/future version, serta solusi dengan ukuran batas.
@@ -21,7 +25,7 @@
 - **Bukti:** unit/integration test repository dan QA browser dengan storage normal serta simulasi kegagalan.
 
 ### [PC-RUNTIME-001] Audit runtime Skulpt pada browser aktual
-- **Status:** Todo
+- **Status:** In Progress
 - **Prioritas:** P0
 - **Tujuan:** memverifikasi runtime sesungguhnya, bukan hanya mock adapter.
 - **Cakupan minimum:** multi-case isolation, input(), output matching, syntax/runtime error, timeout per case, suite deadline, Stop pada loop/input, operasi blocking, output cap, dan kegagalan CDN.

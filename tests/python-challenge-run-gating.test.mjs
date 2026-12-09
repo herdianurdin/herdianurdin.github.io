@@ -41,6 +41,23 @@ test("the runner refuses to execute until the direct-page access check passes", 
   assert.match(progress, /getChallengeAccessState/);
   assert.match(progress, /pageRoot\.dataset\.challengeAccess = "unlocked"/);
   assert.match(progress, /pageRoot\.dataset\.challengeAccess = status/);
+  assert.doesNotMatch(progress, /runButton\.disabled = false/);
+  assert.match(runner, /runButton\.disabled = pageRoot\.dataset\.challengeAccess !== "unlocked"/);
+});
+
+test("the detail page provides localized labels for every active challenge tag", () => {
+  for (const mapping of [
+    "fundamentals: t.tagFundamentals",
+    "output: t.tagOutput",
+    "\"input-output\": t.tagInputOutput",
+    "arithmetic: t.tagArithmetic",
+    "variables: t.tagVariables",
+    "conditionals: t.tagConditionals",
+    "loops: t.tagLoops",
+    "strings: t.tagStrings",
+  ]) {
+    assert.ok(detail.includes(mapping), `detail page must map ${mapping}`);
+  }
 });
 
 test("the execution notice is behind the info dialog and storage status is dynamic", () => {

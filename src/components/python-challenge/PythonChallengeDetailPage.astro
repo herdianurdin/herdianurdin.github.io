@@ -37,6 +37,10 @@ const tagLabels = {
   output: t.tagOutput,
   "input-output": t.tagInputOutput,
   arithmetic: t.tagArithmetic,
+  variables: t.tagVariables,
+  conditionals: t.tagConditionals,
+  loops: t.tagLoops,
+  strings: t.tagStrings,
 };
 const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? tag.replaceAll("-", " ");
 ---

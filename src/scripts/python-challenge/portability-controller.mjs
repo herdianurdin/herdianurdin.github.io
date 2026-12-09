@@ -91,6 +91,9 @@ export function initializePythonChallengePortability({
   function clearPreview() {
     pendingBackup = null;
     pendingPreview = null;
+    // Replace consent applies to one preview only; never carry it to another file.
+    strategySelect.value = "merge";
+    if (replaceCheckbox) replaceCheckbox.checked = false;
     previewPanel.hidden = true;
     if (previewSummary) previewSummary.textContent = "";
     if (previewConflicts) previewConflicts.textContent = "";

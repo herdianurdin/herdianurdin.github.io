@@ -63,7 +63,7 @@ test("first challenge is unlocked without needing IndexedDB", async () => {
   const result = await initializePythonChallengeAccess({ pageRoot: page });
   assert.equal(result.unlocked, true);
   assert.equal(page.dataset.challengeAccess, "unlocked");
-  assert.equal(page.nodes["[data-run-all-tests]"].disabled, false);
+  assert.equal(page.nodes["[data-run-all-tests]"].disabled, true);
   assert.equal(page.nodes["[data-challenge-locked-panel]"].hidden, true);
 });
 
@@ -100,7 +100,7 @@ test("an existing completed challenge remains accessible even when older progres
   const result = await initializePythonChallengeAccess({ pageRoot: page, repositoryFactory: () => repository });
   assert.equal(result.unlocked, true);
   assert.equal(result.completed, true);
-  assert.equal(page.nodes["[data-run-all-tests]"].disabled, false);
+  assert.equal(page.nodes["[data-run-all-tests]"].disabled, true);
   assert.equal(page.nodes["[data-challenge-locked-panel]"].hidden, true);
 });
 

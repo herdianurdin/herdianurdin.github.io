@@ -190,7 +190,6 @@ export async function initializePythonChallengeAccess({
   if (prerequisites.length === 0) {
     pageRoot.dataset.challengeAccess = "unlocked";
     if (lockPanel) lockPanel.hidden = true;
-    if (runButton) runButton.disabled = false;
     return { status: "ready", unlocked: true, prerequisite: null };
   }
 
@@ -209,7 +208,6 @@ export async function initializePythonChallengeAccess({
     if (!access.unlocked) return setLocked(access.prerequisite);
     pageRoot.dataset.challengeAccess = "unlocked";
     if (lockPanel) lockPanel.hidden = true;
-    if (runButton) runButton.disabled = false;
     return { status: "ready", unlocked: true, completed: access.completed };
   } catch (error) {
     return setLocked(null, "unavailable");

@@ -23,6 +23,37 @@ function createSkulptMock({ execute = async () => undefined } = {}) {
   return { Skulpt, state };
 }
 
+function createPromiseSuspensionSkulpt(promise) {
+  const state = { config: null, handlers: null, resumeCount: 0 };
+  const suspension = {
+    data: { type: "Sk.promise", promise },
+    resume() {
+      state.resumeCount += 1;
+      if (this.data.error) throw this.data.error;
+      return this.data.result;
+    },
+  };
+  const Skulpt = {
+    builtinFiles: { files: {} },
+    python3: { python3: true, division: true, print_function: true },
+    configure(config) { state.config = config; },
+    importMainWithBody() { return suspension; },
+    misceval: {
+      asyncToPromise(factory, handlers) {
+        state.handlers = handlers;
+        try {
+          const result = factory();
+          const handler = handlers?.["Sk.promise"];
+          return handler ? Promise.resolve(handler(result)) : Promise.resolve(result);
+        } catch (error) {
+          return Promise.reject(error);
+        }
+      },
+    },
+  };
+  return { Skulpt, state };
+}
+
 function createSkulptException(type, message, { filename = "<stdin>", line = 1 } = {}) {
   return {
     tp$name: type,
@@ -351,6 +382,41 @@ test("requests cancellation and interrupts a cooperative Skulpt loop", async () 
   assert.deepEqual(await runtime.cancel(), { status: "idle" });
 });
 
+test("cancels a pending Skulpt Promise suspension without resuming Python", async () => {
+  let resolvePending;
+  const pendingPromise = new Promise((resolve) => { resolvePending = resolve; });
+  const mock = createPromiseSuspensionSkulpt(pendingPromise);
+  const runtime = createSkulptPythonRuntimeAdapter({
+    Skulpt: mock.Skulpt,
+    getFiles: () => files,
+    requestInput: async () => "",
+  });
+
+  const execution = runtime.execute({ source: "time.sleep(30)\nprint('after')", output() {} });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(typeof mock.state.handlers["Sk.promise"], "function");
+
+  await runtime.cancel();
+  assert.deepEqual(await execution, { status: "cancelled", executionId: 1 });
+  assert.equal(mock.state.resumeCount, 0, "a cancelled Promise must not resume the Python continuation");
+
+  resolvePending("late completion");
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(mock.state.resumeCount, 0, "a late Promise settlement must not resume cancelled Python code");
+});
+
+test("resumes a normal Skulpt Promise suspension and preserves its result", async () => {
+  const mock = createPromiseSuspensionSkulpt(Promise.resolve("sleep completed"));
+  const runtime = createSkulptPythonRuntimeAdapter({
+    Skulpt: mock.Skulpt,
+    getFiles: () => files,
+    requestInput: async () => "",
+  });
+
+  const result = await runtime.execute({ source: "time.sleep(0.01)", output() {} });
+  assert.equal(result.status, "completed");
+  assert.equal(mock.state.resumeCount, 1);
+});
 test("forwards an AbortSignal to pending input and aborts it on cancellation", async () => {
   let receivedSignal;
   const mock = createSkulptMock();

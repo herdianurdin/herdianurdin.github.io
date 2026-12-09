@@ -325,6 +325,65 @@ function getCurrentTime() {
     ? performance.now()
     : Date.now();
 }
+/**
+ * Make Skulpt's Promise suspensions interruptible without resuming Python
+ * after the active execution has been cancelled.
+ *
+ * Skulpt's asyncToPromise contract expects a handler to resolve with the
+ * result of suspension.resume(). A cancellation rejects the outer runtime
+ * promise instead, so the suspended Python continuation is never resumed.
+ */
+function createPromiseSuspensionHandler(signal) {
+  return (suspension) => {
+    const promise = suspension?.data?.promise;
+    if (!promise || typeof promise.then !== "function" || typeof suspension.resume !== "function") {
+      return null;
+    }
+
+    return new Promise((resolve, reject) => {
+      let settled = false;
+
+      const cleanup = () => signal.removeEventListener("abort", onAbort);
+
+      const cancel = () => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(CANCELLATION_SIGNAL);
+      };
+
+      const resume = (key, value) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        try {
+          suspension.data[key] = value;
+          resolve(suspension.resume());
+        } catch (error) {
+          reject(error);
+        }
+      };
+
+      const onAbort = cancel;
+      if (signal.aborted) {
+        cancel();
+        return;
+      }
+
+      signal.addEventListener("abort", onAbort, { once: true });
+      Promise.resolve(promise).then(
+        (value) => resume("result", value),
+        (error) => {
+          if (signal.aborted || error === CANCELLATION_SIGNAL) {
+            cancel();
+            return;
+          }
+          resume("error", error);
+        },
+      );
+    });
+  };
+}
 
 /**
  * Adapt Skulpt to the Playground runtime contract.
@@ -503,6 +562,7 @@ export function createSkulptPythonRuntimeAdapter({
         return false;
       };
       const suspensionHandlers = {
+        "Sk.promise": createPromiseSuspensionHandler(abortController.signal),
         "*": () => {
           if (execution.cancelRequested) throw CANCELLATION_SIGNAL;
         },

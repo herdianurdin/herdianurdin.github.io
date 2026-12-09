@@ -33,6 +33,15 @@ test("catalog exposes backup export, restore preview, and explicit replace confi
   assert.match(controller, /strategy === "replace" && !replaceCheckbox\?\.checked/);
 });
 
+test("clearing an import preview resets Replace consent for the next backup", () => {
+  const controller = read("src/scripts/python-challenge/portability-controller.mjs");
+  const clearPreview = controller.match(/function clearPreview\(\) \{([\s\S]*?)\n  \}/)?.[1] ?? "";
+
+  assert.match(clearPreview, /strategySelect\.value = "merge"/);
+  assert.match(clearPreview, /replaceCheckbox\) replaceCheckbox\.checked = false/);
+  assert.match(clearPreview, /pendingBackup = null/);
+});
+
 test("detail page exposes a keyboard-accessible Python source download control", () => {
   const detail = read("src/components/python-challenge/PythonChallengeDetailPage.astro");
   const downloadController = read("src/scripts/python-challenge-download.js");
