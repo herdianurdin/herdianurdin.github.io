@@ -27,7 +27,7 @@ Roadmap ini adalah urutan kerja yang disepakati untuk meningkatkan tata kelola d
 
 | ID | Pekerjaan | Prioritas | Status |
 |---|---|---:|---|
-| PC-A11Y-001 | Audit aksesibilitas keyboard, dialog, screen reader, kontras, dan zoom | P0 | Todo |
+| PC-A11Y-001 | Audit aksesibilitas keyboard, dialog, screen reader, kontras, dan zoom | P0 | Done |
 | PC-PERF-001 | Bangun baseline performa dan audit initial load/runtime | P1 | Todo |
 | PC-SEO-001 | Audit SEO katalog dan seluruh detail challenge ID/EN | P1 | Todo |
 | PC-CONTENT-001 | Review kualitas, urutan, tingkat kesulitan, dan konsistensi 13 challenge | P1 | Todo |

@@ -16,6 +16,7 @@ Temuan `PC-DATA-002` (ketidaksesuaian batas 512 KiB per solusi) dan `PC-RUNTIME-
 - [Baseline audit](AUDIT-BASELINE-2026-12-06.md): temuan awal audit statis, batas verifikasi, dan tindak lanjut.
 - [Audit follow-up](AUDIT-FOLLOWUP-2026-12-06.md): resolusi PC-DATA-002 dan PC-RUNTIME-002 pada checkpoint 6 Desember 2026.
 - [Audit data integrity](AUDIT-DATA-2026-12-09.md): temuan awal PC-DATA-001 pada autosave, backup/restore, dan konflik import.
+- [Audit aksesibilitas](AUDIT-A11Y-2026-12-10.md): hasil review source dan QA manual PC-A11Y-001.
 
 ## Aturan
 
