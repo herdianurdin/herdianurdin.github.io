@@ -20,7 +20,8 @@ Roadmap ini adalah urutan kerja yang disepakati untuk meningkatkan tata kelola d
 | PC-FUNC-001 | Audit alur katalog, runner, sequential unlock, dan navigasi | P0 | Done |
 | PC-DATA-001 | Audit IndexedDB, autosave, completion, backup/restore, dan konflik import | P0 | Done |
 | PC-DATA-002 | Samakan kebijakan ukuran source antara penyimpanan dan jalur ekspor | P1 | Done |
-| PC-RUNTIME-001 | Audit perilaku Skulpt aktual di browser, timeout, stop, dan isolasi test case | P0 | In Progress |
+| PC-RUNTIME-001 | Audit perilaku Skulpt aktual di browser, timeout, stop, dan isolasi test case | P0 | Done |
+| PC-RUNTIME-INT-001 | Tambahkan automated browser integration test dengan Skulpt 1.2.0 aktual untuk alur Python Challenge | P2 | Todo |
 | PC-RUNTIME-002 | Tetapkan mode bahasa Skulpt secara eksplisit untuk runtime Python | P1 | Done |
 
 ## Tahap C — Quality audits
@@ -28,10 +29,13 @@ Roadmap ini adalah urutan kerja yang disepakati untuk meningkatkan tata kelola d
 | ID | Pekerjaan | Prioritas | Status |
 |---|---|---:|---|
 | PC-A11Y-001 | Audit aksesibilitas keyboard, dialog, screen reader, kontras, dan zoom | P0 | Done |
-| PC-PERF-001 | Bangun baseline performa dan audit initial load/runtime | P1 | Todo |
-| PC-SEO-001 | Audit SEO katalog dan seluruh detail challenge ID/EN | P1 | Todo |
-| PC-CONTENT-001 | Review kualitas, urutan, tingkat kesulitan, dan konsistensi 13 challenge | P1 | Todo |
-| PC-SEC-001 | Review batas keamanan runtime client-side dan privasi data lokal | P1 | Todo |
+| PC-PERF-001 | Bangun baseline awal performa katalog pada kondisi yang diuji | P1 | Done |
+| PC-PERF-EXT-001 | Lengkapi baseline halaman detail, perangkat mobile, editor, dan runtime cold/warm | P2 | Todo |
+| PC-SEO-001 | Audit SEO katalog dan seluruh detail challenge ID/EN | P1 | Done |
+| PC-SEO-EXT-001 | Evaluasi coverage indeksasi dan performa pencarian melalui Search Console bila tersedia | P2 | Todo |
+| PC-CONTENT-001 | Review kualitas, urutan, tingkat kesulitan, dan konsistensi 13 challenge | P1 | Done |
+| PC-CONTENT-REMED-001 | Remediasi temuan editorial kualitas konten CQA-01 sampai CQA-05 | P2 | Todo |
+| PC-SEC-001 | Review batas keamanan runtime client-side dan privasi data lokal | P1 | Done |
 
 ## Tahap D — Remediation and release readiness
 

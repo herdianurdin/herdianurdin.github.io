@@ -68,6 +68,8 @@ export const enPythonChallenge = {
   messageSkippedCancelled: "Not run because execution was stopped.",
   messageRuntimeUnavailable: "Not run because the Python runtime could not be initialized.",
   executionNotice: "Public tests run in your browser with Skulpt 1.2.0 (10 seconds per test case, 30 seconds per run). Stop works with cooperative loops and input; browser-blocking operations may not stop immediately. Skulpt is not identical to CPython, so results are for practice, not certification.",
+  executionSecurityNotice: "Python code runs through Skulpt on the browser tab's main thread, not in a separate process or isolated security sandbox. Time limits and the Stop button do not provide a hard memory limit; resource-intensive code can make this tab slow or unresponsive.",
+  privacyNotice: "Progress and solutions are stored in this browser's IndexedDB without app-level encryption. JSON/ZIP backups are also unencrypted by the app; JSON can be read directly and ZIP contents can be extracted. Do not include passwords, tokens, or sensitive data. Scripts from this site's origin can access this storage.",
   outputPlaceholder: "Each test case result will appear here after you run the code.",
   progressHeading: "Learning Progress",
   availableChallengesLabel: "Available Challenges",

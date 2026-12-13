@@ -1,7 +1,7 @@
 # Audit Awal Runtime Python Challenge — PC-RUNTIME-001
 
 **Tanggal audit:** 9 Desember 2026
-**Status:** In Progress — static review selesai sebagian; QA runtime browser belum ditutup
+**Status:** Audit awal; status akhir ditetapkan pada 12 Desember 2026 — lihat [laporan QA dan penutupan](AUDIT-RUNTIME-QA-2026-12-12.md).
 **Target:** branch `feat/python-challenge`
 **Runtime:** Skulpt `1.2.0` dengan URL dan SRI yang dipin di `src/config/integrations/python-playground.ts`
 
@@ -53,41 +53,43 @@ Adapter memanggil `Sk.importMainWithBody()` untuk setiap test case. Pada Skulpt 
 
 ## 3. Konfigurasi runtime yang teridentifikasi
 
-| Bagian | Konfigurasi |
-|---|---|
-| Skulpt | `1.2.0`, URL dan SRI dipin |
-| Mode bahasa | Python 3 (`Sk.python3`) |
-| Batas per eksekusi | 10.000 ms |
-| Yield interval | 25 ms |
-| Pemeriksaan cancellation | 25 ms |
-| Batas suite | 30.000 ms |
-| Maksimum test case | 20 |
-| Batas output per case | 100.000 karakter |
-| Eksekusi case | Berurutan, satu runtime per suite |
+| Bagian                   | Konfigurasi                       |
+| ------------------------ | --------------------------------- |
+| Skulpt                   | `1.2.0`, URL dan SRI dipin        |
+| Mode bahasa              | Python 3 (`Sk.python3`)           |
+| Batas per eksekusi       | 10.000 ms                         |
+| Yield interval           | 25 ms                             |
+| Pemeriksaan cancellation | 25 ms                             |
+| Batas suite              | 30.000 ms                         |
+| Maksimum test case       | 20                                |
+| Batas output per case    | 100.000 karakter                  |
+| Eksekusi case            | Berurutan, satu runtime per suite |
 
 Batas per-eksekusi Skulpt dan batas suite runner merupakan dua mekanisme berbeda. Jangan menyebut batas suite sebagai hard timeout sebelum cancellation untuk seluruh jenis suspension terbukti efektif.
 
-## 4. Matriks QA browser yang masih diperlukan
+## 4. Matriks QA browser pada saat audit awal
 
-| ID | Skenario | Hasil yang diharapkan / dicatat |
-|---|---|---|
-| RT-01 | Case isolation: jalankan beberapa case dengan source yang menginisialisasi variabel global bernama sama dan mencetak nilainya | Setiap case menghasilkan nilai awal yang sama; tidak ada state `__main__` yang bocor. |
-| RT-02 | `input()` dengan fixture yang cukup | Prompt masuk ke output, fixture dikonsumsi berurutan, nilai fixture tidak otomatis di-echo. |
-| RT-03 | Jumlah pemanggilan `input()` melebihi fixture | Case berstatus `input_exhausted`; case berikutnya tetap diproses. |
-| RT-04 | Syntax error dan runtime error Python | Error ditampilkan sebagai hasil case; runner tetap dapat melanjutkan ke case berikutnya. |
-| RT-05 | `while True: pass` | Per-case limit menghasilkan `timeout`; browser tetap responsif. |
-| RT-06 | Stop ketika `while True: pass` berjalan | Stop diproses secara kooperatif; suite berstatus `cancelled`, case tersisa `skipped`. |
-| RT-07 | `time.sleep(3)`, lalu Stop ketika tidur | Catat waktu respons Stop, output setelah sleep, dan status akhir untuk mengonfirmasi R-01. |
-| RT-08 | Output lebih dari 100.000 karakter | Case berhenti dengan status `output_limit`; output tidak tumbuh tanpa batas. |
-| RT-09 | Blokir request `cdn.jsdelivr.net`, lalu jalankan test | UI melaporkan runtime gagal dimuat, tidak menandai test lulus, dan halaman tetap dapat dipulihkan setelah blokir dilepas/reload. |
+| ID    | Skenario                                                                                                                      | Hasil yang diharapkan / dicatat                                                                                                  |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| RT-01 | Case isolation: jalankan beberapa case dengan source yang menginisialisasi variabel global bernama sama dan mencetak nilainya | Setiap case menghasilkan nilai awal yang sama; tidak ada state `__main__` yang bocor.                                            |
+| RT-02 | `input()` dengan fixture yang cukup                                                                                           | Prompt masuk ke output, fixture dikonsumsi berurutan, nilai fixture tidak otomatis di-echo.                                      |
+| RT-03 | Jumlah pemanggilan `input()` melebihi fixture                                                                                 | Case berstatus `input_exhausted`; case berikutnya tetap diproses.                                                                |
+| RT-04 | Syntax error dan runtime error Python                                                                                         | Error ditampilkan sebagai hasil case; runner tetap dapat melanjutkan ke case berikutnya.                                         |
+| RT-05 | `while True: pass`                                                                                                            | Per-case limit menghasilkan `timeout`; browser tetap responsif.                                                                  |
+| RT-06 | Stop ketika `while True: pass` berjalan                                                                                       | Stop diproses secara kooperatif; suite berstatus `cancelled`, case tersisa `skipped`.                                            |
+| RT-07 | `time.sleep(3)`, lalu Stop ketika tidur                                                                                       | Catat waktu respons Stop, output setelah sleep, dan status akhir untuk mengonfirmasi R-01.                                       |
+| RT-08 | Output lebih dari 100.000 karakter                                                                                            | Case berhenti dengan status `output_limit`; output tidak tumbuh tanpa batas.                                                     |
+| RT-09 | Blokir request `cdn.jsdelivr.net`, lalu jalankan test                                                                         | UI melaporkan runtime gagal dimuat, tidak menandai test lulus, dan halaman tetap dapat dipulihkan setelah blokir dilepas/reload. |
 
-## 5. Keputusan sementara
+## 5. Keputusan sementara pada saat audit awal
 
 Belum ada perubahan source yang direkomendasikan sebelum RT-07 direproduksi pada browser. Jangan mengganti konfigurasi timer Skulpt atau mengklaim hard-stop sebagai solusi tanpa tes: perubahan pada scheduler global dapat memengaruhi fungsi standar lain yang juga memakai timer.
 
-PC-RUNTIME-001 tetap **In Progress** sampai matriks minimum—terutama RT-01, RT-02/03, RT-05/06, RT-07, RT-08, dan RT-09—dilengkapi dengan hasil aktual. Temuan, mitigasi, dan batas yang diterima kemudian dicatat pada bagian ini.
+Pada 12 Desember 2026, audit PC-RUNTIME-001 ditutup dengan status **Done** dalam batas bukti yang dijelaskan pada [laporan QA dan penutupan](AUDIT-RUNTIME-QA-2026-12-12.md). Kesenjangan automated browser integration test dengan Skulpt CDN aktual dipisahkan sebagai tindak lanjut P2 **PC-RUNTIME-INT-001**.
 
 ## 6. Referensi source
+
+**Catatan status:** dokumen ini mempertahankan temuan dan rencana uji pada tanggal audit awal. Hasil QA dan keputusan penutupan 12 Desember 2026 tercatat pada [AUDIT-RUNTIME-QA-2026-12-12.md](AUDIT-RUNTIME-QA-2026-12-12.md).
 
 - [Python Challenge runner](../../src/scripts/python-challenge/runner.mjs)
 - [Python Challenge runner controller](../../src/scripts/python-challenge/runner-controller.mjs)

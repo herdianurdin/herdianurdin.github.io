@@ -2,6 +2,67 @@
 
 Catatan ini merangkum perubahan yang sudah masuk ke branch. Rincian keputusan dan proses implementasi historis tetap disimpan dalam [development log archive](DEVELOPMENT-LOG-ARCHIVE.md).
 
+## 2026-12-13 — PC-SEO-001 technical SEO verification
+
+- Closed PC-SEO-001 after the owner-confirmed local build verification and live production SEO check.
+- Local `npm run build` includes `npm run verify`: sitemap/canonical/hreflang, page metadata uniqueness, internal routes, and structured-data checks.
+- Production verification: 54/54 sitemap URLs returned HTTP 200 and passed required metadata/canonical checks; 38/38 article pages had BlogPosting; 36/36 unique OG images were valid; unknown route returned HTTP 404; zero warnings and failures.
+- Search Console indexing and organic search performance were not assessed; this remains a separate P2 follow-up (`PC-SEO-EXT-001`) and is not implied by crawler results.
+## 2026-12-12 — PC-PERF-001 performance baseline
+
+- Recorded three-sample catalog navigation measurements for cache-active and cache-disabled conditions (DOMContentLoaded, Load, and FCP).
+- No source optimization was justified by the measured scenario; PC-PERF-001 was closed with an explicit scope limitation.
+- Detail pages, mobile devices, editor readiness, and Skulpt cold/warm runtime measurements remain unmeasured and are tracked as P2 follow-up `PC-PERF-EXT-001`.
+## 2026-12-12 — PC-RUNTIME-001 runtime reliability review
+
+### Runtime reliability
+
+- Closed PC-RUNTIME-001 after reviewing the shared Skulpt adapter, Python Challenge runner, runtime loader, automated tests, and owner-confirmed browser QA.
+- Verified cancellation handling for pending `Sk.promise` suspensions: Stop does not resume the Python continuation after cancellation, while normal Promise completion remains supported.
+- Recorded the remaining lack of automated end-to-end browser coverage using the actual pinned Skulpt CDN as a separate P2 follow-up (`PC-RUNTIME-INT-001`).
+
+### QA status
+
+- Owner-confirmed browser QA: per-case timeout, manual Stop on an infinite loop, Stop during `time.sleep()`, and CDN failure recovery.
+- Output-cap behavior was previously confirmed on the shared Python Playground runtime; Python Challenge runner unit tests also cover `output_limit` classification.
+- Owner-reported full test suite: 262 tests passed. See [AUDIT-RUNTIME-QA-2026-12-12.md](../../backlog/python-challenge/AUDIT-RUNTIME-QA-2026-12-12.md) for evidence boundaries and the closure decision.
+
+## 2026-12-12 — PC-SEC-001 security and privacy review
+
+### Added
+
+- Added Indonesian and English notices explaining that Skulpt runs on the browser main thread without process isolation or a hard memory quota.
+- Added Indonesian and English privacy notices explaining that IndexedDB records and JSON/ZIP backups are not encrypted by the application and should not contain sensitive credentials.
+
+### Security and privacy decision
+
+- PC-SEC-001 closed as Done with the two documented residual risks accepted for the current release. This is a scoped product-risk decision, not a claim that the runtime is a secure sandbox or that local data is encrypted.
+- Manual QA report: [AUDIT-SEC-QA-2026-12-12.md](../../backlog/python-challenge/AUDIT-SEC-QA-2026-12-12.md).
+
+### QA status
+
+- Owner-reported regression suite: 262 tests passed; `npm run build` and `npm run preview` completed safely; bilingual notice display and responsive checks were confirmed safe.
+- Import-result modal feedback remains a separate UX backlog candidate.
+
+## 2026-12-13 — PC-CONTENT-001 content quality review
+
+### Verified
+
+- Reviewed all 13 challenge JSON files, bilingual statements/instructions, sequence, metadata, and 32 public test cases.
+- The project-owner-run browser verifier used the pinned Skulpt 1.2.0 CDN assets and repository SRI values with reference solutions and source ZIP fixtures.
+- All 32 test cases passed exact stdout and input-consumption checks: **32/32 PASS, 0 failed**.
+
+### Decision
+
+- Closed `PC-CONTENT-001` as Done within the review and reference-output verification scope.
+- Deferred CQA-01 through CQA-05 as P2 follow-up `PC-CONTENT-REMED-001`.
+- No challenge JSON, starter code, fixtures, expected outputs, or `challengeVersion` values were changed.
+
+### Evidence boundary
+
+- The verifier exercised actual Skulpt 1.2.0 in the browser, but used reference solutions; it was not a full end-to-end test of the Python Challenge UI, application runner/controller, persistence, or user-authored solutions.
+- See [AUDIT-CONTENT-REVIEW-2026-12-13.md](../../backlog/python-challenge/AUDIT-CONTENT-REVIEW-2026-12-13.md).
+
 ## 2026-12-06 — Stage 7.4
 
 **Checkpoint:** `e99e8c4ad8d21c995db3efa5c8f362062ee28fdd` (`feat(python-challenge): add sequential progression and result dialogs`).

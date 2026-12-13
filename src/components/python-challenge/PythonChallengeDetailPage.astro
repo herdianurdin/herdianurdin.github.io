@@ -420,6 +420,8 @@ const formatTag = (tag: string) => tagLabels[tag as keyof typeof tagLabels] ?? t
       </div>
       <p data-info-storage-copy data-state="loading" class="border-l-4 border-brand-cyan bg-surface-panel p-3 text-sm leading-relaxed text-neutral-200" role="status" aria-live="polite">{t.storageStatusLoading}</p>
       <p class="text-sm leading-relaxed text-neutral-300">{t.executionNotice}</p>
+      <p class="border-l-4 border-brand-danger bg-surface-panel p-3 text-sm leading-relaxed text-neutral-200">{t.executionSecurityNotice}</p>
+      <p class="border-l-4 border-brand-cyan bg-surface-panel p-3 text-sm leading-relaxed text-neutral-200">{t.privacyNotice}</p>
       <div class="flex justify-end">
         <button type="button" data-dialog-close class="ui-button ui-button--secondary min-h-11">{t.closeDialog}</button>
       </div>

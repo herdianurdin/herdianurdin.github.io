@@ -90,6 +90,8 @@ test("detail page exposes public cases and connects the Run All Tests controls",
   assert.match(runnerController, /void runner\.stop\(\)/);
   assert.doesNotMatch(runnerController, /data-stop-tests/);
   assert.match(source, /pythonPlaygroundRuntimeAssets\.codeMirror/);
+  assert.match(source, /\{t\.executionSecurityNotice\}/);
+  assert.match(source, /\{t\.privacyNotice\}/);
 });
 
 test("Python Challenge uses a separate UI entry and does not import the Playground controller", () => {

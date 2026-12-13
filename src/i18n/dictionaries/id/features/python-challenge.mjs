@@ -68,6 +68,8 @@ export const idPythonChallenge = {
   messageSkippedCancelled: "Tidak dijalankan karena eksekusi dihentikan.",
   messageRuntimeUnavailable: "Tidak dijalankan karena Python runtime gagal dimuat.",
   executionNotice: "Test publik berjalan di browser menggunakan Skulpt 1.2.0 (batas 10 detik per test case, 30 detik per rangkaian). Tombol Hentikan bekerja pada loop/input yang kooperatif; operasi yang memblokir browser mungkin tidak berhenti seketika. Skulpt tidak identik CPython; hasil ini untuk latihan, bukan sertifikasi.",
+  executionSecurityNotice: "Kode Python berjalan melalui Skulpt pada thread utama tab browser, bukan dalam proses terpisah atau sandbox keamanan yang terisolasi. Batas waktu dan tombol Hentikan tidak memberi batas memori keras; kode yang memakai sumber daya berlebihan dapat membuat tab lambat atau tidak responsif.",
+  privacyNotice: "Progres dan solusi disimpan di IndexedDB browser tanpa enkripsi oleh aplikasi. Backup JSON/ZIP juga tidak dienkripsi oleh aplikasi; JSON dapat dibaca langsung dan isi ZIP dapat diekstrak. Jangan sertakan password, token, atau data sensitif. Skrip dari origin situs yang sama dapat mengakses penyimpanan ini.",
   outputPlaceholder: "Hasil setiap test case akan tampil di sini setelah kode dijalankan.",
   progressHeading: "Progress Belajar",
   availableChallengesLabel: "Tantangan Tersedia",
