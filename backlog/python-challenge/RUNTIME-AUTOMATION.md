@@ -1,0 +1,49 @@
+# Backlog Automated Browser Testing — PC-RUNTIME-AUTO-001
+
+**Status:** Todo
+**Prioritas:** P2
+**Target:** branch `feat/python-challenge`
+
+## 1. Latar belakang
+
+Browser integration smoke QA dengan Skulpt `1.2.0` aktual telah dikonfirmasi lulus oleh pemilik proyek dan ditutup sebagai `PC-RUNTIME-INT-001`. Namun, pemeriksaan tree repository menunjukkan belum ada test browser E2E khusus maupun workflow CI yang dapat menjalankan ulang skenario tersebut secara otomatis.
+
+Item ini memisahkan keberhasilan QA browser yang sudah dikonfirmasi dari kebutuhan otomasi regresi yang dapat diulang oleh kontributor dan CI.
+
+## 2. Tujuan
+
+Menyediakan automated browser E2E test yang menjalankan halaman Python Challenge sebenarnya, memuat Skulpt `1.2.0` dan standard library aktual sesuai konfigurasi URL/SRI repository, memakai UI editor dan tombol Run, lalu memverifikasi hasil runtime dan persistence.
+
+## 3. Cakupan minimum
+
+| ID | Skenario | Acceptance criteria |
+|---|---|---|
+| AUTO-01 | Positive path | Browser membuka challenge pertama, memuat Skulpt dan standard library aktual, menjalankan source melalui editor dan tombol Run, memeriksa exact output, serta memastikan record IndexedDB berstatus `completed`. |
+| AUTO-02 | CDN failure path | Test memblokir request Skulpt, lalu memastikan UI menampilkan runtime error, challenge tidak disimpan sebagai completed, dan tombol menuju challenge berikutnya tidak muncul. |
+| AUTO-03 | Reproducibility | Test dapat dijalankan dari instruksi lokal dan dari workflow GitHub Actions pada branch/PR yang relevan. |
+| AUTO-04 | Evidence quality | Versi browser tooling dipin; kegagalan setup tidak boleh membuat test diam-diam berstatus skipped dalam CI; hasil dan batas cakupan dicatat. |
+
+## 4. Batas dan prinsip implementasi
+
+- Gunakan browser automation tool yang sesuai dengan ekosistem Node/Astro repository; evaluasi dependency yang ada sebelum menambah paket.
+- Jalankan terhadap production build melalui `astro preview` atau cara setara yang benar-benar menyajikan hasil build.
+- Positive path harus memuat runtime aktual dari asset Skulpt yang dipin. Jangan mengganti `window.Sk` dengan mock pada test ini.
+- Isolasi state antar test menggunakan browser context/profile terpisah dan bersihkan IndexedDB yang dibuat test.
+- Catat bahwa CDN eksternal merupakan dependency jaringan. Bedakan kegagalan jaringan/CDN dari kegagalan aplikasi.
+- Jangan mengubah challenge JSON, `challengeVersion`, runtime, atau production workflow deploy kecuali dibutuhkan dan disetujui melalui audit perubahan tersendiri.
+
+## 5. Definition of Done
+
+1. Test source dan workflow CI ditambahkan ke repository.
+2. Test lokal berjalan dengan instruksi yang terdokumentasi.
+3. AUTO-01 sampai AUTO-04 lulus pada minimal satu run workflow yang dapat diakses di GitHub.
+4. Test tidak bergantung pada mock runtime pada positive path.
+5. Changelog, roadmap, dan dokumentasi diperbarui dengan hasil aktual; status hanya menjadi Done setelah bukti run tersedia.
+
+## 6. Referensi
+
+- [Browser integration QA yang sudah ditutup](AUDIT-RUNTIME-INT-2026-12-13.md)
+- [Audit runtime QA](AUDIT-RUNTIME-QA-2026-12-12.md)
+- [Konfigurasi asset runtime](../../src/config/integrations/python-playground.ts)
+- [Runtime loader](../../src/scripts/python-challenge/runtime-loader.mjs)
+- [Python Challenge runner](../../src/scripts/python-challenge/runner-controller.mjs)

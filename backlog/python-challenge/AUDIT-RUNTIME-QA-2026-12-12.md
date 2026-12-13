@@ -21,12 +21,11 @@ Adapter menggunakan custom suspension handler untuk `Sk.promise` yang terikat pa
 
 Test adapter mencakup dua kontrak: pembatalan pending Promise tidak me-resume Python meskipun Promise kemudian settle; Promise normal tetap di-resume dan hasilnya dipertahankan. Implementasi ini membatalkan kelanjutan Python, bukan menjamin resource eksternal yang tidak mendukung abort ikut dihentikan.
 
-### R-02 — Belum ada automated browser integration test dengan Skulpt CDN aktual
+### R-02 — Belum ada automated browser integration test yang tersimpan di repository
 
-**Status:** Celah cakupan yang diketahui; diterima sebagai tindak lanjut P2, bukan bug runtime yang terbukti.
+**Status:** QA browser positif/negatif telah ditutup melalui `PC-RUNTIME-INT-001`; celah otomasi berulang tetap terbuka sebagai P2 `PC-RUNTIME-AUTO-001`.
 
-Test runner, adapter, dan loader memakai runtime/DOM mock. Test tersebut menguji kontrak internal dan alur orkestrasi, tetapi bukan pengganti satu suite end-to-end otomatis yang memuat Skulpt `1.2.0` aktual di browser. QA manual yang dikonfirmasi pemilik proyek membantu menutup risiko praktis untuk skenario kritis, tetapi tidak menghilangkan celah otomasi ini.
-
+Test runner, adapter, dan loader memakai runtime/DOM mock. Pemilik proyek kemudian mengonfirmasi browser QA dengan Skulpt `1.2.0` aktual untuk alur eksekusi UI, exact output, penyimpanan completion di IndexedDB, serta kegagalan CDN. Hasil browser QA tersebut dicatat pada `AUDIT-RUNTIME-INT-2026-12-13.md`. Namun, pada tree repository yang diperiksa tidak ditemukan test browser E2E dan workflow khusus yang dapat menjalankan ulang skenario tersebut secara otomatis. Karena itu, QA browser yang selesai tidak disamakan dengan otomasi regresi yang masih perlu dibuat.
 ### R-03 — Isolasi antar-test case
 
 **Status:** Didukung review source Skulpt `1.2.0` dan pola eksekusi runner.
@@ -68,7 +67,7 @@ Pemilik proyek sebelumnya melaporkan **262 test lulus tanpa error** untuk keselu
 
 **Keputusan:** PC-RUNTIME-001 ditandai **Done**. R-01 telah diremediasi; RT-05, RT-06, RT-07, dan RT-09 telah dikonfirmasi melalui QA browser; RT-08 diterima berdasarkan bukti shared-runtime terdahulu dan test runner; RT-01 sampai RT-04 memiliki bukti review source/test otomatis dengan batas mock yang dijelaskan di atas.
 
-**Tindak lanjut P2:** buat automated browser integration test yang memuat Skulpt `1.2.0` aktual dan menjalankan alur Python Challenge end-to-end. Tindak lanjut ini dilacak terpisah sebagai `PC-RUNTIME-INT-001`; tidak mengubah keputusan bahwa audit PC-RUNTIME-001 telah selesai dalam batas lingkup yang disepakati.
+**Tindak lanjut P2:** buat automated browser E2E test yang memuat Skulpt `1.2.0` aktual dan menjalankan alur Python Challenge end-to-end. Tindak lanjut ini dilacak sebagai `PC-RUNTIME-AUTO-001`. QA browser positif/negatif yang dikonfirmasi pemilik proyek telah ditutup terpisah sebagai `PC-RUNTIME-INT-001`.
 
 ## 7. Referensi
 

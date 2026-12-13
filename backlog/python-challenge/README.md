@@ -2,13 +2,17 @@
 
 Backlog ini mencatat pekerjaan lanjutan setelah Stage 7.4. Audit dilakukan per domain dengan status berdasarkan bukti source, automated tests, dan QA manual. Penutupan audit individual tidak otomatis menyatakan seluruh proyek production-ready.
 
-Temuan `PC-DATA-002` (ketidaksesuaian batas 512 KiB per solusi) dan `PC-RUNTIME-002` (mode bahasa Skulpt implisit) telah diselesaikan pada checkpoint `0813d0c`. Audit `PC-DATA-001`, `PC-RUNTIME-001`, `PC-A11Y-001`, dan `PC-SEC-001` telah ditutup berdasarkan hasil verifikasi masing-masing. Tindak lanjut automated browser integration test Skulpt aktual tetap dicatat terpisah sebagai `PC-RUNTIME-INT-001` dengan prioritas P2.
+Temuan `PC-DATA-002` (ketidaksesuaian batas 512 KiB per solusi) dan `PC-RUNTIME-002` (mode bahasa Skulpt implisit) telah diselesaikan pada checkpoint `0813d0c`. Audit `PC-DATA-001`, `PC-RUNTIME-001`, `PC-A11Y-001`, dan `PC-SEC-001` telah ditutup berdasarkan hasil verifikasi masing-masing. QA integrasi browser aktual (`PC-RUNTIME-INT-001`) telah ditutup berdasarkan hasil yang dikonfirmasi pemilik proyek. Otomasi browser yang dapat dijalankan ulang dari repository belum tersedia dan dicatat sebagai `PC-RUNTIME-AUTO-001` (P2).
 
 Audit `PC-CONTENT-001` ditutup pada 13 Desember 2026 setelah review 13 challenge dan verifikasi 32/32 test case pada Skulpt 1.2.0 aktual. Lima rekomendasi editorial P2 tidak diubah otomatis dan dipisahkan ke `PC-CONTENT-REMED-001`.
 
-## Status PC-RUNTIME-INT-001
+## QA Browser PC-RUNTIME-INT-001
 
-**Done — 13 Desember 2026.** Pengujian browser positif dan negatif dengan Skulpt 1.2.0 aktual telah dikonfirmasi lulus oleh pemilik proyek. Rincian hasil dan batas bukti: [audit penutupan](AUDIT-RUNTIME-INT-2026-12-13.md).
+**Done — 13 Desember 2026.** Pengujian browser positif dan negatif dengan Skulpt 1.2.0 aktual telah dikonfirmasi lulus oleh pemilik proyek. Rincian hasil dan batas bukti: [audit penutupan](AUDIT-RUNTIME-INT-2026-12-13.md). Penutupan ini mencatat QA browser, bukan keberadaan test E2E otomatis yang tersimpan di repository.
+
+## Tindak Lanjut PC-RUNTIME-AUTO-001
+
+**Todo — P2.** Buat test browser E2E yang dapat dijalankan ulang secara lokal dan melalui GitHub Actions, menggunakan halaman Python Challenge, Skulpt 1.2.0 aktual, UI runner, serta pemeriksaan persistence dan kegagalan CDN. Detail acceptance criteria: [RUNTIME-AUTOMATION.md](RUNTIME-AUTOMATION.md).
 ## Paket pekerjaan
 
 - [Dokumentasi](DOCUMENTATION.md): arsitektur aktif, schema, panduan authoring, dan test case.
@@ -25,6 +29,7 @@ Audit `PC-CONTENT-001` ditutup pada 13 Desember 2026 setelah review 13 challenge
 - [Audit data integrity](AUDIT-DATA-2026-12-09.md): temuan awal PC-DATA-001 pada autosave, backup/restore, dan konflik import.
 - [Audit aksesibilitas](AUDIT-A11Y-2026-12-10.md): hasil review source dan QA manual PC-A11Y-001.
 - [Audit runtime QA dan penutupan](AUDIT-RUNTIME-QA-2026-12-12.md): hasil browser, regression test, batas bukti, dan tindak lanjut integration test Skulpt aktual.
+- [Backlog automated browser testing](RUNTIME-AUTOMATION.md): acceptance criteria untuk test E2E yang dapat dijalankan ulang pada CI.
 - [Audit SEO](AUDIT-SEO-2026-12-11.md): review route ID/EN, metadata, canonical, hreflang, sitemap, dan pemeriksaan live PC-SEO-001.
 - [Audit performa](AUDIT-PERF-2026-12-11.md): review statis, metodologi, dan matriks baseline PC-PERF-001.
 - [Audit kualitas konten](AUDIT-CONTENT-2026-12-11.md): review statis 13 challenge dan tindak lanjut PC-CONTENT-001.

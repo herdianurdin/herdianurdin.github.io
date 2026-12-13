@@ -1,5 +1,5 @@
 # Python Challenge — Changelog
-## 2026-12-13 — PC-RUNTIME-INT-001 automated browser integration
+## 2026-12-13 — PC-RUNTIME-INT-001 browser integration QA
 
 ### Verified
 
@@ -9,7 +9,8 @@
 
 ### Decision and scope
 
-- Menutup `PC-RUNTIME-INT-001` sebagai Done.
+- Menutup `PC-RUNTIME-INT-001` sebagai Done untuk browser integration smoke QA yang dikonfirmasi pemilik proyek.
+- Automated browser E2E test yang dapat dijalankan ulang dari repository/CI belum tersedia; tindak lanjut dipisahkan ke `PC-RUNTIME-AUTO-001` (P2).
 - Penutupan ini terbatas pada smoke test integrasi browser untuk runtime, UI runner, dan persistence. Hasilnya tidak menyatakan seluruh 13 challenge telah diuji melalui UI end-to-end.
 - Run ID atau URL GitHub Actions tidak dicatat karena tidak disertakan dalam konfirmasi pengujian.
 

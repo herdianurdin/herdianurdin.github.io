@@ -1,4 +1,4 @@
-# Penutupan Automated Browser Integration — PC-RUNTIME-INT-001
+# Penutupan Browser Integration QA — PC-RUNTIME-INT-001
 
 **Tanggal:** 13 Desember 2026
 **Status:** Done
@@ -24,13 +24,14 @@ Seluruh hasil berikut dikonfirmasi telah dijalankan dan lulus oleh pemilik proye
 
 ## 3. Keputusan penutupan
 
-**PC-RUNTIME-INT-001 ditutup sebagai Done pada 13 Desember 2026.** Dasar penutupan adalah konfirmasi pemilik proyek bahwa seluruh pemeriksaan positif dan negatif di atas telah dijalankan di browser dan lulus.
+**PC-RUNTIME-INT-001 ditutup sebagai Done pada 13 Desember 2026 sebagai browser integration smoke QA.** Dasar penutupan adalah konfirmasi pemilik proyek bahwa seluruh pemeriksaan positif dan negatif di atas telah dijalankan di browser dan lulus. Penutupan ini tidak mengklaim bahwa test E2E otomatis sudah disimpan atau dijalankan melalui CI.
 
 ## 4. Batas bukti
 
 - Hasil ini mencakup smoke test integrasi browser pada alur pemuatan runtime, eksekusi melalui UI, pembandingan output, persistence IndexedDB, dan penanganan kegagalan CDN.
 - Hasil ini tidak menyatakan seluruh 13 challenge atau seluruh test case telah diuji end-to-end melalui UI.
 - Catatan ini berdasarkan konfirmasi pemilik proyek. Tidak ada run ID atau URL GitHub Actions yang disertakan, sehingga laporan ini tidak mengklaim verifikasi independen atas workflow CI.
+- Pada tree repository yang diperiksa di commit penutupan, tidak ditemukan test browser khusus maupun workflow E2E. Oleh karena itu, QA yang ditutup di sini dipisahkan dari pekerjaan otomasi berulang `PC-RUNTIME-AUTO-001`.
 - Penutupan ini tidak mengubah batas keamanan runtime Skulpt client-side yang sudah dijelaskan pada audit keamanan.
 
 ## 5. Referensi
