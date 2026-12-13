@@ -1,4 +1,17 @@
 # Python Challenge — Changelog
+## 2026-12-13 — PC-RUNTIME-INT-001 automated browser integration
+
+### Verified
+
+- Pemilik proyek mengonfirmasi browser memuat Skulpt 1.2.0 dan standard library aktual, menjalankan kode melalui editor dan tombol Run, memeriksa kesesuaian output, serta memastikan progress tersimpan sebagai `completed` di IndexedDB.
+- Pada jalur kegagalan, CDN Skulpt diblokir; aplikasi menampilkan runtime error, challenge tidak dinyatakan selesai, dan tombol menuju challenge berikutnya tidak muncul.
+- Seluruh pemeriksaan positif dan negatif di atas dikonfirmasi lulus oleh pemilik proyek pada 13 Desember 2026.
+
+### Decision and scope
+
+- Menutup `PC-RUNTIME-INT-001` sebagai Done.
+- Penutupan ini terbatas pada smoke test integrasi browser untuk runtime, UI runner, dan persistence. Hasilnya tidak menyatakan seluruh 13 challenge telah diuji melalui UI end-to-end.
+- Run ID atau URL GitHub Actions tidak dicatat karena tidak disertakan dalam konfirmasi pengujian.
 
 Catatan ini merangkum perubahan yang sudah masuk ke branch. Rincian keputusan dan proses implementasi historis tetap disimpan dalam [development log archive](DEVELOPMENT-LOG-ARCHIVE.md).
 

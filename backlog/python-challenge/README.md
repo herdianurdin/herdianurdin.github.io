@@ -6,6 +6,9 @@ Temuan `PC-DATA-002` (ketidaksesuaian batas 512 KiB per solusi) dan `PC-RUNTIME-
 
 Audit `PC-CONTENT-001` ditutup pada 13 Desember 2026 setelah review 13 challenge dan verifikasi 32/32 test case pada Skulpt 1.2.0 aktual. Lima rekomendasi editorial P2 tidak diubah otomatis dan dipisahkan ke `PC-CONTENT-REMED-001`.
 
+## Status PC-RUNTIME-INT-001
+
+**Done — 13 Desember 2026.** Pengujian browser positif dan negatif dengan Skulpt 1.2.0 aktual telah dikonfirmasi lulus oleh pemilik proyek. Rincian hasil dan batas bukti: [audit penutupan](AUDIT-RUNTIME-INT-2026-12-13.md).
 ## Paket pekerjaan
 
 - [Dokumentasi](DOCUMENTATION.md): arsitektur aktif, schema, panduan authoring, dan test case.
