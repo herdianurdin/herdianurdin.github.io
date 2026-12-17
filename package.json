@@ -8,6 +8,7 @@
     "build": "npm run validate && astro check && astro build && npm run verify",
     "preview": "astro preview --host",
     "test": "node --test tests/*.test.mjs",
+    "test:e2e:python-challenge": "playwright test --config=playwright.config.ts",
     "validate": "npm run test && npm run validate:content && npm run validate:article-links",
     "validate:content": "node scripts/check-content-relations.mjs",
     "validate:article-links": "node scripts/check-internal-links.mjs",
