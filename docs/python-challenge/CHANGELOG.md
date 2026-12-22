@@ -1,4 +1,20 @@
 # Python Challenge — Changelog
+
+## 2026-12-23 — PC-RUNTIME-AUTO-001 local browser E2E
+
+### Added
+
+- Menambahkan automated browser E2E Playwright untuk halaman Python Challenge melalui production build dan `astro preview`.
+- AUTO-01 menguji pemuatan Skulpt `1.2.0` serta standard library aktual, eksekusi source melalui editor UI, exact output, dialog hasil, dan persistence `completed` pada IndexedDB.
+- AUTO-02 menguji kegagalan pemuatan script Skulpt, pesan runtime error, dan memastikan progres tidak berubah menjadi `completed`.
+- Menambahkan instruksi script lokal `npm run test:e2e:python-challenge`; browser Chromium dipasang melalui `npx playwright install chromium`.
+
+### Verification
+
+- Hasil lokal yang dikonfirmasi pemilik proyek: **2/2 passed** pada satu run dan **6/6 passed** pada tiga pengulangan.
+- Test memakai runtime aktual pada positive path, bukan mock Skulpt.
+- Verifikasi ini belum mencakup GitHub Actions. `PC-RUNTIME-AUTO-001` tetap In Progress sampai workflow CI dan seluruh acceptance criteria diverifikasi.
+
 ## 2026-12-13 — PC-RUNTIME-INT-001 browser integration QA
 
 ### Verified

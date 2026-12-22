@@ -1,6 +1,6 @@
 # Backlog Automated Browser Testing — PC-RUNTIME-AUTO-001
 
-**Status:** Todo
+**Status:** In Progress
 **Prioritas:** P2
 **Target:** branch `feat/python-challenge`
 
@@ -40,7 +40,25 @@ Menyediakan automated browser E2E test yang menjalankan halaman Python Challenge
 4. Test tidak bergantung pada mock runtime pada positive path.
 5. Changelog, roadmap, dan dokumentasi diperbarui dengan hasil aktual; status hanya menjadi Done setelah bukti run tersedia.
 
-## 6. Referensi
+## 6. Progress implementasi — 23 Desember 2026
+
+### Implemented and verified locally
+
+- Menambahkan konfigurasi Playwright Test dengan versi dependency dipin ke `@playwright/test@1.66.0`, browser Chromium, dan server uji `astro preview` terhadap production build.
+- Menambahkan `e2e/python-challenge/runtime.spec.ts` dengan dua skenario: AUTO-01 positive path dan AUTO-02 CDN failure path.
+- AUTO-01 menggunakan editor UI sebenarnya, memuat asset Skulpt `1.2.0` dan standard library aktual, memeriksa output, hasil dialog, serta record IndexedDB `completed`.
+- AUTO-02 memblokir request script Skulpt dan memeriksa runtime error, status progress `in_progress`, serta tidak adanya penanda selesai maupun tombol tantangan berikutnya.
+- Perbaikan helper input CodeMirror menggunakan interaksi keyboard melalui UI, bukan mengakses properti internal editor.
+- Hasil lokal yang dikonfirmasi pemilik proyek: **2/2 passed** pada run biasa dan **6/6 passed** menggunakan `--repeat-each=3`.
+
+### Remaining work / evidence boundary
+
+- AUTO-01 dan AUTO-02 telah lulus di lingkungan lokal; hasil ini belum membuktikan workflow GitHub Actions.
+- AUTO-03 masih terbuka sampai workflow CI dijalankan dan hasil run dapat diperiksa.
+- AUTO-04 sebagian terpenuhi melalui dependency yang dipin, preflight CDN yang gagal secara eksplisit (tanpa skip), dan output/trace Playwright lokal. Pengumpulan artifact serta bukti CI masih perlu diverifikasi.
+- Karena CI dan seluruh acceptance criteria belum diverifikasi, `PC-RUNTIME-AUTO-001` tetap **In Progress**, bukan Done.
+
+## 7. Referensi
 
 - [Browser integration QA yang sudah ditutup](AUDIT-RUNTIME-INT-2026-12-13.md)
 - [Audit runtime QA](AUDIT-RUNTIME-QA-2026-12-12.md)

@@ -22,7 +22,7 @@ Roadmap ini adalah urutan kerja yang disepakati untuk meningkatkan tata kelola d
 | PC-DATA-002 | Samakan kebijakan ukuran source antara penyimpanan dan jalur ekspor | P1 | Done |
 | PC-RUNTIME-001 | Audit perilaku Skulpt aktual di browser, timeout, stop, dan isolasi test case | P0 | Done |
 | PC-RUNTIME-INT-001 | Verifikasi integrasi browser aktual Python Challenge dengan Skulpt 1.2.0 (smoke test positif dan negatif) | P2 | Done |
-| PC-RUNTIME-AUTO-001 | Tambahkan automated browser E2E test yang dapat dijalankan ulang di CI dengan Skulpt 1.2.0 aktual | P2 | Todo |
+| PC-RUNTIME-AUTO-001 | Tambahkan automated browser E2E test yang dapat dijalankan ulang di CI dengan Skulpt 1.2.0 aktual | P2 | In Progress |
 | PC-RUNTIME-002 | Tetapkan mode bahasa Skulpt secara eksplisit untuk runtime Python | P1 | Done |
 
 ## Tahap C — Quality audits
