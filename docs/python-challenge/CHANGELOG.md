@@ -15,6 +15,20 @@
 - Test memakai runtime aktual pada positive path, bukan mock Skulpt.
 - Verifikasi ini belum mencakup GitHub Actions. `PC-RUNTIME-AUTO-001` tetap In Progress sampai workflow CI dan seluruh acceptance criteria diverifikasi.
 
+## 2026-12-23 — PC-RUNTIME-AUTO-001 GitHub Actions workflow
+
+### Added
+
+- Menambahkan workflow CI terpisah `.github/workflows/python-challenge-e2e.yml`; workflow deployment GitHub Pages tidak diubah.
+- Workflow berjalan pada push ke branch `feat/python-challenge` dan `main`, pull request menuju `main`, atau pemicu manual `workflow_dispatch`.
+- Job memakai Node.js 24, instalasi reproducible dari `package-lock.json`, production build, Chromium dengan dependensi Linux, dan script E2E khusus Python Challenge.
+- Playwright HTML report, screenshot, serta trace diunggah sebagai artifact dengan retensi 14 hari ketika file tersedia.
+
+### Verification boundary
+
+- Workflow baru belum dijalankan atau diverifikasi pada GitHub Actions. Hasil lokal 2/2 dan 6/6 tetap merupakan bukti lokal, bukan bukti CI.
+- `PC-RUNTIME-AUTO-001` tetap In Progress sampai minimal satu workflow run berhasil dan artifact diperiksa.
+
 ## 2026-12-13 — PC-RUNTIME-INT-001 browser integration QA
 
 ### Verified

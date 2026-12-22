@@ -58,6 +58,14 @@ Menyediakan automated browser E2E test yang menjalankan halaman Python Challenge
 - AUTO-04 sebagian terpenuhi melalui dependency yang dipin, preflight CDN yang gagal secara eksplisit (tanpa skip), dan output/trace Playwright lokal. Pengumpulan artifact serta bukti CI masih perlu diverifikasi.
 - Karena CI dan seluruh acceptance criteria belum diverifikasi, `PC-RUNTIME-AUTO-001` tetap **In Progress**, bukan Done.
 
+### GitHub Actions workflow — ditambahkan 23 Desember 2026
+
+- Workflow terpisah tersedia di `.github/workflows/python-challenge-e2e.yml`; workflow deployment `.github/workflows/deploy.yml` tidak diubah.
+- Trigger: push ke `feat/python-challenge` atau `main`, pull request menuju `main`, dan `workflow_dispatch`.
+- Job menjalankan `npm ci`, `npm run build`, memasang Chromium beserta dependensi Linux, lalu menjalankan `npm run test:e2e:python-challenge`.
+- HTML report dan hasil/trace Playwright diunggah sebagai artifact dengan retensi 14 hari jika tersedia.
+- **Belum diverifikasi:** workflow baru belum memiliki hasil run GitHub Actions yang diperiksa. AUTO-03 tetap terbuka; AUTO-04 baru dapat dinilai penuh setelah artifact dan hasil run diverifikasi.
+
 ## 7. Referensi
 
 - [Browser integration QA yang sudah ditutup](AUDIT-RUNTIME-INT-2026-12-13.md)
