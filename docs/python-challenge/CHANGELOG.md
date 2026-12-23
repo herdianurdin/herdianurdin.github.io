@@ -13,7 +13,7 @@
 
 - Hasil lokal yang dikonfirmasi pemilik proyek: **2/2 passed** pada satu run dan **6/6 passed** pada tiga pengulangan.
 - Test memakai runtime aktual pada positive path, bukan mock Skulpt.
-- Verifikasi ini belum mencakup GitHub Actions. `PC-RUNTIME-AUTO-001` tetap In Progress sampai workflow CI dan seluruh acceptance criteria diverifikasi.
+- Pada saat entri lokal ini dibuat, GitHub Actions belum diverifikasi; bukti dan hasil verifikasi CI dicatat pada entri penutupan terpisah di bagian akhir changelog.
 
 ## 2026-12-23 — PC-RUNTIME-AUTO-001 GitHub Actions workflow
 
@@ -24,10 +24,10 @@
 - Job memakai Node.js 24, instalasi reproducible dari `package-lock.json`, production build, Chromium dengan dependensi Linux, dan script E2E khusus Python Challenge.
 - Playwright HTML report, screenshot, serta trace diunggah sebagai artifact dengan retensi 14 hari ketika file tersedia.
 
-### Verification boundary
+### Verification
 
-- Workflow baru belum dijalankan atau diverifikasi pada GitHub Actions. Hasil lokal 2/2 dan 6/6 tetap merupakan bukti lokal, bukan bukti CI.
-- `PC-RUNTIME-AUTO-001` tetap In Progress sampai minimal satu workflow run berhasil dan artifact diperiksa.
+- GitHub Actions run [Python Challenge Browser E2E #1](https://github.com/herdianurdin/herdianurdin.github.io/actions/runs/51185320637) berhasil pada push ke `feat/python-challenge`, commit `c186af0c172ee0eb1e626fd2de3e7cc6240586c9` (run ID `51185320637`). Seluruh langkah job, termasuk production build dan pemasangan Chromium, sukses.
+- Playwright CI: **2 passed, 0 failed** pada Chromium/Ubuntu. AUTO-01 memuat Skulpt `1.2.0` dan standard library aktual serta memverifikasi output dan IndexedDB `completed`; AUTO-02 memverifikasi runtime error dan progress `in_progress` ketika script CDN diblokir. Artifact `python-challenge-playwright-51185320637-1` berhasil diunggah (197,938 bytes; retensi 14 hari). [Lihat artifact](https://github.com/herdianurdin/herdianurdin.github.io/actions/runs/51185320637/artifacts/17601212635).
 
 ## 2026-12-13 — PC-RUNTIME-INT-001 browser integration QA
 
@@ -159,3 +159,18 @@ Rincian autosave, IndexedDB, ukuran, backup/restore, ZIP, serta QA ada di [Penyi
 ### QA status
 
 Perubahan source dan regression test JSON/ZIP tercatat pada checkpoint di atas. Pemilik proyek mengonfirmasi pekerjaan autosave telah berhasil dilakukan dan patch tambahan untuk round-trip IndexedDB di atas 512 KiB telah diterapkan secara lokal. Hasil akhir test suite/build lokal harus dicatat berdasarkan output aktual; audit data-integrity yang lebih luas tetap terbuka.
+
+## 2026-12-23 — PC-RUNTIME-AUTO-001 CI verification and closure
+
+### Verified
+
+- GitHub Actions run [Python Challenge Browser E2E #1](https://github.com/herdianurdin/herdianurdin.github.io/actions/runs/51185320637) pada branch `feat/python-challenge`, commit `c186af0c172ee0eb1e626fd2de3e7cc6240586c9`, berakhir dengan conclusion **success**.
+- Production build dan seluruh langkah job berhasil; Playwright melaporkan **2 passed, 0 failed** pada Chromium/Ubuntu.
+- AUTO-01 memuat Skulpt `1.2.0` dan standard library aktual, memverifikasi output serta progres `completed` pada IndexedDB. AUTO-02 memblokir script Skulpt dan memverifikasi runtime error serta progres `in_progress`.
+- Artifact `python-challenge-playwright-51185320637-1` berhasil diunggah (197,938 bytes; retensi 14 hari). [Lihat artifact](https://github.com/herdianurdin/herdianurdin.github.io/actions/runs/51185320637/artifacts/17601212635).
+
+### Decision and scope
+
+- Menutup `PC-RUNTIME-AUTO-001` sebagai **Done** setelah verifikasi lokal (2/2 dan pengulangan 6/6) serta verifikasi GitHub Actions (2/2).
+- Penutupan dibatasi pada dua skenario Python Challenge di Chromium pada Ubuntu; tidak menyatakan seluruh 13 challenge, browser lain, atau perangkat mobile nyata telah diuji end-to-end.
+- Workflow E2E tetap terpisah dari workflow deployment GitHub Pages.

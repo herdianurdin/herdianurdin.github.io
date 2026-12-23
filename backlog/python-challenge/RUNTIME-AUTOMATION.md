@@ -1,6 +1,6 @@
 # Backlog Automated Browser Testing — PC-RUNTIME-AUTO-001
 
-**Status:** In Progress
+**Status:** Done
 **Prioritas:** P2
 **Target:** branch `feat/python-challenge`
 
@@ -51,12 +51,12 @@ Menyediakan automated browser E2E test yang menjalankan halaman Python Challenge
 - Perbaikan helper input CodeMirror menggunakan interaksi keyboard melalui UI, bukan mengakses properti internal editor.
 - Hasil lokal yang dikonfirmasi pemilik proyek: **2/2 passed** pada run biasa dan **6/6 passed** menggunakan `--repeat-each=3`.
 
-### Remaining work / evidence boundary
+### Status sebelum verifikasi CI (catatan historis)
 
 - AUTO-01 dan AUTO-02 telah lulus di lingkungan lokal; hasil ini belum membuktikan workflow GitHub Actions.
 - AUTO-03 masih terbuka sampai workflow CI dijalankan dan hasil run dapat diperiksa.
 - AUTO-04 sebagian terpenuhi melalui dependency yang dipin, preflight CDN yang gagal secara eksplisit (tanpa skip), dan output/trace Playwright lokal. Pengumpulan artifact serta bukti CI masih perlu diverifikasi.
-- Karena CI dan seluruh acceptance criteria belum diverifikasi, `PC-RUNTIME-AUTO-001` tetap **In Progress**, bukan Done.
+- Pada saat catatan progres lokal dibuat, workflow CI belum diverifikasi. Bukti akhir dan keputusan penutupan dicatat pada bagian verifikasi GitHub Actions di bawah.
 
 ### GitHub Actions workflow — ditambahkan 23 Desember 2026
 
@@ -64,7 +64,12 @@ Menyediakan automated browser E2E test yang menjalankan halaman Python Challenge
 - Trigger: push ke `feat/python-challenge` atau `main`, pull request menuju `main`, dan `workflow_dispatch`.
 - Job menjalankan `npm ci`, `npm run build`, memasang Chromium beserta dependensi Linux, lalu menjalankan `npm run test:e2e:python-challenge`.
 - HTML report dan hasil/trace Playwright diunggah sebagai artifact dengan retensi 14 hari jika tersedia.
-- **Belum diverifikasi:** workflow baru belum memiliki hasil run GitHub Actions yang diperiksa. AUTO-03 tetap terbuka; AUTO-04 baru dapat dinilai penuh setelah artifact dan hasil run diverifikasi.
+- GitHub Actions run: [Python Challenge Browser E2E #1](https://github.com/herdianurdin/herdianurdin.github.io/actions/runs/51185320637), run ID `51185320637`, event `push`, branch `feat/python-challenge`, commit `c186af0c172ee0eb1e626fd2de3e7cc6240586c9`; conclusion **success**.
+- Job `Chromium E2E (Skulpt 1.2.0)` menyelesaikan semua langkah dengan sukses: checkout, Node.js 24, `npm ci`, `npm run build`, instalasi Chromium dan dependensi Linux, pengujian E2E, serta upload artifact.
+- Hasil Playwright CI: **2 passed, 0 failed**. AUTO-01 menjalankan Skulpt `1.2.0` dan standard library aktual; AUTO-02 memblokir script Skulpt serta memastikan runtime error dan progres `in_progress`.
+- Artifact `python-challenge-playwright-51185320637-1` berhasil diunggah (197,938 bytes; retensi 14 hari). [Lihat artifact](https://github.com/herdianurdin/herdianurdin.github.io/actions/runs/51185320637/artifacts/17601212635).
+- AUTO-03 terpenuhi melalui pengujian lokal dan workflow GitHub Actions yang berhasil. AUTO-04 terpenuhi dalam cakupan Chromium/Ubuntu: dependency dipin, kegagalan CDN ditandai eksplisit tanpa skip, dan artifact report CI berhasil diunggah.
+- Keputusan: `PC-RUNTIME-AUTO-001` ditutup sebagai **Done** setelah verifikasi lokal dan satu run CI berhasil. Cakupan penutupan terbatas pada AUTO-01/AUTO-02 di Chromium pada Ubuntu; tidak menyatakan seluruh 13 challenge, browser lain, atau perangkat mobile nyata telah diuji end-to-end.
 
 ## 7. Referensi
 
